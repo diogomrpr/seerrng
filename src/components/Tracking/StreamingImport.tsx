@@ -14,6 +14,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { importBatches, type ImportTotals } from './importBatches';
 import messages from './messages';
+import StreamingAccount from './StreamingAccount';
 
 const sources = {
   prime: {
@@ -65,6 +66,11 @@ export default function StreamingImport(props: Props) {
           </button>
         ))}
       </div>
+      <StreamingAccount
+        key={'account-' + provider}
+        provider={provider}
+        {...props}
+      />
       <HistoryFile key={provider} provider={provider} {...props} />
     </section>
   );

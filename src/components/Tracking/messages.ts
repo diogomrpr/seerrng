@@ -2,6 +2,41 @@ import defineMessages from '@app/utils/defineMessages';
 
 export default defineMessages('components.Tracking', {
   title: 'My Tracking',
+  browserSeries:
+    'Other series to look up on HBO Max (optional, one title per line, up to 10)',
+  browserSeriesError:
+    'Enter up to 10 titles of 150 characters each, without links.',
+  browserApply: 'Save Schedule',
+  browserBusy: 'Another connection is in progress. Try again shortly.',
+  browserPrime:
+    'Experimental · Syncs dated Prime Video activity and available progress through its unofficial API. Only 100% counts as watched.',
+  browserHbo:
+    'Experimental · Checks completed episodes for series in Continue Watching and titles you enter using the unofficial HBO Max API. No films or watch dates.',
+  browserProfileError:
+    'Couldn’t verify this profile. Choose it on the service and check again.',
+  browserSignin: 'The session has ended. Reconnect to continue.',
+  browserUnavailable:
+    'Couldn’t read this account. Check the connection and try again.',
+  browserPrivacy:
+    'The server runs a browser only for sign-in and receives what you type. It encrypts the session after confirmation. Use a server you trust.',
+  browserInstructions:
+    'Sign in and select your profile in the window below. Check the provider address before typing. The window closes after ten minutes.',
+  browserProfile: 'Selected profile · {profile}',
+  browserLink: 'Connect Account',
+  browserReconnect: 'Reconnect',
+  browserDisconnect: 'Disconnect',
+  browserForget:
+    'Remove the saved session and stop syncing? Your activity will remain in SeerrNG.',
+  browserSync: 'Sync Now',
+  browserFile: 'Import a File',
+  browserLast: 'Last sync · {date} · {count} added · {skipped} skipped',
+  browserNext: 'Next check · {date}',
+  browserCheck: 'Check Profile',
+  browserScreen: 'Private browser on the server',
+  browserSave: 'Confirm and Sync',
+  browserChange: 'Change Profile',
+  browserSchedule: 'Sync Schedule',
+
   overview: 'My Titles',
   history: 'Recent History',
   importHistory: 'Import History',
