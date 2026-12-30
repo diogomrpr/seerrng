@@ -5,14 +5,14 @@ Choose **My Tracking** in the left sidebar, just below **Series**. On a phone, u
 ## Start tracking
 
 1. Search for a movie or series and star it. The existing watchlist supplies the titles. Adding a star does not submit a movie or TV request.
-2. Tap the **checkmark** under a poster to mark a movie or the displayed episode watched. When a later episode has a resume point, the checkmark applies to **Now Watching**. **Next Episode** shows the first gap in regular TMDB order.
-3. For a different episode, open **… More Options** and choose a season under **Episodes**. You can mark any aired episode watched. **Mark Season Watched** appears when every listed episode has aired in your time zone and at least one remains unwatched. Specials are excluded.
+2. Hover over the poster, tap it once, or focus it and press **Enter** to reveal its controls. Use the **checkmark** at the top right to mark the movie or displayed episode watched. When a later episode has a resume point, the checkmark applies to **Now Watching**. **Next Episode** shows the first gap in regular TMDB order.
+3. For a different episode, choose **… More Options** at the bottom of the poster and select a season under **Episodes**. You can mark any aired episode watched. **Mark Season Watched** appears when every listed episode has aired in your time zone and at least one remains unwatched. Specials are excluded.
 4. **Continue Watching** shows the next episode and any saved resume position. The app records the date when you mark something watched. There is no time to enter. Available Plex positions appear automatically after a sync. They are read-only and do not seek an external player.
 5. Use **Mark Unwatched** to undo a completion or **Log Rewatch** to add another play. A returning show can be caught up without being complete. Automatic completion requires an ended or canceled show with a full watched inventory.
 
 **More Options** also shows regional offers, your rating and your favourite and watchlist controls. Removing a star stops calendar updates while maintaining previous local activity.
 
-Recent History shows the latest 50 dated completions. Statistics count currently completed movies and episodes and all dated, non-undone plays within the loaded titles. The dashboard loads up to 100 titles and 60 regular seasons per title. A warning indicates an incomplete catalog. Refresh after a provider outage. Dated history is independently available through the API.
+Choose the clock beside **Personal Calendar** to see your 50 most recent dated completions. Statistics count currently completed movies and episodes and all dated, non-undone plays within the loaded titles. The dashboard loads up to 100 titles and 60 regular seasons per title. A warning indicates an incomplete catalog. Refresh after a provider outage. Dated history is independently available through the API.
 
 ## Calendar and availability
 
