@@ -1270,18 +1270,16 @@ const SeriesDetailsLayout = ({
                 </aside>
               )}
             </div>
-            {!upstream && !embedded && (
-              <>
-                <TrackingNotice tracking={tracking} />
-                <PersonalEpisodes
-                  tracking={tracking}
-                  hidden={showMediaServer}
-                />
-              </>
-            )}
           </div>
         </article>
       </OptionalDisclosure>
+
+      {!upstream && !embedded && (
+        <>
+          <TrackingNotice tracking={tracking} />
+          <PersonalEpisodes tracking={tracking} hidden={showMediaServer} />
+        </>
+      )}
 
       {showRelated && (
         <>

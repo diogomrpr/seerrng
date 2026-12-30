@@ -424,6 +424,10 @@ test('Collapsed Media Server content does not mount native clients or start thei
     true
   );
   const personal = f.container.querySelector('[data-personal-episodes]');
+  assert.equal(
+    personal.parentElement,
+    f.container.querySelector('.media-page')
+  );
   assert.equal(personal.hidden, false);
   await f.render({ collapseInformation: false });
   assert.equal(
