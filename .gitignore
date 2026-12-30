@@ -127,3 +127,6 @@ devenv.local.yaml
 
 # Generated embedded Lumen production bundle
 /public/lumen/
+
+# Local encryption key for opt-in streaming sessions
+/config/.streaming/
