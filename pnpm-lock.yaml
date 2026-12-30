@@ -122,6 +122,9 @@ importers:
       '@heroicons/react':
         specifier: 2.2.0
         version: 2.2.0(react@19.3.1)
+      '@novnc/novnc':
+        specifier: 1.7.0
+        version: 1.7.0
       '@prometheus-io/client':
         specifier: ^0.16.1
         version: 0.16.1
@@ -239,6 +242,9 @@ importers:
       pg:
         specifier: 8.23.1
         version: 8.23.1
+      playwright-core:
+        specifier: 1.63.0
+        version: 1.63.0
       postcss:
         specifier: 8.5.28
         version: 8.5.28
@@ -302,6 +308,9 @@ importers:
       tailwind-merge:
         specifier: ^3.7.1
         version: 3.7.1
+      tough-cookie:
+        specifier: 6.0.2
+        version: 6.0.2
       typeorm:
         specifier: 1.1.2
         version: 1.1.2(patch_hash=8cfa23c36b5f63674be0dbad522e5c0ae2c911127c07924c8ae640292b9f4f2d)(babel-plugin-macros@3.1.0)(better-sqlite3@13.2.0(patch_hash=56c14fca31e8647d719dc93c9fcc3c433b61d7a340cbf0c9ef60549661e37411))(pg@8.23.1)(ts-node@10.9.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(@types/node@24.19.0)(typescript@6.0.3))
@@ -326,6 +335,9 @@ importers:
       winston-daily-rotate-file:
         specifier: 5.0.0
         version: 5.0.0(winston@3.19.0)
+      ws:
+        specifier: 8.23.0
+        version: 8.23.0
       xml2js:
         specifier: 0.6.2
         version: 0.6.2
@@ -453,6 +465,9 @@ importers:
       '@types/wink-jaro-distance':
         specifier: ^2.0.2
         version: 2.0.2
+      '@types/ws':
+        specifier: 8.18.2
+        version: 8.18.2
       '@types/xml2js':
         specifier: 0.4.14
         version: 0.4.14
@@ -2013,6 +2028,9 @@ packages:
     resolution: {integrity: sha512-VikVyIydzTgljeRv24Tm3dC6OlUzV9maz6WNtXgNsXXqSWsLggZ5SiVRjnIOuPIscCxpV/8PszvRW2mpsVgKBA==}
     engines: {node: ^14.21.3 || >=16}
 
+  '@novnc/novnc@1.7.0':
+    resolution: {integrity: sha512-ucEJOx4T2avIRCleodk7YobZj5O2Ga2AeLfQ69A/yjG9HHba2+PDgwSkN3FttrmG+70ZGx21sElNFouK13RzyA==}
+
   '@opentelemetry/api@1.10.0':
     resolution: {integrity: sha512-lMkyes8iHrG+mk6WH7X70MdCLI2RS0FwNBY1PyQ8UemaijE2m5mv5A0Niy3HtbYTFrgkUEQjFMXmSAk2hQDuPQ==}
     engines: {node: '>=8.0.0'}
@@ -2886,6 +2904,9 @@ packages:
 
   '@types/wink-jaro-distance@2.0.2':
     resolution: {integrity: sha512-Q79orp7qA/g/uLdFmqd5MtEa0ZfJW5X1WXikAu8IVHt24IrHWrcTNYNdPpLK5mwVg34C6FQnrv/DMtcUhjE/zA==}
+
+  '@types/ws@8.18.2':
+    resolution: {integrity: sha512-67MQl+fpWKVTT1NYdnmo3U4sc/xPo/zQBncVnI74qmQa0z/b+1g6iYqNmGCPbxO+zz2aklb08a0oHfegiVd0/w==}
 
   '@types/xml2js@0.4.14':
     resolution: {integrity: sha512-4YnrRemBShWRO2QjvUin8ESA41rH+9nQGLUGZV/1IDhi3SL9OhdpNC/MrulTWuptXKwhx/aDxE7toV0f/ypIXQ==}
@@ -8978,6 +8999,8 @@ snapshots:
 
   '@noble/hashes@1.8.2': {}
 
+  '@novnc/novnc@1.7.0': {}
+
   '@opentelemetry/api@1.10.0': {}
 
   '@opentelemetry/api@1.9.1': {}
@@ -9756,6 +9779,10 @@ snapshots:
       '@types/node': 24.19.0
 
   '@types/wink-jaro-distance@2.0.2': {}
+
+  '@types/ws@8.18.2':
+    dependencies:
+      '@types/node': 24.19.0
 
   '@types/xml2js@0.4.14':
     dependencies:

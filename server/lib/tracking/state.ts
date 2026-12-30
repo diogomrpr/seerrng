@@ -121,11 +121,12 @@ async function apply(
     }
     if (
       streaming &&
+      !event.snapshot &&
       observedAt.getTime() === state.observedAt.getTime() &&
       status !== 'watched'
     )
       return false;
-    if (state.observationId === eventId) return false;
+    if (state.observationId === eventId && !event.snapshot) return false;
     // Undated snapshots can update a provider's own resume point but may
     // never undo a manual edit or a completed play.
     if (
@@ -178,9 +179,8 @@ async function apply(
         await states.save(state);
         return true;
       }
-      // A watch flag without lastViewedAt is evidence of current state,
-      // not a play at the time we happened to poll Plex.
-      if (source !== 'plex' || event.occurredAt) {
+      // A provider flag alone gives no time for the play history.
+      if ((source !== 'plex' && source !== 'hbo') || event.occurredAt) {
         await plays.insert({
           ...key,
           source,

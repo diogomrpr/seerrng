@@ -72,3 +72,10 @@ compatibility; they do not present SeerrNG as upstream Seerr output or imply
 upstream endorsement. Source inspiration, code adoption, implementation status
 and release availability remain separate. The comparison validation script
 checks those source references against the public ledger.
+
+## Optional streaming account connections
+
+The [streaming notices](deploy/streaming-notices.txt) credit TV Tracker,
+Universal Trakt Scrobbler, Trakt Plugin and noVNC and include the relevant
+license information. These integrations were adapted independently in the
+personal fork.

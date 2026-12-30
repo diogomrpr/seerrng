@@ -5,6 +5,7 @@ import { isMediaTypeEnabledForUser } from '@server/lib/mediaAccess';
 import { runUserSecurityMutation } from '@server/lib/userSecurityMutation';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
+import type { Observation, Provider } from './browser/source';
 import { localDay, validDay, visibleTitle } from './catalog';
 import { trackingAccess, trackingPreferences } from './dashboard';
 import { recordObservations, titleKey, TrackingConflict } from './state';
@@ -118,17 +119,15 @@ export const playbackSchema = z.union([
     ),
 ]);
 
-export async function ingestPlayback(
+async function accessible(
   user: User,
-  input: z.infer<typeof playbackSchema>,
-  options?: { reportDurationConflict: boolean }
+  item: z.infer<typeof media>,
+  observedAt?: string,
+  observedOn?: string
 ) {
-  if (!isMediaTypeEnabledForUser(user, input.media.mediaType))
+  if (!isMediaTypeEnabledForUser(user, item.mediaType))
     throw new StreamingMatchError();
-  const { details, airDate, ...id } = await resolveStreamingMedia(
-    user,
-    input.media
-  );
+  const { details, airDate, ...id } = await resolveStreamingMedia(user, item);
   const [{ policy, blocked }, { timeZone }] = await Promise.all([
     trackingAccess(user.id, [id]),
     trackingPreferences(user.id),
@@ -138,11 +137,9 @@ export async function ingestPlayback(
     !(await visibleTitle(user, id, details, policy))
   )
     throw new StreamingMatchError();
-  const day = input.observedAt
-    ? localDay(timeZone, new Date(input.observedAt))
-    : input.event === 'activity'
-      ? input.observedOn
-      : undefined;
+  const day = observedAt
+    ? localDay(timeZone, new Date(observedAt))
+    : (observedOn ?? localDay(timeZone));
   const aired = validDay(airDate);
   if (
     !day ||
@@ -151,6 +148,97 @@ export async function ingestPlayback(
   )
     throw new StreamingMatchError();
 
+  return { id, day };
+}
+
+// Only trusted adapters can supply undated flags. The public playback API
+// still requires timestamps, and a file import cannot create a watched flag.
+const primeObservation = z
+  .object({
+    media,
+    observedAt: instant,
+    completed: z.literal(true).optional(),
+    progressPercent: z.number().int().min(1).max(99).optional(),
+  })
+  .strict()
+  .refine((item) => !(item.completed && item.progressPercent));
+const hboObservation = z.object({ media, completed: z.literal(true) }).strict();
+
+export async function ingestAccountObservation(
+  user: User,
+  provider: Provider,
+  row: Observation
+) {
+  if (provider === 'hbo') {
+    const checked = hboObservation.safeParse(row);
+    if (!checked.success || checked.data.media.mediaType !== 'tv')
+      throw new StreamingMatchError();
+    const { id } = await accessible(user, checked.data.media);
+    return recordObservations(user.id, [
+      {
+        ...id,
+        source: 'hbo',
+        status: 'watched',
+        externalId: ['hbo', titleKey(id), id.season, id.episode].join(':'),
+      },
+    ]);
+  }
+  const checked = primeObservation.safeParse(row);
+  if (!checked.success) throw new StreamingMatchError();
+  const { media: item, observedAt, completed, progressPercent } = checked.data;
+  const { id, day } = await accessible(user, item, observedAt);
+  const sessionId = new Date(observedAt).toISOString();
+  const activity = await storePlayback(
+    user,
+    {
+      provider,
+      media: item,
+      sessionId,
+      event: 'activity',
+      observedOn: observedAt.slice(0, 10),
+      observedAt,
+    },
+    id,
+    day
+  );
+  if (!completed && !progressPercent) return activity;
+  const updated = await storePlayback(
+    user,
+    {
+      provider,
+      media: item,
+      sessionId,
+      event: completed ? 'complete' : 'resume',
+      observedAt,
+      progressPercent,
+    },
+    id,
+    day
+  );
+  return Math.max(activity, updated);
+}
+
+export async function ingestPlayback(
+  user: User,
+  input: z.infer<typeof playbackSchema>,
+  options?: { reportDurationConflict: boolean }
+) {
+  const { id, day } = await accessible(
+    user,
+    input.media,
+    input.observedAt,
+    input.event === 'activity' ? input.observedOn : undefined
+  );
+  return storePlayback(user, input, id, day, options);
+}
+
+async function storePlayback(
+  user: User,
+  input: z.infer<typeof playbackSchema>,
+  id: Awaited<ReturnType<typeof accessible>>['id'],
+  day: string,
+  options?: { reportDurationConflict: boolean }
+) {
   const source = input.provider;
   if (input.event === 'activity') {
     // A profile activity row may be a partial play. Never invent a completion,

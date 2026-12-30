@@ -1,0 +1,45 @@
+SeerrNG experimental account synchronization
+
+The Prime Video adapter in server/lib/tracking/browser/prime.ts independently
+adapts the history endpoints, response interpretation and pagination from
+TV Tracker by @gac3k. Its server package declares MIT. TV Tracker credits
+Universal Trakt Scrobbler for the Prime API and response formats.
+https://github.com/gac3k/tv-tracker/tree/4e70782628abe6864f15e445237e4922267cbfbc/apps/server/src/providers/prime
+https://github.com/gac3k/tv-tracker/blob/4e70782628abe6864f15e445237e4922267cbfbc/apps/server/package.json
+https://github.com/gac3k/tv-tracker/blob/4e70782628abe6864f15e445237e4922267cbfbc/NOTICE
+https://github.com/trakt-tools/universal-trakt-scrobbler
+
+The HBO Max adapter in server/lib/tracking/browser/hbo.ts independently
+adapts the profile, show and per-episode catalogue queries from Trakt
+Plugin by @omarshahine, distributed with the following MIT notice.
+https://github.com/omarshahine/trakt-plugin/blob/09bd86342d0ba407994fbed85e71e12e4b61ba68/sources/hbomax.go
+https://github.com/omarshahine/trakt-plugin/blob/09bd86342d0ba407994fbed85e71e12e4b61ba68/LICENSE
+
+MIT License
+
+Copyright (c) 2020 trakt-tools
+Copyright (c) 2022 https://github.com/angristan/
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+The interactive login display uses unmodified noVNC 1.7.0 core JavaScript,
+Copyright (C) 2022 The noVNC authors, under the Mozilla Public License 2.0.
+The source is available at https://github.com/novnc/noVNC/tree/v1.7.0
+and the license at https://www.mozilla.org/MPL/2.0/ . See also
+node_modules/@novnc/novnc/LICENSE.txt and AUTHORS in the distribution.
