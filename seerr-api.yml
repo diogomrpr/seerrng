@@ -20802,6 +20802,125 @@ paths:
           description: Too many observations, retry later
         '503':
           description: Metadata or tracking temporarily unavailable
+  /tracking/browser/{provider}:
+    parameters:
+      - name: provider
+        in: path
+        required: true
+        schema: { type: string, enum: [prime, hbo] }
+      - name: X-Tracking-User-Id
+        in: header
+        required: true
+        schema: { type: string, pattern: '^[1-9][0-9]*$' }
+    get:
+      summary: Read the current viewer's streaming account status
+      security: [{ cookieAuth: [] }]
+      tags: [tracking]
+      responses:
+        '200':
+          description: Availability, connection summary and a CSRF token if enabled. No provider session data.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [enabled]
+                properties:
+                  enabled: { type: boolean }
+                  canAuthenticate: { type: boolean }
+                  csrf: { type: string }
+                  linked: { type: boolean }
+                  issue: { type: string, nullable: true }
+                  intervalHours: { type: integer, enum: [0, 1, 6, 12, 24] }
+                  lastSync: { type: string, format: date-time, nullable: true }
+                  nextSync: { type: string, format: date-time, nullable: true }
+                  imported: { type: integer }
+                  skipped: { type: integer }
+        '403':
+          description: Requires the current viewer's own browser session
+    post:
+      summary: Manage an experimental Prime Video or HBO Max API connection
+      description: |
+        Requires a local administrator session, the exact configured HTTPS origin
+        and a CSRF token from the status request. Start creates an empty browser
+        and returns an id and one-use ticket. Open the same-origin encrypted
+        WebSocket at /api/v1/tracking/browser/socket with subprotocols binary and
+        the ticket within 30 seconds. Never put the ticket in a URL. The display
+        ends on disconnect, cancellation, confirmation or after ten minutes.
+        The browser is used only for authentication. The server verifies the
+        selected profile by ID and name using the provider's unofficial JSON API.
+        Initial, manual and scheduled reads use only HTTP. The HBO Max reader
+        checks explicit episode flags in series on Continue Watching and optional
+        series supplied on save. Prime Video reads dated European account activity.
+        Use profile to check the selected profile, save to confirm its exact name
+        and do a first pull. Schedule sets the interval, zero stops automatic
+        reads. Sync requests a new pull. Disconnect removes the stored session
+        and schedule while keeping history. Do not send provider credentials.
+      security: [{ cookieAuth: [] }]
+      tags: [tracking]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [action]
+              properties:
+                action:
+                  {
+                    type: string,
+                    enum:
+                      [
+                        start,
+                        profile,
+                        cancel,
+                        save,
+                        schedule,
+                        sync,
+                        disconnect,
+                      ],
+                  }
+                id:
+                  {
+                    type: string,
+                    pattern: '^[a-f0-9]{32}$',
+                    description: 'Required for profile, cancel and save',
+                  }
+                profile:
+                  {
+                    type: string,
+                    minLength: 1,
+                    maxLength: 200,
+                    description: Required for save,
+                  }
+                series:
+                  type: array
+                  maxItems: 10
+                  description: Optional on HBO Max save only. Exact titles to look up at HBO Max during each sync.
+                  items: { type: string, minLength: 1, maxLength: 150 }
+                intervalHours:
+                  {
+                    type: integer,
+                    enum: [0, 1, 6, 12, 24],
+                    description: Required for save and schedule,
+                  }
+      responses:
+        '200':
+          description: Pairing id and ticket, selected profile, or connection summary
+        '204':
+          description: Temporary display closed
+        '400':
+          description: Invalid action or parameters
+        '403':
+          description: Invalid browser session, origin, privilege or CSRF token
+        '409':
+          description: Busy with another setup or sync
+        '422':
+          description: Sign-in, profile verification or reading failed
+        '429':
+          description: Too many operations
+        '503':
+          description: Browser temporarily unavailable
   /tracking/import:
     post:
       summary: Import dated Prime Video or HBO Max activity for the signed-in viewer

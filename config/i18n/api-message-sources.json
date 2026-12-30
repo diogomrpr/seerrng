@@ -10241,7 +10241,7 @@
       "callsites": [
         {
           "path": "server/routes/tracking.ts",
-          "line": 147,
+          "line": 149,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Missing or invalid media identifier'",
@@ -10957,7 +10957,7 @@
       "callsites": [
         {
           "path": "server/routes/tracking.ts",
-          "line": 128,
+          "line": 129,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Tracking data is temporarily unavailable.'",
@@ -12509,7 +12509,7 @@
         },
         {
           "path": "server/index.ts",
-          "line": 143,
+          "line": 144,
           "kind": "authored-message-field",
           "field": "errorMessage",
           "expression": "error instanceof Error ? error.message : 'Unknown error'",
@@ -12517,7 +12517,7 @@
         },
         {
           "path": "server/index.ts",
-          "line": 749,
+          "line": 751,
           "kind": "authored-message-field",
           "field": "errorMessage",
           "expression": "error instanceof Error ? error.message : 'Unknown error'",
@@ -17428,7 +17428,7 @@
       "callsites": [
         {
           "path": "server/routes/tracking.ts",
-          "line": 117,
+          "line": 118,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Sign in again before updating tracking.'",
@@ -33000,7 +33000,7 @@
       "callsites": [
         {
           "path": "server/routes/tracking.ts",
-          "line": 113,
+          "line": 114,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Invalid tracking update.'",
@@ -38384,7 +38384,7 @@
         },
         {
           "path": "server/routes/tracking.ts",
-          "line": 111,
+          "line": 112,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Media not found.'",
@@ -38392,7 +38392,7 @@
         },
         {
           "path": "server/routes/tracking.ts",
-          "line": 149,
+          "line": 151,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Media not found.'",
@@ -40143,7 +40143,7 @@
       "callsites": [
         {
           "path": "server/job/schedule.ts",
-          "line": 135,
+          "line": 140,
           "kind": "authored-message-field",
           "field": "errorMessage",
           "expression": "error instanceof Error\n            ? error.message\n            : 'Unknown scheduled job error'",
@@ -47213,7 +47213,7 @@
       "callsites": [
         {
           "path": "server/routes/tracking.ts",
-          "line": 120,
+          "line": 121,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Conflicting tracking operation.'",
@@ -51124,7 +51124,7 @@
       "callsites": [
         {
           "path": "server/routes/tracking.ts",
-          "line": 124,
+          "line": 125,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Unable to synchronize Plex playback.'",
@@ -80867,7 +80867,7 @@
     },
     {
       "path": "server/index.ts",
-      "line": 142,
+      "line": 143,
       "kind": "message-helper-expression",
       "field": "message",
       "expression": "({\n  errorMessage: error instanceof Error ? error.message : 'Unknown error',\n  errorStack: error instanceof Error ? error.stack : undefined,\n})",
@@ -80876,7 +80876,7 @@
     },
     {
       "path": "server/index.ts",
-      "line": 143,
+      "line": 144,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "error instanceof Error ? error.message : 'Unknown error'",
@@ -80885,7 +80885,7 @@
     },
     {
       "path": "server/index.ts",
-      "line": 529,
+      "line": 530,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "err.message",
@@ -80894,7 +80894,7 @@
     },
     {
       "path": "server/index.ts",
-      "line": 573,
+      "line": 574,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "err.message",
@@ -80903,7 +80903,7 @@
     },
     {
       "path": "server/index.ts",
-      "line": 688,
+      "line": 690,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "err.message",
@@ -80912,7 +80912,7 @@
     },
     {
       "path": "server/index.ts",
-      "line": 749,
+      "line": 751,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "error instanceof Error ? error.message : 'Unknown error'",
@@ -80948,7 +80948,7 @@
     },
     {
       "path": "server/job/schedule.ts",
-      "line": 135,
+      "line": 140,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "error instanceof Error\n            ? error.message\n            : 'Unknown scheduled job error'",
@@ -88125,6 +88125,42 @@
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "error instanceof Anthropic.APIError\n          ? `${error.status ?? ''} ${error.name}`.trim()\n          : error instanceof Error\n            ? error.message\n            : String(error)",
+      "source": "{value0}",
+      "reason": "dynamic/provider/user value"
+    },
+    {
+      "path": "server/lib/tracking/browser/connections.ts",
+      "line": 25,
+      "kind": "message-helper-return",
+      "field": "message",
+      "expression": "row\n    ? {\n        linked: true,\n        intervalHours: row.intervalHours,\n        issue: row.issue,\n        lastSync: row.lastSync,\n        nextSync: row.nextSync,\n        imported: row.imported,\n        skipped: row.skipped,\n      }\n    : { linked: false }",
+      "source": "{value0}",
+      "reason": "dynamic/provider/user value"
+    },
+    {
+      "path": "server/lib/tracking/browser/connections.ts",
+      "line": 25,
+      "kind": "message-helper-return",
+      "field": "message",
+      "expression": "row\n    ? {\n        linked: true,\n        intervalHours: row.intervalHours,\n        issue: row.issue,\n        lastSync: row.lastSync,\n        nextSync: row.nextSync,\n        imported: row.imported,\n        skipped: row.skipped,\n      }\n    : { linked: false }",
+      "source": "{value0}",
+      "reason": "dynamic/provider/user value"
+    },
+    {
+      "path": "server/lib/tracking/browser/connections.ts",
+      "line": 39,
+      "kind": "message-helper-return",
+      "field": "message",
+      "expression": "summary(\n    await getRepository(StreamingConnection).findOneBy({ userId, provider })\n  )",
+      "source": "{value0}",
+      "reason": "dynamic/provider/user value"
+    },
+    {
+      "path": "server/lib/tracking/browser/source.ts",
+      "line": 10,
+      "kind": "app-error-candidate",
+      "field": "message",
+      "expression": "code",
       "source": "{value0}",
       "reason": "dynamic/provider/user value"
     },
@@ -100442,7 +100478,7 @@
     },
     {
       "path": "server/routes/tracking.ts",
-      "line": 109,
+      "line": 110,
       "kind": "authored-message-variable",
       "field": "handleError",
       "expression": "(error, _req, _res, next) => {\n  if (error instanceof StreamingMatchError)\n    return next({ status: 422, message: 'Media not found.' });\n  if (error instanceof TrackingInputError)\n    return next({ status: 400, message: 'Invalid tracking update.' });\n  if (error instanceof UserMutationActorUnauthorizedError)\n    return next({\n      status: 403,\n      message: 'Sign in again before updating tracking.',\n    });\n  if (error instanceof TrackingConflict || error instanceof SyncInProgress)\n    return next({ status: 409, message: 'Conflicting tracking operation.' });\n  if (error instanceof SyncFailed)\n    return next({\n      status: 502,\n      message: 'Unable to synchronize Plex playback.',\n    });\n  return next({\n    status: 503,\n    message: 'Tracking data is temporarily unavailable.',\n  });\n}",
@@ -100451,7 +100487,7 @@
     },
     {
       "path": "server/routes/tracking.ts",
-      "line": 111,
+      "line": 112,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "next({ status: 422, message: 'Media not found.' })",
@@ -100460,7 +100496,7 @@
     },
     {
       "path": "server/routes/tracking.ts",
-      "line": 113,
+      "line": 114,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "next({ status: 400, message: 'Invalid tracking update.' })",
@@ -100469,7 +100505,7 @@
     },
     {
       "path": "server/routes/tracking.ts",
-      "line": 115,
+      "line": 116,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "next({\n      status: 403,\n      message: 'Sign in again before updating tracking.',\n    })",
@@ -100478,7 +100514,7 @@
     },
     {
       "path": "server/routes/tracking.ts",
-      "line": 120,
+      "line": 121,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "next({ status: 409, message: 'Conflicting tracking operation.' })",
@@ -100487,7 +100523,7 @@
     },
     {
       "path": "server/routes/tracking.ts",
-      "line": 122,
+      "line": 123,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "next({\n      status: 502,\n      message: 'Unable to synchronize Plex playback.',\n    })",
@@ -100496,7 +100532,7 @@
     },
     {
       "path": "server/routes/tracking.ts",
-      "line": 126,
+      "line": 127,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "next({\n    status: 503,\n    message: 'Tracking data is temporarily unavailable.',\n  })",

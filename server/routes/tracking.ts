@@ -25,6 +25,7 @@ import { UserMutationActorUnauthorizedError } from '@server/lib/userSecurityMuta
 import { parsePositiveRouteId } from '@server/utils/routeId';
 import { Router, type ErrorRequestHandler } from 'express';
 import rateLimit from 'express-rate-limit';
+import streamingBrowser from './streamingBrowser';
 
 const router = Router();
 router.use((req, res, next) => {
@@ -138,6 +139,7 @@ router.get(['/history', '/activity'], async (req, res) => {
     : playHistory;
   res.json(await read(req.user!, before));
 });
+router.use('/browser', streamingBrowser);
 router.get('/:mediaType/:tmdbId', async (req, res) => {
   const { mediaType } = req.params;
   const tmdbId = parsePositiveRouteId(req.params.tmdbId, 1_000_000_000);

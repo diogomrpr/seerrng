@@ -47,6 +47,7 @@ import requestDispatchManager from '@server/lib/requestDispatch';
 import { getSettings } from '@server/lib/settings';
 import { runStartupMigrations } from '@server/lib/startupMigrations';
 import { setStaticAssetCacheControl } from '@server/lib/staticAssetCache';
+import { attachDisplay } from '@server/lib/tracking/browser/display';
 import { TypeormSessionStore } from '@server/lib/typeormSessionStore';
 import logger from '@server/logger';
 import {
@@ -597,6 +598,7 @@ Promise.resolve()
             https.createServer(tlsConfiguration.httpsOptions, server)
           )
         : undefined;
+      if (secureListener) attachDisplay(secureListener);
       // Built-in TLS reserves the public HTTP listener for redirects/upgrades.
       // Next's server-side page loaders still need the Express API, so make
       // that handler available to this process on loopback only.

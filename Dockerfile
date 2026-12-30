@@ -98,9 +98,22 @@ RUN apt-get update && \
   rm -rf /var/lib/apt/lists/* && \
   rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
+# Optional embedded streaming browser. Keep the standard image unchanged.
+ARG STREAMING_BROWSER=false
+RUN if [ "$STREAMING_BROWSER" = true ]; then \
+      apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        chromium chromium-sandbox python3 util-linux busybox-static tigervnc-standalone-server socat x11-xkb-utils xkb-data fonts-liberation && \
+      install -d -o node -g node -m 0700 /var/lib/xkb && \
+      rm -rf /var/lib/apt/lists/*; \
+    fi
 USER node:node
 
 WORKDIR /app
+
+COPY --chmod=0755 deploy/streaming-chromium.sh /app/deploy/streaming-chromium.sh
+COPY deploy/streaming-landlock.py /app/deploy/streaming-landlock.py
+COPY deploy/streaming-notices.txt /app/deploy/streaming-notices.txt
+COPY deploy/streaming-policies.json /etc/chromium/policies/managed/streaming.json
 
 COPY --chown=node:node package.json next.config.mjs seerr-api.yml ./
 COPY --chown=node:node --from=build /app/public ./public

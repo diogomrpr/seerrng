@@ -49,6 +49,11 @@ import {
   isTrackRequestsConfigured,
   syncTrackRequests,
 } from '@server/lib/soulseek/trackRequests';
+import { syncStreamingAccounts } from '@server/lib/tracking/browser/connections';
+import {
+  browserOrigin,
+  stopDisplay,
+} from '@server/lib/tracking/browser/display';
 import { syncDueUsers } from '@server/lib/tracking/sync';
 import { isWatchAheadMediaServer } from '@server/lib/watchAheadEligibility';
 import watchlistSync from '@server/lib/watchlistsync';
@@ -158,6 +163,7 @@ export const waitForActiveJobs = async (): Promise<void> => {
 export const isTrackedJobRunning = (name: string): boolean =>
   activeJobRunsByName.has(name);
 
+let streamingTimer: schedule.Job | undefined;
 let stopJobsPromise: Promise<void> | undefined;
 
 export const stopJobs = (): Promise<void> => {
@@ -171,6 +177,9 @@ export const stopJobs = (): Promise<void> => {
       scheduledJob.job.cancel();
     }
     scheduledJobs.length = 0;
+    streamingTimer?.cancel();
+    streamingTimer = undefined;
+    await stopDisplay();
     await waitForActiveJobs();
   })().finally(() => {
     stopJobsPromise = undefined;
@@ -204,6 +213,13 @@ export const startJobs = (): void => {
     return;
   }
 
+  if (browserOrigin()) {
+    // Independent of the configured media server. Only opted-in, due users
+    // are read. The job and each connection have separate cluster leases.
+    streamingTimer = schedule.scheduleJob('*/5 * * * *', () =>
+      runTrackedJob('Streaming account playback', syncStreamingAccounts)
+    );
+  }
   const jobs = getSettings().jobs;
   const mediaServerType = getSettings().main.mediaServerType;
 
