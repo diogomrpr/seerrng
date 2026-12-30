@@ -26,6 +26,14 @@ The calendar uses watchlisted titles and TMDB. No Radarr or Sonarr setup is requ
 
 **Settings** in My Tracking controls the time zone, initially Europe/Lisbon. Use your profile settings for streaming region and subscriptions. Region falls back to the server preference, then PT. The local preview account has Netflix, Disney+, Amazon Prime Video and Apple TV configured. Other accounts use their own choices. Availability comes from TMDB and JustWatch. Included, other subscriptions, rentals and purchases are separate. The supplied link opens the regional TMDB watch page. Missing offers are unknown. This feature never starts a download or bypasses existing request approval rules.
 
+## Import streaming history
+
+Open **My Tracking → History**. Recent History lists confirmed plays. Streaming Activity shows items that a provider reports as played without confirming completion. A calendar date remains a date. An exact start time appears in your selected time zone. Multiple starts of the same episode can appear on one day. Only a confirmed completion counts as watched.
+
+In **Profile → Settings → Client Tokens**, choose **Playback Events Only**. Use one token per source and viewer. Keep it private and revoke it there if needed. The scope lasts up to 90 days. The account must sign in again to issue a replacement. Configuring subscriptions only changes availability labels.
+
+Choose a [history source](../../integrations/streaming-history/providers.md) and follow [the runner instructions](../../integrations/streaming-history/README.md). Netflix and Prime Video have experimental readers for visible account history and supplied CSV exports. Disney+ and Apple TV shelf observations can supply only resume progress. The [optional browser companion](../../integrations/browser-playback/README.md) can report the end of playback observed in that browser. It cannot observe your TV. No provider has been tested with a live account. There is no Home Assistant dependency.
+
 ## Plex preview and real connections
 
 Open the gear in **My Tracking** and choose **Sync From Plex**. The isolated preview uses sample activity only. Add Only Murders in the Building, Interstellar or Bad Monkey to try it. The other example titles have no simulated plays. A second pull should import zero unchanged records. The preview flag only takes effect on an explicitly loopback-bound server for local user 1 without a linked Plex identity or configured Plex machine ID.
@@ -44,6 +52,8 @@ See `/api-docs` and [the OpenAPI contract](../../seerr-api.yml). All routes use 
 | GET /tracking | Read the dashboard, recent history, offers, statistics, next episodes, preferences and upcoming dates. |
 | GET /tracking/{mediaType}/{tmdbId} | Read one accessible movie or TV series, including its episodes, offers, local date, time zone, total plays and recent history. Use `movie` or `tv`. This read does not create records. |
 | GET /tracking/history | Read up to 100 dated plays in insertion order, newest first. Pass the returned next value as before until null. Protected viewers still require fresh rating evidence. |
+| POST /tracking/events | Send a single observation using a dedicated playback client token. See the [event contract](../streaming-provider-research.md#external-event-api). |
+| GET /tracking/activity | Read up to 100 accessible streaming activity records per page. Pass next as before until null. Retry a failed page before advancing. |
 | PUT /tracking/state | Update an accessible movie or series, a season, or an episode. Watchlist membership is independent. For a rewatch set rewatch to true and use one UUID requestId per play, retained on retries. |
 | PUT /tracking/settings | Send timeZone and/or plexIntervalHours. Zero disables polling. |
 | POST /tracking/plex | Request a pull. Inspect imported, skipped and fixture. A concurrent sync returns 409. |
