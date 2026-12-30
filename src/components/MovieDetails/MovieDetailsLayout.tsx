@@ -1,4 +1,5 @@
 import CollectionSummaryCard from '@app/components/CollectionDetails/CollectionSummaryCard';
+import AccessOptions from '@app/components/MediaDetails/AccessOptions';
 import DetailDisclosureButton from '@app/components/MediaDetails/DetailDisclosureButton';
 import ExpandableCreditList from '@app/components/MediaDetails/ExpandableCreditList';
 import MediaDetailArtwork from '@app/components/MediaDetails/MediaDetailArtwork';
@@ -448,11 +449,21 @@ const MovieDetailsLayout = ({
     </>
   );
 
+  const accessOptions = (
+    <AccessOptions
+      tracking={tracking.data}
+      data={data}
+      mediaType="movie"
+      titles={[data.title, data.originalTitle]}
+    />
+  );
+
   if (persius)
     return (
       <>
         {statusMessage}
         <PersiusMovieDetail
+          accessOptions={accessOptions}
           tracking={tracking}
           data={data}
           requestAction={requestAction}
@@ -567,6 +578,7 @@ const MovieDetailsLayout = ({
   return (
     <div className="media-page">
       {statusMessage}
+      {accessOptions}
       <article className="media-detail-card app-card-main refreshed-card-surface refreshed-detail-text relative overflow-hidden rounded-xl border border-gray-700 p-3 shadow-lg shadow-gray-950/20">
         {data.backdropPath && (
           <MediaDetailArtwork

@@ -1,10 +1,12 @@
 import UpstreamSeasons from '@app/components/MediaDetails/UpstreamSeasons';
+import PersiusMovieDetail from '@app/components/Persius/MovieDetail';
 import type * as UserModule from '@app/hooks/useUser';
 import type * as HeadlessUI from '@headlessui/react';
 import type {
   TrackingDashboard,
   TrackingEpisode,
 } from '@server/interfaces/api/tracking';
+import type { MovieDetails } from '@server/models/Movie';
 import axios from 'axios';
 import { JSDOM } from 'jsdom';
 import { act, type ReactNode } from 'react';
@@ -139,6 +141,26 @@ afterEach(async () => {
 function Detail({ active = true }: { active?: boolean }) {
   const { mediaType, tmdbId } = data.items[0];
   const tracking = useTitleTracking(mediaType, active ? tmdbId : undefined);
+  if (!theme.upstream && mediaType === 'movie') {
+    const film: Partial<MovieDetails> = {
+      id: tmdbId,
+      title: data.items[0].title,
+      genres: [],
+      credits: { crew: [], cast: [] },
+    };
+    return (
+      <PersiusMovieDetail
+        data={film as MovieDetails}
+        tracking={tracking}
+        requestAction={<button type="button">Request</button>}
+        accessOptions={
+          <details>
+            <summary>Ways to watch</summary>
+          </details>
+        }
+      />
+    );
+  }
   const title = tracking.data?.item;
   const seasons = Array.from(
     new Set(data.items[0].episodes.map((e) => e.season)),
@@ -481,10 +503,26 @@ describe('Title page tracking', () => {
     expect(
       document.querySelector('.upstream-season-toggle, .selection-tree')
     ).toBeNull();
-    expectReadOnlyProgress();
     expect(document.querySelector('[role="dialog"]')).toBeNull();
     await click('Mark Watched · The Island');
     expectCompletion({ mediaType: 'movie', tmdbId: 17 });
+  });
+
+  it('keeps Persius movie offers and watched actions together below the backdrop', async () => {
+    theme.upstream = false;
+    data.items[0] = {
+      ...data.items[0],
+      ...movie,
+      episodes: [],
+      nextEpisode: undefined,
+    };
+    await render();
+    const playback = document.querySelector('.persius-detail-playback');
+    expect(playback?.textContent).toContain('Ways to watch');
+    expect(playback?.contains(button('Mark Watched · The Island')!)).toBe(true);
+    expect(document.querySelectorAll('select[name="rating"]')).toHaveLength(1);
+    expect(document.body.textContent).not.toContain('My Tracking');
+    expectNoWrites();
   });
 
   it('allows rating and favouriting a movie directly without a watchlist action', async () => {

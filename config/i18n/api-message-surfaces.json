@@ -691,7 +691,7 @@
     },
     {
       "file": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-      "line": 454,
+      "line": 464,
       "expression": "statusMessage",
       "context": [],
       "classification": "localized-child-boundary",
@@ -699,7 +699,7 @@
     },
     {
       "file": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-      "line": 518,
+      "line": 529,
       "expression": "statusMessage",
       "context": [
         "UpstreamVideoDetails"
@@ -710,7 +710,7 @@
     },
     {
       "file": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-      "line": 569,
+      "line": 580,
       "expression": "statusMessage",
       "context": [
         "div"
@@ -720,7 +720,7 @@
     },
     {
       "file": "src/components/MovieDetails/index.tsx",
-      "line": 212,
+      "line": 209,
       "expression": "error && loadErrorMessage",
       "context": [],
       "classification": "localized-child-boundary",
@@ -728,7 +728,7 @@
     },
     {
       "file": "src/components/MovieDetails/index.tsx",
-      "line": 630,
+      "line": 619,
       "expression": "error && loadErrorMessage",
       "context": [
         "MovieDetailsLayout"

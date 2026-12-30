@@ -18,6 +18,7 @@ export interface MovieDetailProps {
   data: MovieDetails;
   requestAction: ReactNode;
   trailerAction?: ReactNode;
+  accessOptions: ReactNode;
   playbackActions?: ReactNode;
   tools?: ReactNode;
   tracking: TitleTracker;
@@ -28,6 +29,7 @@ export default function MovieDetail({
   data,
   requestAction,
   trailerAction,
+  accessOptions,
   playbackActions,
   tools,
   tracking,
@@ -107,15 +109,16 @@ export default function MovieDetail({
         {trailerAction && <div>{trailerAction}</div>}
       </div>
       <TrackingNotice tracking={tracking} />
-      {(playbackActions || tracking.data) && (
-        <div className="persius-detail-playback">
+      <div className="persius-detail-playback">
+        {(playbackActions || tracking.data) && (
           <div className="app-action-row" data-action-placement="leading">
             {playbackActions}
             <TitleActions tracking={tracking} />
           </div>
-          <ViewingActivity tracking={tracking} />
-        </div>
-      )}
+        )}
+        <ViewingActivity tracking={tracking} />
+        {accessOptions}
+      </div>
       <div className="persius-detail-columns">
         <section>
           {data.tagline && <p className="persius-tagline">{data.tagline}</p>}
