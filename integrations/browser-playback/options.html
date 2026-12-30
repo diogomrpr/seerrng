@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SeerrNG Browser Playback</title>
+    <script type="module" src="options.mjs"></script>
+  </head>
+  <body>
+    <h1>Browser Playback</h1>
+    <p id="target"></p>
+    <p>
+      Use a separate browser profile for each viewer. Everyone watching here
+      will add plays to the same SeerrNG account.
+    </p>
+    <p>
+      <label for="key">Playback-Only Client Token</label><br />
+      <input
+        id="key"
+        type="password"
+        autocomplete="off"
+        spellcheck="false"
+        maxlength="64"
+      />
+    </p>
+    <button id="save" type="button" disabled>Enable Playback Sync</button>
+    <button id="clear" type="button" disabled>Disconnect</button>
+    <p id="status" role="status"></p>
+  </body>
+</html>
