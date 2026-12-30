@@ -13,6 +13,7 @@ export interface MovieDetailProps {
   trailerAction?: ReactNode;
   playbackActions?: ReactNode;
   tools?: ReactNode;
+  tracking?: ReactNode;
   ratings?: ReactNode;
 }
 
@@ -22,6 +23,7 @@ export default function MovieDetail({
   trailerAction,
   playbackActions,
   tools,
+  tracking,
   ratings,
 }: MovieDetailProps) {
   const intl = useIntl();
@@ -102,6 +104,7 @@ export default function MovieDetail({
           {data.tagline && <p className="persius-tagline">{data.tagline}</p>}
           {data.overview && <p className="persius-overview">{data.overview}</p>}
           <MetadataAttribution sources={data.metadataSources} />
+          {tracking}
           {data.credits.cast.length > 0 && (
             <>
               <h2 className="page-heading">

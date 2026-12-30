@@ -26,6 +26,8 @@ import VideoRatings from '@app/components/MediaDetails/VideoRatings';
 import { subjectTagTone } from '@app/components/MediaDetails/subjectTagStyle';
 import MediaSlider from '@app/components/MediaSlider';
 import { OptionalDisclosure } from '@app/components/Persius/Primitives';
+import TitleTracking from '@app/components/Tracking/TitleTracking';
+import type { TitleTracker } from '@app/components/Tracking/useTitleTracking';
 import Together, { useTogether } from '@app/components/TvDetails/Together';
 import useDetailDisclosureOrder from '@app/hooks/useDetailDisclosureOrder';
 import useDetailDisclosurePins from '@app/hooks/useDetailDisclosurePins';
@@ -146,6 +148,7 @@ interface SeriesDetailsLayoutProps {
     onLoadingChange: (loading: boolean) => void
   ) => ReactNode;
   seasonBrowser?: ReactNode;
+  tracking: TitleTracker;
   showRelated?: boolean;
   expandInformation?: boolean;
   collapseInformation?: boolean;
@@ -198,6 +201,7 @@ const SeriesDetailsLayout = ({
   mediaServerWatchlistAction,
   mediaServerCollectionAction,
   seasonBrowser,
+  tracking,
   showRelated = true,
   expandInformation = false,
   collapseInformation = false,
@@ -1261,6 +1265,8 @@ const SeriesDetailsLayout = ({
         </article>
       </OptionalDisclosure>
 
+      {!upstream && !embedded && <TitleTracking tracking={tracking} />}
+
       {showRelated && (
         <>
           <MediaSlider
@@ -1287,13 +1293,26 @@ const SeriesDetailsLayout = ({
   return upstream && !embedded ? (
     <>
       <UpstreamVideoDetails
+        tracking={<TitleTracking tracking={tracking} />}
         statusMessage={statusMessage}
         data={data}
         mediaType="tv"
         sortedCrew={sortedCrew}
         seasons={
           seasonBrowser ?? (
-            <UpstreamSeasons tvId={data.id} seasons={visibleSeasons} />
+            <UpstreamSeasons
+              tvId={data.id}
+              seasons={visibleSeasons}
+              tracking={
+                tracking.data && {
+                  item: tracking.data.item,
+                  today: tracking.data.today,
+                  save: tracking.save,
+                  disabled: tracking.disabled,
+                  partial: tracking.data.partial,
+                }
+              }
+            />
           )
         }
         actions={

@@ -2306,7 +2306,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 70,
+          "line": 72,
           "defaultMessage": "'Genres'"
         }
       ],
@@ -2326,7 +2326,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 90,
+          "line": 92,
           "defaultMessage": "'Status'"
         }
       ],
@@ -2346,7 +2346,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/index.tsx",
-          "line": 92,
+          "line": 93,
           "defaultMessage": "'Franchise'"
         }
       ],
@@ -3126,7 +3126,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 74,
+          "line": 76,
           "defaultMessage": "'Director'"
         }
       ],
@@ -4894,7 +4894,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/index.tsx",
-          "line": 92,
+          "line": 93,
           "defaultMessage": "'Franchise'"
         }
       ],
@@ -6374,7 +6374,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 90,
+          "line": 92,
           "defaultMessage": "'Status'"
         }
       ],
@@ -13641,7 +13641,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 102,
+          "line": 104,
           "defaultMessage": "Rotten Tomatoes Tomatometer"
         }
       ],
@@ -13661,7 +13661,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 90,
+          "line": 92,
           "defaultMessage": "Status"
         }
       ],
@@ -13681,7 +13681,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/index.tsx",
-          "line": 92,
+          "line": 93,
           "defaultMessage": "Franchise"
         }
       ],
@@ -17781,7 +17781,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 74,
+          "line": 76,
           "defaultMessage": "Director"
         }
       ],
@@ -23841,7 +23841,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 90,
+          "line": 92,
           "defaultMessage": "Status"
         }
       ],
@@ -25461,7 +25461,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 102,
+          "line": 104,
           "defaultMessage": "Rotten Tomatoes Tomatometer"
         }
       ],
@@ -25481,7 +25481,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/index.tsx",
-          "line": 92,
+          "line": 93,
           "defaultMessage": "Franchise"
         }
       ],
@@ -28121,7 +28121,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 81,
+          "line": 83,
           "defaultMessage": "Cast"
         }
       ],
@@ -28141,7 +28141,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/index.tsx",
-          "line": 92,
+          "line": 93,
           "defaultMessage": "Franchise"
         }
       ],
@@ -31981,7 +31981,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 102,
+          "line": 104,
           "defaultMessage": "Rotten Tomatoes Tomatometer"
         }
       ],
@@ -32001,7 +32001,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 90,
+          "line": 92,
           "defaultMessage": "Status"
         }
       ],
@@ -32021,7 +32021,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/index.tsx",
-          "line": 92,
+          "line": 93,
           "defaultMessage": "Franchise"
         }
       ],
@@ -35981,7 +35981,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 90,
+          "line": 92,
           "defaultMessage": "Status"
         }
       ],
@@ -36001,7 +36001,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/index.tsx",
-          "line": 92,
+          "line": 93,
           "defaultMessage": "Franchise"
         }
       ],
@@ -40721,7 +40721,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 70,
+          "line": 72,
           "defaultMessage": "Genres"
         }
       ],
@@ -40741,7 +40741,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 89,
+          "line": 91,
           "defaultMessage": "Details"
         }
       ],
@@ -40761,7 +40761,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 90,
+          "line": 92,
           "defaultMessage": "Status"
         }
       ],
@@ -40781,7 +40781,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 81,
+          "line": 83,
           "defaultMessage": "Cast"
         }
       ],
@@ -40801,7 +40801,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 82,
+          "line": 84,
           "defaultMessage": "Crew"
         }
       ],
@@ -40821,7 +40821,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/index.tsx",
-          "line": 92,
+          "line": 93,
           "defaultMessage": "Franchise"
         }
       ],
@@ -43501,7 +43501,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 90,
+          "line": 92,
           "defaultMessage": "Status"
         }
       ],
@@ -47821,7 +47821,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 71,
+          "line": 73,
           "defaultMessage": "Creator"
         }
       ],
@@ -55101,7 +55101,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 90,
+          "line": 92,
           "defaultMessage": "Status"
         }
       ],
@@ -55121,7 +55121,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/index.tsx",
-          "line": 92,
+          "line": 93,
           "defaultMessage": "Franchise"
         }
       ],
@@ -56161,7 +56161,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 102,
+          "line": 104,
           "defaultMessage": "Rotten Tomatoes Tomatometer"
         }
       ],

@@ -17,6 +17,7 @@ import AccessOptions from '@app/components/MediaDetails/AccessOptions';
 import MediaServerCollectionButton from '@app/components/MediaDetails/MediaServerCollectionButton';
 import MediaServerWatchlistButton from '@app/components/MediaDetails/MediaServerWatchlistButton';
 import RequestButton from '@app/components/RequestButton';
+import useTitleTracking from '@app/components/Tracking/useTitleTracking';
 import SeriesDetailsLayout from '@app/components/TvDetails/SeriesDetailsLayout';
 import useSettings from '@app/hooks/useSettings';
 import useTitleBlocklist from '@app/hooks/useTitleBlocklist';
@@ -198,6 +199,16 @@ const TvDetails = ({
     data?.mediaInfo?.status === MediaStatus.BLOCKLISTED
   );
 
+  const tracking = useTitleTracking(
+    'tv',
+    embedded ||
+      seasonBrowser !== undefined ||
+      isBlocklisted ||
+      checkingBlocklist ||
+      data?.id !== Number(tvId)
+      ? undefined
+      : data.id
+  );
   const pageHeading = showPageTitle && (
     <div className={upstream ? 'upstream-detail-status-row' : 'page-title-row'}>
       {!upstream && (
@@ -211,6 +222,7 @@ const TvDetails = ({
           ratingsLoading ||
           detailsLoading ||
           checkingBlocklist ||
+          tracking.busy ||
           additionalLoading
         }
         label={intl.formatMessage(messages.loading)}
@@ -722,6 +734,7 @@ const TvDetails = ({
           />
         )}
       <SeriesDetailsLayout
+        tracking={tracking}
         seasonBrowser={seasonBrowser}
         showRelated={showRelated}
         expandInformation={expandInformation}

@@ -104,7 +104,10 @@ const viewerAvailabilityDependencies = compileModule(
 const layoutDependencies = {
   '@app/components/TvDetails/Together': {
     ...wrap(Empty),
-    useTogether: (viewer, series) => ({identity: [viewer,series].join('-'),warn:()=>{}}),
+    useTogether: (viewer, series) => ({
+      identity: [viewer, series].join('-'),
+      warn: () => {},
+    }),
   },
   ...common,
   '@app/hooks/useUpstreamTheme': wrap(() => false),
@@ -207,6 +210,10 @@ const nativeControl = (kind) =>
   };
 const indexDependencies = {
   ...common,
+  '@app/components/Tracking/useTitleTracking': wrap((mediaType, id) => {
+    environment.trackingTitle = id && { mediaType, id };
+    return { busy: !!id && environment.trackingLoading };
+  }),
   '@app/components/TvDetails/SeriesDetailsLayout': wrap(Layout),
   '@app/components/MediaDetails/MediaServerWatchlistButton': wrap(
     nativeControl('saved')
@@ -287,6 +294,7 @@ async function fixture(props = {}) {
     nativeUnmounts: [],
     catalog: { groups: [], serverType: 1 },
     watchedLoading: false,
+    trackingLoading: false,
     catalogLoading: false,
   };
   const env = environment;
@@ -357,6 +365,13 @@ test('Both native loading sources feed the one page status independently', async
   const busy = () =>
     f.container.querySelector('[data-page-status]').dataset.pageStatus;
   assert.equal(busy(), 'false');
+  assert.deepEqual(f.env.trackingTitle, { mediaType: 'tv', id: 42 });
+  f.env.trackingLoading = true;
+  await f.render();
+  assert.equal(busy(), 'true');
+  f.env.trackingLoading = false;
+  await f.render();
+  assert.equal(busy(), 'false');
   await f.setBusy('saved', true);
   assert.equal(busy(), 'true');
   await f.setBusy('collections', true);
@@ -375,6 +390,7 @@ test('Both native loading sources feed the one page status independently', async
 
 test('Embedded Series testing retains static controls and never mounts native clients', async () => {
   const f = await fixture({ embedded: true });
+  assert.equal(f.env.trackingTitle, undefined);
   assert.deepEqual(f.env.nativeMounts, []);
   assert.deepEqual(f.env.nativeRenders, []);
   assert.equal(f.container.querySelector('[data-native]'), null);

@@ -16,6 +16,8 @@ import AccessOptions from '@app/components/MediaDetails/AccessOptions';
 import MovieDetailsLayout from '@app/components/MovieDetails/MovieDetailsLayout';
 import usePersius from '@app/components/Persius/usePersius';
 import RequestButton from '@app/components/RequestButton';
+import TitleTracking from '@app/components/Tracking/TitleTracking';
+import useTitleTracking from '@app/components/Tracking/useTitleTracking';
 import usePlaybackCatalog from '@app/hooks/usePlaybackCatalog';
 import useSettings from '@app/hooks/useSettings';
 import useTitleBlocklist from '@app/hooks/useTitleBlocklist';
@@ -170,6 +172,12 @@ const MovieDetails = ({ movie }: MovieDetailsProps) => {
     data?.mediaInfo?.status === MediaStatus.BLOCKLISTED
   );
 
+  const tracking = useTitleTracking(
+    'movie',
+    isBlocklisted || checkingBlocklist || data?.id !== Number(movieId)
+      ? undefined
+      : data.id
+  );
   const failureStatus = axios.isAxiosError(error)
     ? error.response?.status
     : undefined;
@@ -559,6 +567,11 @@ const MovieDetails = ({ movie }: MovieDetailsProps) => {
   return (
     <>
       <PageTitle title={data.title} />
+      {tracking.busy && (
+        <div className="upstream-detail-status-row">
+          <PageStatus active />
+        </div>
+      )}
       {showIssueModal && (
         <IssueModal
           onCancel={() => setShowIssueModal(false)}
@@ -611,6 +624,7 @@ const MovieDetails = ({ movie }: MovieDetailsProps) => {
         />
       }
       <MovieDetailsLayout
+        tracking={<TitleTracking tracking={tracking} />}
         statusMessage={error && loadErrorMessage}
         data={data}
         ratingData={ratingData}

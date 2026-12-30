@@ -69,6 +69,7 @@ const messages = defineMessages('components.MovieDetails.Layout', {
 
 interface MovieDetailsLayoutProps {
   statusMessage?: ReactNode;
+  tracking?: ReactNode;
   data: MovieDetails;
   ratingData?: RatingResponse;
   sortedCrew: MovieDetails['credits']['crew'];
@@ -94,6 +95,7 @@ const availableStatuses = new Set([
 
 const MovieDetailsLayout = ({
   statusMessage,
+  tracking,
   data,
   ratingData,
   sortedCrew,
@@ -444,6 +446,7 @@ const MovieDetailsLayout = ({
       <>
         {statusMessage}
         <PersiusMovieDetail
+          tracking={tracking}
           data={data}
           requestAction={requestAction}
           trailerAction={trailerAction}
@@ -504,6 +507,7 @@ const MovieDetailsLayout = ({
     return (
       <>
         <UpstreamVideoDetails
+          tracking={tracking}
           statusMessage={statusMessage}
           data={data}
           mediaType="movie"
@@ -625,6 +629,7 @@ const MovieDetailsLayout = ({
                   </div>
                 )}
               </section>
+              {tracking}
               {movieDetailExtras}
             </div>
             <aside

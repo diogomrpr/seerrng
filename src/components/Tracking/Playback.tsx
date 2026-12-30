@@ -30,7 +30,8 @@ export function WatchedAction({
   today,
   save,
   busy,
-}: PlaybackProps & { busy: boolean }) {
+  inline = false,
+}: PlaybackProps & { busy: boolean; inline?: boolean }) {
   const intl = useIntl();
   const current = item.resumeEpisode ?? item.nextEpisode;
   if (item.mediaType === 'tv' && (!current?.airDate || current.airDate > today))
@@ -51,9 +52,9 @@ export function WatchedAction({
     <Tooltip content={action}>
       <Button
         buttonSize="sm"
-        className="poster-control poster-control-icon"
+        className={inline ? undefined : 'poster-control poster-control-icon'}
         buttonType={watched ? 'default' : 'success'}
-        iconOnly
+        iconOnly={!inline}
         disabled={busy}
         aria-label={`${action} · ${item.title}`}
         onKeyDown={(event) => event.stopPropagation()}
@@ -67,6 +68,7 @@ export function WatchedAction({
         ) : (
           <CheckIcon aria-hidden="true" />
         )}
+        {inline && action}
       </Button>
     </Tooltip>
   );

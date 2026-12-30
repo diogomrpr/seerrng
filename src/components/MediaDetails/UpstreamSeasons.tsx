@@ -1,3 +1,7 @@
+import {
+  seasonGroups,
+  type EpisodeProps,
+} from '@app/components/Tracking/Episodes';
 import Season from '@app/components/TvDetails/Season';
 import {
   Disclosure,
@@ -7,6 +11,7 @@ import {
 import { ChevronDownIcon } from '@heroicons/react/24/outline';
 import type { TvDetails } from '@server/models/Tv';
 import type { ReactNode } from 'react';
+import { useIntl } from 'react-intl';
 
 export function SeasonDisclosure({
   name,
@@ -35,23 +40,50 @@ export function SeasonDisclosure({
 export default function UpstreamSeasons({
   tvId,
   seasons,
+  tracking,
 }: {
   tvId: number;
   seasons: TvDetails['seasons'];
+  tracking?: EpisodeProps;
 }) {
+  const intl = useIntl();
+  const groups =
+    tracking && tracking.item.tmdbId === tvId
+      ? seasonGroups(tracking, intl)
+      : [];
   return (
     <div className="upstream-seasons">
       {seasons
         .filter((season) => season.episodeCount > 0)
-        .map((season) => (
-          <SeasonDisclosure
-            key={season.id}
-            name={season.name}
-            count={season.episodeCount}
-          >
-            <Season tvId={tvId} seasonNumber={season.seasonNumber} />
-          </SeasonDisclosure>
-        ))}
+        .map((season) => {
+          const group = groups.find(
+            (row) => row.seasonNumber === season.seasonNumber
+          );
+          const total = season.episodeCount;
+          return (
+            <SeasonDisclosure
+              key={season.id}
+              name={season.name}
+              count={
+                group ? (
+                  <span aria-label={group.description}>
+                    {group.watched}/{total}
+                  </span>
+                ) : (
+                  total
+                )
+              }
+            >
+              <Season
+                tvId={tvId}
+                seasonNumber={season.seasonNumber}
+                tracking={group}
+                episodeCount={total}
+                disabled={tracking?.disabled}
+              />
+            </SeasonDisclosure>
+          );
+        })}
     </div>
   );
 }

@@ -59,6 +59,7 @@ export default function UpstreamVideoDetails({
   actions,
   ratings,
   statusMessage,
+  tracking,
   seasons,
   sortedCrew,
   filteredReleases = [],
@@ -69,6 +70,7 @@ export default function UpstreamVideoDetails({
   actions: ReactNode;
   ratings: ReactNode;
   statusMessage?: ReactNode;
+  tracking?: ReactNode;
   seasons?: ReactNode;
   sortedCrew?: MovieDetails['credits']['crew'] | TvDetails['credits']['crew'];
   filteredReleases?: Release[];
@@ -419,6 +421,7 @@ export default function UpstreamVideoDetails({
           <p>
             {data.overview || intl.formatMessage(messages.overviewUnavailable)}
           </p>
+          {tracking}
           {data.credits.crew.length > 0 && (
             <>
               <ul className="upstream-media-crew">

@@ -3,7 +3,6 @@ import Button from '@app/components/Common/Button';
 import SelectionCircle, {
   SelectionCircleIndicator,
 } from '@app/components/Common/SelectionCircle';
-import ThreeItemScroll from '@app/components/Common/ThreeItemScroll';
 import Tooltip from '@app/components/Common/Tooltip';
 import {
   EpisodeControl,
@@ -11,12 +10,6 @@ import {
   formatTreeNumber,
   SeasonTreeView,
 } from '@app/components/MediaDetails/SeasonEpisodeTree';
-import { SeasonDisclosure } from '@app/components/MediaDetails/UpstreamSeasons';
-import {
-  SeasonEpisode,
-  useSeasonDetails,
-} from '@app/components/TvDetails/Season';
-import useUpstreamTheme from '@app/hooks/useUpstreamTheme';
 import { ArrowPathIcon, CheckIcon } from '@heroicons/react/24/outline';
 import type {
   TrackingEpisode,
@@ -26,14 +19,16 @@ import { useIntl } from 'react-intl';
 import messages from './messages';
 import { timestamp, type SaveState } from './Playback';
 
-type EpisodeProps = {
+export type EpisodeProps = {
   item: TrackingTitle;
   today: string;
   save: SaveState;
+  disabled?: boolean;
+  partial?: boolean;
 };
 
-function seasonGroups(
-  { item, today, save }: EpisodeProps,
+export function seasonGroups(
+  { item, today, save, partial }: EpisodeProps,
   intl: ReturnType<typeof useIntl>
 ) {
   const groups = new Map<number, TrackingEpisode[]>();
@@ -82,6 +77,7 @@ function seasonGroups(
       }),
       markLabel: `${intl.formatMessage(messages.markSeason)} · ${name}`,
       mark:
+        !partial &&
         watched < rows.length &&
         episodes.every((row, i) => row.aired && row.episode === i + 1)
           ? () => save({ season, status: 'watched' })
@@ -92,113 +88,67 @@ function seasonGroups(
 
 type Season = ReturnType<typeof seasonGroups>[number];
 
-function SeasonPanel({ tvId, group }: { tvId: number; group: Season }) {
+export function SeasonAction({ group }: { group: Season }) {
   const intl = useIntl();
-  const { data } = useSeasonDetails(tvId, group.seasonNumber);
-  // Only enrich the tracking inventory with matching artwork and descriptions.
-  // The tracking snapshot still owns membership, air dates and watched state.
-  const details = new Map(
-    (Array.isArray(data?.episodes) ? data.episodes : [])
-      .filter((e) => e.showId === tvId && e.seasonNumber === group.seasonNumber)
-      .map((e) => [e.episodeNumber, e])
-  );
+  if (!group.mark) return null;
   return (
-    <div className="upstream-season-episodes card-stack">
-      {group.mark && (
-        <div
-          className="app-action-row card-spacing-before"
-          data-action-placement="leading"
-        >
-          <Button
-            buttonSize="sm"
-            buttonType="success"
-            aria-label={group.markLabel}
-            onClick={group.mark}
-          >
-            <CheckIcon aria-hidden="true" />
-            {intl.formatMessage(messages.markSeason)}
-          </Button>
-        </div>
+    <div
+      className="app-action-row card-spacing-before"
+      data-action-placement="leading"
+    >
+      <Button
+        buttonSize="sm"
+        buttonType="success"
+        aria-label={group.markLabel}
+        onClick={group.mark}
+      >
+        <CheckIcon aria-hidden="true" />
+        {intl.formatMessage(messages.markSeason)}
+      </Button>
+    </div>
+  );
+}
+
+export function EpisodeActions({ row }: { row: Season['episodes'][number] }) {
+  const intl = useIntl();
+  if (!row.aired && !row.resume && !row.watched) return null;
+  return (
+    <div
+      className="app-action-row card-spacing-before"
+      data-action-placement="leading"
+    >
+      {row.watched && (
+        <Badge badgeType="success">
+          {intl.formatMessage(messages.watched)}
+        </Badge>
       )}
-      <ThreeItemScroll label={group.name}>
-        {group.episodes.map((row) => {
-          const detail = details.get(row.episode);
-          return (
-            <SeasonEpisode
-              key={row.episode}
-              episode={{
-                episodeNumber: row.episode,
-                name: row.name,
-                airDate: row.airDate,
-                overview: detail?.overview,
-                stillPath: detail?.stillPath,
-              }}
-            >
-              {(row.aired || row.resume || row.watched) && (
-                <div
-                  className="app-action-row card-spacing-before"
-                  data-action-placement="leading"
-                >
-                  {row.watched && (
-                    <Badge badgeType="success">
-                      {intl.formatMessage(messages.watched)}
-                    </Badge>
-                  )}
-                  {row.resume && (
-                    <Badge badgeType="primary">{row.resume}</Badge>
-                  )}
-                  {row.aired && (
-                    <Button
-                      buttonType={row.watched ? 'default' : 'success'}
-                      buttonSize="sm"
-                      aria-label={row.toggleLabel}
-                      onClick={row.toggle}
-                    >
-                      {row.action}
-                    </Button>
-                  )}
-                  {row.watched && row.aired && (
-                    <Button
-                      buttonSize="sm"
-                      aria-label={row.rewatchLabel}
-                      onClick={row.rewatch}
-                    >
-                      {intl.formatMessage(messages.rewatch)}
-                    </Button>
-                  )}
-                </div>
-              )}
-            </SeasonEpisode>
-          );
-        })}
-      </ThreeItemScroll>
+      {row.resume && <Badge badgeType="primary">{row.resume}</Badge>}
+      {row.aired && (
+        <Button
+          buttonType={row.watched ? 'default' : 'success'}
+          buttonSize="sm"
+          aria-label={row.toggleLabel}
+          onClick={row.toggle}
+        >
+          {row.action}
+        </Button>
+      )}
+      {row.watched && row.aired && (
+        <Button
+          buttonSize="sm"
+          aria-label={row.rewatchLabel}
+          onClick={row.rewatch}
+        >
+          {intl.formatMessage(messages.rewatch)}
+        </Button>
+      )}
     </div>
   );
 }
 
 export default function Episodes(props: EpisodeProps) {
   const intl = useIntl();
-  const upstream = useUpstreamTheme();
   const groups = seasonGroups(props, intl);
-  if (upstream) {
-    return (
-      <div className="upstream-seasons">
-        {groups.map((group) => (
-          <SeasonDisclosure
-            key={group.seasonNumber}
-            name={group.name}
-            count={
-              <span aria-label={group.description}>
-                {group.watched}/{group.episodes.length}
-              </span>
-            }
-          >
-            <SeasonPanel tvId={props.item.tmdbId} group={group} />
-          </SeasonDisclosure>
-        ))}
-      </div>
-    );
-  }
   return (
     <div className="card-list" data-list-width="remaining" data-selection-tree>
       <SeasonTreeView

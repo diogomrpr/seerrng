@@ -1,7 +1,12 @@
-// Upstream Seerr v3.5.1 (564bfb08): read-only episode flow, native semantic styles.
+// Upstream Seerr v3.5.1 (564bfb08) season presentation with optional personal actions.
 import AirDateBadge from '@app/components/AirDateBadge';
 import CachedImage from '@app/components/Common/CachedImage';
 import LoadingSpinner from '@app/components/Common/LoadingSpinner';
+import {
+  EpisodeActions,
+  SeasonAction,
+  type seasonGroups,
+} from '@app/components/Tracking/Episodes';
 import defineMessages from '@app/utils/defineMessages';
 import type { SeasonWithEpisodes } from '@server/models/Tv';
 import type { ReactNode } from 'react';
@@ -16,6 +21,9 @@ const messages = defineMessages('components.TvDetails.Season', {
 type SeasonProps = {
   seasonNumber: number;
   tvId: number;
+  tracking?: ReturnType<typeof seasonGroups>[number];
+  episodeCount?: number;
+  disabled?: boolean;
 };
 
 export function useSeasonDetails(tvId: number, seasonNumber: number) {
@@ -66,10 +74,51 @@ export function SeasonEpisode({
   );
 }
 
-const Season = ({ seasonNumber, tvId }: SeasonProps) => {
+const Season = ({
+  seasonNumber,
+  tvId,
+  tracking,
+  episodeCount,
+  disabled,
+}: SeasonProps) => {
   const intl = useIntl();
   const { data, error } = useSeasonDetails(tvId, seasonNumber);
 
+  if (tracking) {
+    // Preserve the series order and match optional stills and summaries by coordinate.
+    const details = new Map(
+      (Array.isArray(data?.episodes) ? data.episodes : [])
+        .filter((e) => e.showId === tvId && e.seasonNumber === seasonNumber)
+        .map((e) => [e.episodeNumber, e])
+    );
+    return (
+      <fieldset className="upstream-season-episodes" disabled={disabled}>
+        {tracking.episodes.length === episodeCount && (
+          <SeasonAction group={tracking} />
+        )}
+        {tracking.episodes
+          .slice()
+          .reverse()
+          .map((row) => {
+            const detail = details.get(row.episode);
+            return (
+              <SeasonEpisode
+                key={row.episode}
+                episode={{
+                  episodeNumber: row.episode,
+                  name: row.name,
+                  airDate: row.airDate,
+                  overview: detail?.overview,
+                  stillPath: detail?.stillPath,
+                }}
+              >
+                <EpisodeActions row={row} />
+              </SeasonEpisode>
+            );
+          })}
+      </fieldset>
+    );
+  }
   if (!data && !error) {
     return <LoadingSpinner />;
   }
