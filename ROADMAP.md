@@ -36,6 +36,8 @@ Published [v3.72.81-tracking.2](https://github.com/diogomrpr/seerrng/releases/ta
 
 ### Next verification
 
+**Prime Video priority** — Move profile setup and history retrieval into SeerrNG itself. [Architecture and access constraints](docs/tracking-architecture.md#prime-video-in-seerrng--requested-pending) are recorded separately from shipped features. The standalone reader and playback tokens are optional clients, not the intended onboarding flow. No native connection or automatic account refresh has been verified. Keep personal availability settings unchanged. Confirm the provider authorization and privacy model before retaining any account session.
+
 Test one consenting viewer with a small sample per service. Choose the active profile during setup. Keep its browser session, checkpoint and playback token separate from other profiles. Compare the selected browser profile to actual Portuguese account labels and confirm separate TV or phone plays appear on the provider history page. Test expired sessions, missing profile labels, changed selectors and a restarted reader. Add a private review and correction workflow for rejected matches and imported activity. Confirm the provider's actual CSV headers and completion semantics before adding a new native parser. A valid session and a successful dry run alone do not establish history coverage.
 
 ## Baseline verified on 30 December 2026
