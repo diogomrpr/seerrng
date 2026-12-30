@@ -3,6 +3,7 @@ import { PageStatus } from '@app/components/Common/LoadingSpinner';
 import PageErrorMessage from '@app/components/Common/PageErrorMessage';
 import PageTitle from '@app/components/Common/PageTitle';
 import { getFilterToggleButtonClass } from '@app/components/Discover/FilterPanel/CompactFilterSelect';
+import Slider from '@app/components/Slider';
 import useToasts from '@app/hooks/useToasts';
 import { useUser } from '@app/hooks/useUser';
 import globalMessages from '@app/i18n/globalMessages';
@@ -24,8 +25,11 @@ import { useIntl } from 'react-intl';
 import useSWR from 'swr';
 import messages from './messages';
 import PersonalCalendar from './PersonalCalendar';
-import TrackingCard from './TrackingCard';
+import TrackingCard, { TrackingDetails } from './TrackingCard';
+import TrackingEntry from './TrackingEntry';
 
+const titleKey = ({ mediaType, tmdbId }: TrackingTitle) =>
+  mediaType + '-' + tmdbId;
 const endpoint = '/api/v1/tracking';
 const views = ['overview', 'watchlist', 'calendar'] as const;
 const secondaryViews = [
@@ -50,6 +54,7 @@ function Dashboard({ userId, linked }: { userId?: number; linked: boolean }) {
   const intl = useIntl();
   const { addToast } = useToasts();
   const [view, setView] = useState<View>('overview');
+  const [detail, setDetail] = useState<string>();
   const [busy, setBusy] = useState(false);
   const writing = useRef(false);
   const { data, error, mutate, isValidating } = useSWR<TrackingDashboard>(
@@ -68,21 +73,19 @@ function Dashboard({ userId, linked }: { userId?: number; linked: boolean }) {
       <PageTitle title={title} />
       <div className="page-title-row">
         <h1 className="page-title">{title}</h1>
-        {data && !busy && !isValidating && userId ? (
+        {data && userId && !isValidating && !busy ? (
           <div className="app-filter-row">
             {secondaryViews.map(({ view: value, icon: Icon, label }) => (
               <Button
                 key={value}
                 iconOnly
                 title={intl.formatMessage(label)}
+                aria-label={intl.formatMessage(label)}
                 aria-pressed={value === view}
                 buttonType={value === view ? 'primary' : 'default'}
                 onClick={() => setView(value)}
               >
                 <Icon aria-hidden="true" />
-                <span className="visually-hidden">
-                  {intl.formatMessage(label)}
-                </span>
               </Button>
             ))}
           </div>
@@ -175,7 +178,20 @@ function Dashboard({ userId, linked }: { userId?: number; linked: boolean }) {
         )
       : add(item);
 
-  const shelf = (name: string, items: TrackingTitle[], empty?: string) => {
+  const selected =
+    detail && data.items.find((item) => titleKey(item) === detail);
+  const card = (item: TrackingTitle) => (
+    <TrackingCard
+      key={titleKey(item)}
+      item={item}
+      today={data.today}
+      busy={busy}
+      onUpdate={save}
+      onRefresh={() => void mutate()}
+      onOpen={() => setDetail(titleKey(item))}
+    />
+  );
+  const grid = (name: string, items: TrackingTitle[], empty?: string) => {
     if (!items.length && !empty) return null;
     return (
       <section aria-label={name}>
@@ -183,18 +199,9 @@ function Dashboard({ userId, linked }: { userId?: number; linked: boolean }) {
           <h2 className="page-heading">{name}</h2>
         </div>
         {items.length > 0 ? (
-          <ul className="cards-horizontal">
+          <ul className="cards-vertical">
             {items.map((item) => (
-              <li key={`${item.mediaType}-${item.tmdbId}`}>
-                <TrackingCard
-                  item={item}
-                  today={data.today}
-                  region={data.region}
-                  busy={busy}
-                  onUpdate={save}
-                  onWatchlistChange={toggle}
-                />
-              </li>
+              <li key={titleKey(item)}>{card(item)}</li>
             ))}
           </ul>
         ) : (
@@ -203,6 +210,8 @@ function Dashboard({ userId, linked }: { userId?: number; linked: boolean }) {
       </section>
     );
   };
+  const continuing = data.items.filter((item) => item.continueWatching);
+  const continueLabel = intl.formatMessage(messages.continueWatching);
   const formatInstant = (value: string) =>
     intl.formatDate(value, {
       timeZone: data.timeZone,
@@ -226,32 +235,35 @@ function Dashboard({ userId, linked }: { userId?: number; linked: boolean }) {
               {intl.formatMessage(messages[value])}
             </button>
           ))}
-          {canSync && (
-            <Button
-              buttonType="primary"
-              disabled={busy}
-              onClick={() => void sync()}
-            >
-              <ArrowPathIcon aria-hidden="true" />
-              {intl.formatMessage(messages.sync)}
-            </Button>
-          )}
         </div>
-        {preview && (
-          <p className="card-subheading">{intl.formatMessage(messages.demo)}</p>
+        {selected && detail && (
+          <TrackingDetails
+            key={detail}
+            item={selected}
+            today={data.today}
+            region={data.region}
+            busy={busy}
+            onUpdate={save}
+            onWatchlistChange={toggle}
+            onClose={() => setDetail(undefined)}
+          />
         )}
         {data.plexError && (
           <PageErrorMessage title={intl.formatMessage(messages.syncFailed)} />
         )}
         {myTitles && (
           <>
-            {view === 'overview' &&
-              shelf(
-                intl.formatMessage(messages.continueWatching),
-                data.items.filter((item) => item.continueWatching),
-                intl.formatMessage(messages.start)
-              )}
-            {shelf(
+            {view === 'overview' && continuing.length > 0 && (
+              <section aria-label={continueLabel}>
+                <Slider
+                  heading={<h2 className="page-heading">{continueLabel}</h2>}
+                  sliderKey="continue-watching"
+                  items={continuing.map(card)}
+                  isLoading={false}
+                />
+              </section>
+            )}
+            {grid(
               intl.formatMessage(messages.watchlist),
               data.items.filter(
                 (item) =>
@@ -263,28 +275,12 @@ function Dashboard({ userId, linked }: { userId?: number; linked: boolean }) {
                 : undefined
             )}
             {view === 'overview' &&
-              shelf(
+              grid(
                 intl.formatMessage(messages.otherTitles),
                 data.items.filter(
                   (item) => !item.inWatchlist && !item.continueWatching
                 )
               )}
-            {suggestions.length > 0 && (
-              <div className="app-action-row" data-action-placement="leading">
-                {suggestions.map((item) => (
-                  <Button
-                    key={`${item.mediaType}-${item.tmdbId}`}
-                    buttonSize="sm"
-                    disabled={busy}
-                    onClick={() => void add(item)}
-                  >
-                    {intl.formatMessage(messages.addTitle, {
-                      title: item.title,
-                    })}
-                  </Button>
-                ))}
-              </div>
-            )}
           </>
         )}
         {view === 'calendar' && <PersonalCalendar data={data} />}
@@ -302,51 +298,42 @@ function Dashboard({ userId, linked }: { userId?: number; linked: boolean }) {
               </p>
             )}
             <ol className="card-list">
-              {data.history.map(
-                ({
-                  title,
-                  mediaType,
-                  tmdbId,
-                  season,
-                  episode,
-                  occurredAt,
-                  source,
-                }) => (
-                  <li
-                    key={[
-                      mediaType,
-                      tmdbId,
-                      season,
-                      episode,
-                      occurredAt,
-                      source,
-                    ].join('-')}
-                    className="app-card-sub card-layout refreshed-inset-surface"
-                  >
-                    <h3 className="card-title catalog-item-title">
-                      <Link href={`/${mediaType}/${tmdbId}`} prefetch={false}>
-                        {title}
-                      </Link>
-                      {episode &&
-                        intl.formatMessage(messages.episode, {
-                          season,
-                          episode,
-                        })}
-                    </h3>
-                    <p className="card-subheading">
-                      <time dateTime={occurredAt}>
-                        {formatInstant(occurredAt)}
-                      </time>{' '}
-                      ·{' '}
-                      {source === 'manual'
-                        ? intl.formatMessage(messages.manualEntry)
-                        : source === 'fixture'
-                          ? intl.formatMessage(messages.fixture)
-                          : intl.formatMessage(messages.plexEntry)}
-                    </p>
-                  </li>
-                )
-              )}
+              {data.history.map((entry) => (
+                <TrackingEntry
+                  key={[
+                    entry.mediaType,
+                    entry.tmdbId,
+                    entry.season,
+                    entry.episode,
+                    entry.occurredAt,
+                    entry.source,
+                  ].join('-')}
+                  entry={entry}
+                  items={data.items}
+                >
+                  {entry.episode &&
+                    intl.formatMessage(messages.episode, {
+                      season: entry.season,
+                      episode: entry.episode,
+                    }) + ' · '}
+                  <time dateTime={entry.occurredAt}>
+                    {entry.source === 'manual'
+                      ? intl.formatDate(entry.occurredAt, {
+                          timeZone: data.timeZone,
+                          dateStyle: 'medium',
+                        })
+                      : formatInstant(entry.occurredAt)}
+                  </time>
+                  {' · '}
+                  {intl.formatMessage(
+                    entry.source === 'manual'
+                      ? messages.manualEntry
+                      : entry.source === 'fixture'
+                        ? messages.fixture
+                        : messages.plexEntry
+                  )}
+                </TrackingEntry>
+              ))}
             </ol>
           </section>
         )}
@@ -378,6 +365,42 @@ function Dashboard({ userId, linked }: { userId?: number; linked: boolean }) {
                 {intl.formatMessage(messages.region)} · {data.region}
               </Link>
             </p>
+
+            {canSync && (
+              <div className="app-action-row" data-action-placement="leading">
+                <Button
+                  buttonType="primary"
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void sync()}
+                >
+                  <ArrowPathIcon aria-hidden="true" />
+                  {intl.formatMessage(messages.sync)}
+                </Button>
+                {preview && (
+                  <p className="card-subheading">
+                    {intl.formatMessage(messages.demo)}
+                  </p>
+                )}
+              </div>
+            )}
+            {suggestions.length > 0 && (
+              <div className="app-action-row" data-action-placement="leading">
+                {suggestions.map((item) => (
+                  <Button
+                    key={`${item.mediaType}-${item.tmdbId}`}
+                    type="button"
+                    buttonSize="sm"
+                    disabled={busy}
+                    onClick={() => void add(item)}
+                  >
+                    {intl.formatMessage(messages.addTitle, {
+                      title: item.title,
+                    })}
+                  </Button>
+                ))}
+              </div>
+            )}
             {data.plexLastSync && (
               <p className="card-subheading">
                 {intl.formatMessage(messages.lastSync, {

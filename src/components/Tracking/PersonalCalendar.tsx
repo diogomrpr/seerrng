@@ -5,10 +5,10 @@ import {
 } from '@app/components/Discover/FilterPanel/CompactFilterSelect';
 import globalMessages from '@app/i18n/globalMessages';
 import type { TrackingDashboard } from '@server/interfaces/api/tracking';
-import Link from 'next/link';
 import { useState } from 'react';
 import { useIntl } from 'react-intl';
 import messages from './messages';
+import TrackingEntry from './TrackingEntry';
 
 type Period = 'agenda' | 'week' | 'month';
 
@@ -59,6 +59,12 @@ export default function PersonalCalendar({
       (!end || entry.date <= end) &&
       (!selected || matches.has(`${entry.mediaType}-${entry.tmdbId}`))
   );
+  const days = new Map<string, typeof releases>();
+  for (const release of releases) {
+    const day = days.get(release.date);
+    if (day) day.push(release);
+    else days.set(release.date, [release]);
+  }
   const formatDate = (date: string) =>
     intl.formatDate(date, {
       weekday: 'short',
@@ -129,31 +135,36 @@ export default function PersonalCalendar({
           {intl.formatMessage(messages.noReleases)}
         </p>
       )}
-      <ol className="card-list">
-        {releases.map(
-          ({ date, title, tmdbId, kind, mediaType, season, episode, name }) => (
-            <li
-              key={[date, mediaType, tmdbId, kind, season, episode].join('-')}
-              className="app-card-sub card-layout refreshed-inset-surface card-stack"
-            >
-              <time className="card-table-heading" dateTime={date}>
-                {formatDate(date)}
-              </time>
-              <h3 className="card-title catalog-item-title">
-                <Link href={`/${mediaType}/${tmdbId}`} prefetch={false}>
-                  {title}
-                </Link>
-              </h3>
-              <p className="card-subheading">
-                {kind === 'episode'
-                  ? intl.formatMessage(messages.episode, { season, episode })
-                  : intl.formatMessage(messages[kind])}
-                {name && ` · ${name}`}
-              </p>
-            </li>
-          )
-        )}
-      </ol>
+      {[...days].map(([date, entries]) => (
+        <div key={date} className="card-stack">
+          <time className="card-table-heading" dateTime={date}>
+            {formatDate(date)}
+          </time>
+          <ul className="cards-horizontal">
+            {entries.map((entry) => (
+              <TrackingEntry
+                key={[
+                  entry.mediaType,
+                  entry.tmdbId,
+                  entry.kind,
+                  entry.season,
+                  entry.episode,
+                ].join('-')}
+                entry={entry}
+                items={items}
+              >
+                {entry.kind === 'episode'
+                  ? intl.formatMessage(messages.episode, {
+                      season: entry.season,
+                      episode: entry.episode,
+                    })
+                  : intl.formatMessage(messages[entry.kind])}
+                {entry.name && ' · ' + entry.name}
+              </TrackingEntry>
+            ))}
+          </ul>
+        </div>
+      ))}
     </section>
   );
 }

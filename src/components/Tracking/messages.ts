@@ -8,8 +8,6 @@ export default defineMessages('components.Tracking', {
   watchlist: 'Watchlist',
   otherTitles: 'Other Tracked Titles',
   continueWatching: 'Continue Watching',
-  start:
-    'Mark an episode watched or save a playback position to continue here.',
   addHint:
     'To add a movie or series, search above and choose Add to Watchlist on the title.',
   demo: 'Plex sync uses sample activity in this preview.',
@@ -63,11 +61,6 @@ export default defineMessages('components.Tracking', {
   now: 'Now Watching · {episode}',
   watchedCount: '{watched} of {total} episodes watched',
   resume: 'Resume at {position}',
-  duration: 'Runtime (mm:ss)',
-  position: 'Position (mm:ss)',
-  progress: 'Save Progress',
-  editProgress: 'Edit Progress',
-  progressError: 'Enter a position shorter than the runtime, or mark watched.',
   options: 'More Options',
   favourite: 'Favourite',
   rating: 'My Rating',

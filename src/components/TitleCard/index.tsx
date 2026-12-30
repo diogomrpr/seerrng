@@ -316,6 +316,7 @@ const TitleCard = ({
         { appearance: 'success', autoDismiss: true }
       );
       setToggleWatchlist(false);
+      mutateParent?.();
     } catch {
       addToast(intl.formatMessage(messages.watchlistError), {
         appearance: 'error',

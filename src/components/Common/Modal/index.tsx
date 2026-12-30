@@ -52,6 +52,7 @@ interface ModalProps {
   actionsClass?: string;
   actionButtonSize?: 'standard' | 'default' | 'md' | 'sm';
   manageHistory?: boolean;
+  trapFocus?: boolean;
 }
 
 const Modal = React.forwardRef<HTMLDivElement, ModalProps>(
@@ -92,6 +93,7 @@ const Modal = React.forwardRef<HTMLDivElement, ModalProps>(
       actionsClass = '',
       actionButtonSize = 'sm',
       manageHistory = true,
+      trapFocus = false,
     },
     parentRef
   ) => {
@@ -99,7 +101,7 @@ const Modal = React.forwardRef<HTMLDivElement, ModalProps>(
     const upstream = useUpstreamTheme();
     const modalRef = useRef<HTMLDivElement>(null);
     const persius = usePersius();
-    useDialogFocus(modalRef, persius && !loading, onCancel);
+    useDialogFocus(modalRef, (persius || trapFocus) && !loading, onCancel);
     useModalBackNavigation(manageHistory ? onCancel : undefined);
     const backgroundClickableRef = useRef(backgroundClickable); // This ref is used to detect state change inside the useClickOutside hook
     useEffect(() => {

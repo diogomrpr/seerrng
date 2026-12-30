@@ -1,9 +1,11 @@
 import Badge from '@app/components/Common/Badge';
 import Button from '@app/components/Common/Button';
-import CoverImage from '@app/components/Common/CoverImage';
+import Modal from '@app/components/Common/Modal';
+import usePersius from '@app/components/Persius/usePersius';
+import TitleCard from '@app/components/TitleCard';
 import globalMessages from '@app/i18n/globalMessages';
-import { getTmdbPosterImageUrl } from '@app/utils/imageCache';
 import { getSafeHttpsHref } from '@app/utils/safeUrl';
+import { EllipsisHorizontalIcon, StarIcon } from '@heroicons/react/24/outline';
 import type {
   TrackingTitle,
   TrackingUpdate,
@@ -11,7 +13,7 @@ import type {
 import Link from 'next/link';
 import { useIntl } from 'react-intl';
 import messages from './messages';
-import Playback, { type SaveState } from './Playback';
+import Playback, { Episodes, WatchedAction, type SaveState } from './Playback';
 
 function Offers({ item, region }: { item: TrackingTitle; region: string }) {
   const intl = useIntl();
@@ -93,139 +95,169 @@ function Offers({ item, region }: { item: TrackingTitle; region: string }) {
   );
 }
 
-interface CardProps {
+type CardProps = {
   item: TrackingTitle;
   today: string;
-  region: string;
   busy: boolean;
   onUpdate: (update: TrackingUpdate) => void;
-  onWatchlistChange: (item: TrackingTitle) => void;
-}
+};
 
 export default function TrackingCard({
   item,
   today,
-  region,
   busy,
   onUpdate,
-  onWatchlistChange,
-}: CardProps) {
+  onOpen,
+  onRefresh,
+}: CardProps & {
+  onOpen: () => void;
+  onRefresh: () => void;
+}) {
   const intl = useIntl();
-  const { mediaType, tmdbId, title, status, episodes } = item;
+  const persius = usePersius();
+  const { mediaType, tmdbId, title } = item;
   const save: SaveState = (change) =>
     onUpdate({ mediaType, tmdbId, ...change });
-  const href = `/${mediaType}/${tmdbId}`;
+  const options = intl.formatMessage(messages.options);
   return (
     <article
-      className="app-card-sub card-layout refreshed-inset-surface card-stack"
       aria-label={title}
+      className="poster-layout card-stack"
+      data-media-type={mediaType}
     >
-      <div className="media-choice-card">
-        {item.posterPath && (
-          <CoverImage
-            type="tmdb"
-            src={getTmdbPosterImageUrl(item.posterPath, 'w154')}
-            alt=""
-          />
-        )}
-        <div data-card-part="body">
-          <h3 className="card-title catalog-item-title">
-            <Link href={href} prefetch={false}>
-              {title}
-            </Link>
-          </h3>
-          <div className="media-fact-row">
-            <Badge badgeType={status === 'watched' ? 'success' : 'primary'}>
-              {intl.formatMessage(messages[status])}
-            </Badge>
-            {item.favourite && (
-              <Badge badgeType="warning">
-                {intl.formatMessage(messages.favourite)}
-              </Badge>
-            )}
-            {item.rating && <Badge>{item.rating}/10</Badge>}
-            {episodes.length > 0 && (
-              <span className="card-table-value" data-wrap="true">
-                {intl.formatMessage(messages.watchedCount, {
-                  watched: episodes.filter((entry) => entry.watched).length,
-                  total: episodes.length,
-                })}
-              </span>
-            )}
-          </div>
-        </div>
-      </div>
-      <fieldset className="card-stack" disabled={busy}>
-        <Playback item={item} today={today} save={save} />
-        <Offers item={item} region={region} />
-        <details className="card-stack">
-          <summary className="card-subheading">
-            {intl.formatMessage(messages.options)}
-          </summary>
-          <div className="app-action-row" data-action-placement="leading">
-            <label className="card-table-heading">
-              {intl.formatMessage(globalMessages.status)}
-              <select
-                value={status}
-                onChange={(event) =>
-                  save({
-                    status: event.target.value as TrackingTitle['status'],
-                  })
-                }
-              >
-                {(
-                  [
-                    'planned',
-                    'watching',
-                    'paused',
-                    'dropped',
-                    'watched',
-                  ] as const
-                ).map((value) => (
-                  <option
-                    key={value}
-                    value={value}
-                    disabled={value === 'watched' && mediaType === 'tv'}
-                  >
-                    {intl.formatMessage(messages[value])}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="card-table-heading">
-              {intl.formatMessage(messages.rating)}
-              <select
-                value={item.rating ?? ''}
-                onChange={(event) =>
-                  save({ rating: Number(event.target.value) || null })
-                }
-              >
-                <option value="">{intl.formatMessage(messages.unrated)}</option>
-                {Array.from({ length: 10 }, (_, index) => (
-                  <option key={index} value={index + 1}>
-                    {index + 1}/10
-                  </option>
-                ))}
-              </select>
-            </label>
-            <Button
-              buttonType={item.favourite ? 'warning' : 'default'}
-              aria-pressed={item.favourite}
-              onClick={() => save({ favourite: !item.favourite })}
-            >
-              {intl.formatMessage(messages.favourite)}
-            </Button>
-            <Button
-              buttonType={item.inWatchlist ? 'danger' : 'primary'}
-              onClick={() => onWatchlistChange(item)}
-            >
-              {intl.formatMessage(
-                item.inWatchlist ? messages.remove : messages.add
-              )}
-            </Button>
-          </div>
-        </details>
+      <TitleCard
+        key={String(item.inWatchlist)}
+        id={tmdbId}
+        mediaType={mediaType}
+        title={title}
+        image={item.posterPath}
+        isAddedToWatchlist={item.inWatchlist}
+        mutateParent={onRefresh}
+        requestable={false}
+      />
+      {!persius && (
+        <h3
+          className="card-title detail-summary-title"
+          data-title-weight="regular"
+        >
+          <Link href={`/${mediaType}/${tmdbId}`} prefetch={false} title={title}>
+            {title}
+          </Link>
+        </h3>
+      )}
+      <fieldset
+        disabled={busy}
+        className="app-action-row"
+        data-action-placement="leading"
+      >
+        <WatchedAction item={item} today={today} save={save} />
+        <Button
+          buttonSize="sm"
+          iconOnly
+          title={options}
+          aria-label={options}
+          aria-haspopup="dialog"
+          onClick={onOpen}
+        >
+          <EllipsisHorizontalIcon aria-hidden="true" />
+        </Button>
       </fieldset>
+      <Playback item={item} />
     </article>
+  );
+}
+
+export function TrackingDetails({
+  item,
+  today,
+  busy,
+  onUpdate,
+  region,
+  onClose,
+  onWatchlistChange,
+}: CardProps & {
+  region: string;
+  onClose: () => void;
+  onWatchlistChange: (item: TrackingTitle) => void;
+}) {
+  const intl = useIntl();
+  const { mediaType, tmdbId, status, episodes } = item;
+  const save: SaveState = (change) =>
+    onUpdate({ mediaType, tmdbId, ...change });
+  return (
+    <Modal
+      title={item.title}
+      onCancel={onClose}
+      cancelText={intl.formatMessage(globalMessages.close)}
+      trapFocus
+    >
+      <fieldset disabled={busy} className="card-stack">
+        <div className="media-fact-row">
+          <Badge badgeType={status === 'watched' ? 'success' : 'primary'}>
+            {intl.formatMessage(messages[status])}
+          </Badge>
+          {episodes.length > 0 && (
+            <span className="card-table-value">
+              {intl.formatMessage(messages.watchedCount, {
+                watched: episodes.filter((e) => e.watched).length,
+                total: episodes.length,
+              })}
+            </span>
+          )}
+          {item.favourite && (
+            <Badge badgeType="warning">
+              {intl.formatMessage(messages.favourite)}
+            </Badge>
+          )}
+          {item.rating && <Badge>{item.rating}/10</Badge>}
+        </div>
+        {episodes.length > 0 && (
+          <Episodes item={item} today={today} save={save} />
+        )}
+        <Offers item={item} region={region} />
+        <div className="app-filter-row">
+          <label className="card-table-heading">
+            {intl.formatMessage(messages.rating)}
+            <select
+              name="rating"
+              value={item.rating ?? 0}
+              onChange={(event) =>
+                save({ rating: Number(event.target.value) || null })
+              }
+            >
+              <option value={0}>{intl.formatMessage(messages.unrated)}</option>
+              {Array.from({ length: 10 }, (_, i) => (
+                <option key={i} value={i + 1}>
+                  {i + 1}/10
+                </option>
+              ))}
+            </select>
+          </label>
+          <Button
+            buttonType={item.favourite ? 'warning' : 'default'}
+            aria-pressed={item.favourite}
+            onClick={() => save({ favourite: !item.favourite })}
+          >
+            <StarIcon aria-hidden="true" />
+            {intl.formatMessage(messages.favourite)}
+          </Button>
+          {mediaType === 'movie' && status === 'watched' && (
+            <Button onClick={() => save({ status: 'watched', rewatch: true })}>
+              {intl.formatMessage(messages.rewatch)}
+            </Button>
+          )}
+        </div>
+        <div className="app-action-row" data-action-placement="leading">
+          <Button
+            buttonType={item.inWatchlist ? 'danger' : 'primary'}
+            onClick={() => onWatchlistChange(item)}
+          >
+            {intl.formatMessage(
+              item.inWatchlist ? messages.remove : messages.add
+            )}
+          </Button>
+        </div>
+      </fieldset>
+    </Modal>
   );
 }
