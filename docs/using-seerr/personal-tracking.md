@@ -4,21 +4,23 @@ Choose **My Tracking** in the left sidebar, just below **Series**. On a phone, u
 
 ## Start tracking
 
-1. Open a movie or series from search, Discover or My Tracking. Its existing details page includes **My Tracking**. You can mark it watched, rate it or save it as a favourite without first adding a watchlist star. Opening a title leaves your records unchanged.
-2. For a movie, choose **Mark Watched**. For a series, use the displayed episode action or expand a season. Its count shows watched episodes out of the total. Mark an individual aired episode or complete a fully aired season. Specials are excluded. Expanding a season leaves your history unchanged.
+1. Open a movie or series from search, Discover or My Tracking. Look for your progress by the title, use the heart in the action buttons to toggle a favourite, or choose **My Rating** near the review scores. You can do all of this without adding the title to your watchlist. Opening a title leaves your records unchanged.
+2. For a movie, choose **Mark Watched**. For a series, use the checkmark beside the current episode or expand a season. Its count shows watched episodes out of the total. Mark an individual aired episode or complete a fully aired season. Specials are excluded. Expanding a season leaves your history unchanged.
 3. On the dashboard, hover over a poster, tap once or press **Enter** to reveal its controls. Select the title to go to its details page. The **checkmark** at the top right marks the movie or displayed episode watched. When a later episode has a resume point, the checkmark applies to **Now Watching**. **Next Episode** shows the first gap in regular TMDB order.
 4. **Continue Watching** shows the next episode and any saved resume position. The app records the date when you mark something watched. There is no time to enter. Available Plex positions appear automatically after a sync. They are read-only and do not seek an external player.
 5. Use **Mark Unwatched** to undo a completion or **Log Rewatch** to add another play. A returning show can be caught up without being complete. Automatic completion requires an ended or canceled show with a full watched inventory.
 
 In **SeerrOrig**, expand a season in the existing **Seasons** section. Episodes appear newest first with their air dates, available stills and summaries. Use the buttons below an episode or **Mark Season Watched** at the top. If artwork or summaries fail to load, the tracking list and actions remain available.
 
-In **SeerrNGJ** and **PersiusNG**, use the arrow to open a season and its circle to mark a fully aired season watched. Tap an episode’s circle, number or title to toggle its watched state. The circular arrow logs a rewatch. The plus and minus buttons expand or collapse all seasons.
+In **SeerrNGJ** and **PersiusNG**, use the arrow to open a season and its circle to mark a fully aired season watched. Tap an episode’s circle, number or title to toggle its watched state. The circular arrow logs a rewatch. The plus and minus buttons expand or collapse all seasons. If **Media Server** is open, its list selects files for playback. Close it to return to your episode history.
 
-Expand **Last Watched** to see the most recent 50 dated plays for this title and their sources. The total includes earlier plays. A Plex flag without a date can indicate watched status without a dated play. The title page also shows regional offers and your own rating and favourite. A watchlist star follows releases on your calendar. Removing the star preserves your activity. Personal tracking actions never submit requests or change playback selections.
+Expand **Last Watched** to see the most recent 50 dated plays for this title and their sources. The total includes earlier plays. A Plex flag without a date can indicate watched status without a dated play. A watchlist star follows releases on your calendar. Removing the star preserves your activity. Personal tracking actions never submit requests or change playback selections.
 
 Choose the clock beside **Personal Calendar** to see your 50 most recent dated completions. Statistics count currently completed movies and episodes and all dated, non-undone plays within the loaded titles. The dashboard loads up to 100 titles and 60 regular seasons per title. A warning indicates an incomplete catalog. Refresh after a provider outage. Dated history is independently available through the API.
 
 ## Calendar and availability
+
+Find regional offers in **Streaming Providers** in SeerrOrig or **Ways to watch** in SeerrNGJ and PersiusNG. **Included** reflects the subscriptions configured for your account. Device checkboxes only remember which services you use in this browser. Expand the rental and purchase options to see separate offers where available.
 
 The calendar uses watchlisted titles and TMDB. No Radarr or Sonarr setup is required. Agenda, week and month show upcoming episodes and regional movie theatrical and digital dates. An episode numbered one can indicate a new season. Dates can change. Filters use current subscription offers. They do not predict which service will carry a release.
 
