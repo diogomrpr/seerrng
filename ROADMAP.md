@@ -23,9 +23,12 @@ The upstream remote is fetch-only. Keep small topic commits and review database 
 
 - Stopped the MacBook Pro previews on 15055, 15056, 15057 and 15059. Kept their data. The local review links below require restarting the corresponding previews.
 - Installed `v3.72.81-tracking.1` on the Mac mini in `~/docker/seerrng-tracking-test`. Verified the release Compose checksum and built the pinned commit for ARM64. The dedicated volume `seerrng-tracking-test_test-data` persists `/app/config`. All 15 existing containers kept their states and restart counts.
-- For home network access, the Mini's local `compose.lan.yaml` publishes port 15060 on its private IPv4 address. Use `http://<mini-lan-ip>:15060/setup` from the same network. If the address changes, update the override and reapply the command below. The release asset still defaults to loopback.
+- For home network access, use `https://<mini-local-hostname>.local:15061/` with the Mini's Bonjour hostname. The main link opened the Plex sign-in page in Safari. `compose.lan.yaml` and `compose.https.yaml` restrict the listeners to the Mini's private IPv4 address and loopback. HTTP port 15060 now returns 426, with direct HTTP authentication disabled. The release asset still defaults to loopback. If the LAN address changes, update both overrides, review the certificate names and reapply the command below.
 - Verified from the MacBook Pro over the LAN. Setup returned 200, readiness returned 204 and status reported base version `3.72.81` and commit `7a124f19e`. No account was configured during deployment. After setup, select **Open full SeerrNG** and go to **My Tracking**.
-- The initial Next.js build exhausted the default Node heap. The Mini's local `compose.build-memory.yaml` sets `NODE_OPTIONS=--max-old-space-size=5120` for `pnpm build:next` only. Keep all three Compose files for rebuilds.
+- The initial Next.js build exhausted the default Node heap. The Mini's local `compose.build-memory.yaml` sets `NODE_OPTIONS=--max-old-space-size=5120` for `pnpm build:next` only. Keep all four Compose files for rebuilds.
+- Built-in HTTPS uses `provided` mode with a dedicated local issuer. The Mini retains the server key and the two public certificates in its config volume. The issuer signing key existed only in memory. Replace the certificates and renew client trust before **29 March 2029**. The server certificate and the public issuer for iPhone installation are under ignored `artifacts/https/` on the MacBook Pro. Never copy a private key to clients.
+- Verified the deployed certificate against the public issuer retrieved from the Mini. HTTPS setup returned 200 and readiness 204. The existing settings, SQLite volume, image and 15 other containers were preserved. The old IP-based URL is outside the MacBook's approved hostname. Keep HTTP redirects disabled to avoid sending Safari to that IP.
+- The MacBook login Keychain trusts the server certificate only for TLS at the Mini's Bonjour hostname. Safari and macOS trust evaluation passed there. The IP trust check failed as intended. For command-line checks, use `curl --cacert artifacts/https/SeerrNG-Mini-CA.pem` because plain curl did not accept the local chain. The [iPhone certificate installation and trust step](https://support.apple.com/en-us/102390) remains unverified. Only the public issuer is in `artifacts/https/iPhone/`.
 - Setup showed a false storage warning. [Docker copies image files into new volumes](https://docs.docker.com/engine/storage/volumes/#mounting-a-volume-over-existing-data), including the empty `DOCKER` marker checked by `server/utils/appDataVolume.ts`. On the Mini, verified the separate writable mount, settings and SQLite database before renaming just the empty marker to `/app/config/.DOCKER.image-marker-*.bak`. The app's storage check passed, file contents stayed identical and the container stayed running. Fresh volumes can still trigger this warning. Verify persistence before acting on it. A future release should distinguish persistent mounts from the container layer in this check.
 
 To start the existing image again on the Mini without downloading or rebuilding it, run
@@ -34,7 +37,8 @@ To start the existing image again on the Mini without downloading or rebuilding 
 cd ~/docker/seerrng-tracking-test
 SEERRNG_TEST_PORT=15060 /usr/local/bin/docker --context orbstack compose \
   -p seerrng-tracking-test -f compose.tracking.yaml -f compose.build-memory.yaml \
-  -f compose.lan.yaml up -d --no-build --pull never --wait --wait-timeout 200 seerrng
+  -f compose.lan.yaml -f compose.https.yaml \
+  up -d --no-deps --no-build --pull never --wait --wait-timeout 200 seerrng
 ```
 
 ## Milestone 1 — local review
