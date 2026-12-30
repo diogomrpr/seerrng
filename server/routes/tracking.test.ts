@@ -170,7 +170,7 @@ it('reconciles one viewer on demand, ignores unknown titles and never returns ra
   await add(series);
   pull.mockResolvedValue({
     events: [
-      { ...first, externalId: 'a' },
+      { ...first, externalId: 'a', occurredAt: '2025-01-03T19:11:00Z' },
       { ...film, status: 'watched', externalId: 'not-tracked' },
     ],
     skipped: 0,
@@ -206,4 +206,35 @@ it('only polls opted-in viewers, backs off failures and resets on success', asyn
   await syncDueUsers();
   expect((await repo.findOneByOrFail({ userId: 1 })).plexFailures).toBe(0);
   expect(pull).toHaveBeenCalledTimes(2);
+});
+
+it('exports only the signed-in viewer’s history without a metadata dependency', async () => {
+  await add(series);
+  const occurredAt = '2025-03-26T14:00:00.000Z';
+  await save({ ...first, occurredAt }).expect(200);
+  await save({ ...first, rewatch: true }).expect(400);
+  vi.restoreAllMocks();
+  const unavailable = vi
+    .spyOn(
+      TheMovieDb.prototype as unknown as {
+        get(path: string): Promise<unknown>;
+      },
+      'get'
+    )
+    .mockRejectedValue(new Error('offline'));
+  const viewerHistory = (id: string) =>
+    request(app)
+      .get(root + '/history')
+      .set('viewer', id);
+  const result = await viewerHistory('1').expect(200);
+  expect(result.body).toMatchObject({
+    items: [{ ...series, season: 1, episode: 1, occurredAt, source: 'manual' }],
+    next: null,
+  });
+  expect((await viewerHistory('2')).body.items).toEqual([]);
+  expect(
+    (await viewerHistory('1').query({ before: result.body.items[0].id })).body
+      .items
+  ).toEqual([]);
+  expect(unavailable).not.toHaveBeenCalled();
 });

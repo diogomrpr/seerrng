@@ -13,10 +13,13 @@ import type {
   TrackingTitle,
   TrackingUpdate,
 } from '@server/interfaces/api/tracking';
-import { isMediaTypeEnabledForUser } from '@server/lib/mediaAccess';
+import {
+  isMediaTypeEnabledForUser,
+  mayAccessVideo,
+} from '@server/lib/mediaAccess';
 import { getSettings } from '@server/lib/settings';
 import { mapWithConcurrency } from '@server/utils/concurrency';
-import { In } from 'typeorm';
+import { In, LessThan } from 'typeorm';
 import { fetchTitle, localDay, offers, type CatalogTitle } from './catalog';
 import { previewTitles } from './preview';
 import { readStates, recordObservations, titleKey } from './state';
@@ -162,9 +165,7 @@ export async function dashboard(user: User): Promise<TrackingDashboard> {
   const prefs = await trackingPreferences(user.id);
   const today = localDay(prefs.timeZone);
   const region = regionFor(user);
-  const subscriptions = user.settings?.streamingSubscriptionProviderIds ?? [
-    8, 337, 119, 350,
-  ];
+  const subscriptions = user.settings?.streamingSubscriptionProviderIds ?? [];
   const titles = await trackedTitles(user);
   titles.sort((a, b) => lastActivity(b.states) - lastActivity(a.states));
   let partial = titles.length > 100;
@@ -281,4 +282,46 @@ export async function updateTracking(user: User, update: TrackingUpdate) {
     user.id,
     selected.map(({ episode }) => ({ ...update, episode, source: 'manual' }))
   );
+}
+
+// Read the ledger independently of the catalog and its dashboard limits. An
+// unrestricted viewer can still export play data during a metadata outage.
+// Protected accounts need the same fresh maturity evidence as other routes.
+export async function playHistory(user: User, before?: number) {
+  const pageSize = 100;
+  const rows = await getRepository(TrackingPlay).find({
+    where: {
+      userId: user.id,
+      undone: false,
+      ...(before ? { id: LessThan(before) } : {}),
+    },
+    order: { id: 'DESC' },
+    take: pageSize + 1,
+  });
+  const page = rows.slice(0, pageSize);
+  const visible = await mapWithConcurrency(page, 4, (row) =>
+    mayAccessVideo(
+      user,
+      row.mediaType === 'movie' ? MediaType.MOVIE : MediaType.TV,
+      row.tmdbId
+    )
+  );
+  return {
+    items: page.flatMap((row, index) =>
+      visible[index]
+        ? [
+            {
+              id: row.id,
+              mediaType: row.mediaType,
+              tmdbId: row.tmdbId,
+              season: row.season || undefined,
+              episode: row.episode || undefined,
+              occurredAt: row.occurredAt.toISOString(),
+              source: row.source,
+            },
+          ]
+        : []
+    ),
+    next: rows.length > pageSize ? page[page.length - 1].id : null,
+  };
 }

@@ -20685,10 +20685,42 @@ paths:
                 $ref: '#/components/schemas/TrackingDashboard'
         '401':
           $ref: '#/components/responses/ErrorResponse'
+  /tracking/history:
+    get:
+      summary: Read personal completed plays in reverse insertion order
+      description: Returns up to 100 dated plays with stable TMDB IDs. Use next as the exclusive before cursor until null. Current content restrictions still apply.
+      tags: [tracking]
+      parameters:
+        - name: before
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      responses:
+        '200':
+          description: A page of play history
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  next: { type: integer, nullable: true }
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: integer }
+                        mediaType: { type: string, enum: [movie, tv] }
+                        tmdbId: { type: integer }
+                        season: { type: integer }
+                        episode: { type: integer }
+                        occurredAt: { type: string, format: date-time }
+                        source: { type: string }
+        '400':
+          $ref: '#/components/responses/ErrorResponse'
   /tracking/state:
     put:
       summary: Update a tracked title, season or episode
-      description: Add the title via /watchlist first. For a season, omit episode to mark regular aired episodes. Use a new requestId for each rewatch and reuse it on retries. Status planned on a watched movie or episode corrects the last completion.
+      description: Add the title via /watchlist first. For a season, omit episode to mark regular aired episodes. A new requestId is required for each rewatch. Reuse it on retries. Status planned on a watched movie or episode corrects the last completion.
       tags: [tracking]
       requestBody:
         required: true

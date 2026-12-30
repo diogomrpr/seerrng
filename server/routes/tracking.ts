@@ -1,5 +1,6 @@
 import {
   dashboard,
+  playHistory,
   TrackingInputError,
   updateTracking,
 } from '@server/lib/tracking/dashboard';
@@ -69,5 +70,12 @@ const handleError: ErrorRequestHandler = (error, _req, _res, next) => {
     message: 'Tracking data is temporarily unavailable.',
   });
 };
+router.get('/history', async (req, res) => {
+  const before =
+    req.query.before === undefined ? undefined : Number(req.query.before);
+  if (before !== undefined && (!Number.isSafeInteger(before) || before < 1))
+    throw new TrackingInputError();
+  res.json(await playHistory(req.user!, before));
+});
 router.use(handleError);
 export default router;

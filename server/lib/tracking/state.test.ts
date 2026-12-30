@@ -86,3 +86,13 @@ it('rejects invalid coordinates, owner injection and bad positions', () => {
     expect(updateSchema.safeParse({ ...input, ...change }).success).toBe(false);
   }
 });
+
+it('records undated Plex flags without inventing timestamps or displacing a manual correction', async () => {
+  const snapshot = { ...movie, source: 'plex', externalId: 'undated' } as const;
+  expect(await recordObservations(1, [snapshot])).toBe(1);
+  expect(await readStates(1)).toMatchObject([{ status: 'watched' }]);
+  expect(await getRepository(TrackingPlay).count()).toBe(0);
+  await recordObservations(1, [{ ...movie, status: 'planned' }]);
+  expect(await recordObservations(1, [snapshot])).toBe(0);
+  expect(await readStates(1)).toMatchObject([{ status: 'planned' }]);
+});

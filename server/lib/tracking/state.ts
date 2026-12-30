@@ -45,7 +45,8 @@ export const updateSchema = z
     if ((season && mediaType !== 'tv') || (episode && !season)) return false;
     if (season && (value.favourite !== undefined || value.rating !== undefined))
       return false;
-    if (value.rewatch && status !== 'watched') return false;
+    if (value.rewatch && (status !== 'watched' || !value.requestId))
+      return false;
     if (value.occurredAt && status !== 'watched') return false;
     if (position !== undefined || duration !== undefined) {
       if (
@@ -138,13 +139,17 @@ async function apply(
         await states.save(state);
         return true;
       }
-      await plays.insert({
-        ...key,
-        source,
-        eventId,
-        occurredAt: observedAt,
-        undone: false,
-      });
+      // A watch flag without lastViewedAt is evidence of current state,
+      // not a play at the time we happened to poll Plex.
+      if (source !== 'plex' || event.occurredAt) {
+        await plays.insert({
+          ...key,
+          source,
+          eventId,
+          occurredAt: observedAt,
+          undone: false,
+        });
+      }
     } else if (
       status === 'planned' &&
       state.status === 'watched' &&
