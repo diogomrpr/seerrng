@@ -1,0 +1,5 @@
+# The runner's private data belongs outside the checkout.
+*
+!.gitignore
+!*.mjs
+!*.md

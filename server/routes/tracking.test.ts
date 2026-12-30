@@ -21,6 +21,9 @@ import { setupTestDb } from '@server/test/db';
 import express from 'express';
 import * as OpenApiValidator from 'express-openapi-validator';
 import session from 'express-session';
+import { randomBytes } from 'node:crypto';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import request from 'supertest';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -43,7 +46,7 @@ app.use(
 );
 app.use(
   session({
-    secret: 'streaming-playback-fixture',
+    secret: randomBytes(32).toString('hex'),
     resave: false,
     saveUninitialized: false,
   })
@@ -774,4 +777,83 @@ it('retains a single absolute session after timezone changes and avoids gaps on 
     .set('viewer', '2')
     .expect(503);
   expect((await get('2')).body).toMatchObject({ partial: true, activity: [] });
+});
+
+it('delivers a filtered CSV to the authenticated tracking route and resumes from a private checkpoint', async () => {
+  const { token } = await connect();
+  const { readFileActivity } =
+    await import('../../integrations/streaming-history/fileActivity.mjs');
+  const { runOnce, readConfig } =
+    await import('../../integrations/streaming-history/runner.mjs');
+  const dir = await mkdtemp(path.join(tmpdir(), 'streaming-e2e-'));
+  try {
+    await mkdir(path.join(dir, 'exports'), { mode: 0o700 });
+    const config = path.join(dir, 'config.json');
+    await writeFile(
+      config,
+      JSON.stringify({
+        exportDir: 'exports',
+        stateDir: 'state',
+        tokenFile: 'key',
+        provider: 'netflix',
+        exportProfile: 'Alice',
+        seerrngUrl: 'https://seerrng.example.test',
+        mappings: { 'Series S1E2': { ...series, season: 1, episode: 2 } },
+      }),
+      { mode: 0o600 }
+    );
+    await writeFile(path.join(dir, 'key'), token, { mode: 0o600 });
+    await writeFile(
+      path.join(dir, 'exports', 'ViewingActivity.csv'),
+      [
+        'Profile Name,Start Time,Duration,Attributes,Title,Supplemental Video Type,Device Type,Bookmark,Latest Bookmark,Country',
+        'Alice,2024-06-02 12:15:00,00:12:07,,Series: Season 1: Episode 2,,TV,00:18:00,,PT',
+        'Other,2024-06-02 12:17:00,00:01:50,,Series: Season 1: Episode 2,,TV,00:01:50,,PT',
+      ].join('\n'),
+      { mode: 0o600 }
+    );
+    const cfg = await readConfig(config);
+    let deliveries = 0;
+    const run = (mode: string) =>
+      runOnce(cfg, mode, {
+        readFileActivity,
+        request: async (
+          url: string,
+          init: { headers: Record<string, string>; body: string }
+        ) => {
+          deliveries++;
+          const response = await request(app)
+            .post(new URL(url).pathname)
+            .set(init.headers)
+            .send(JSON.parse(init.body));
+          return new Response(response.text, {
+            status: response.status,
+            headers: { 'Content-Type': response.headers['content-type'] },
+          });
+        },
+      });
+    await run('connect');
+    await run('dry-run');
+    expect(deliveries).toBe(0);
+    expect(await run('once')).toMatchObject({ recorded: 1 });
+    expect(await run('once')).toMatchObject({ recorded: 0, skipped: 1 });
+    expect(deliveries).toBe(1);
+    expect((await get('2')).body).toMatchObject({
+      history: [],
+      items: [],
+      activity: [
+        {
+          title: 'Series',
+          season: 1,
+          episode: 2,
+          source: 'netflix',
+          observedAt: '2024-06-02T12:15:00.000Z',
+          playedSeconds: 727,
+        },
+      ],
+    });
+    expect((await get()).body.activity).toEqual([]);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });
