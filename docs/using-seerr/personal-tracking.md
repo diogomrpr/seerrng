@@ -30,6 +30,12 @@ The calendar uses watchlisted titles and TMDB. No Radarr or Sonarr setup is requ
 
 Open **My Tracking → History**. Recent History lists confirmed plays. Streaming Activity shows items that a provider reports as played without confirming completion. A calendar date remains a date. An exact start time appears in your selected time zone. Multiple starts of the same episode can appear on one day. Only a confirmed completion counts as watched.
 
+### Prime Video and HBO Max accounts
+
+The experimental fork adds **Connect Account** under **My Tracking → Settings → Streaming History** on a server with [account sync enabled](../streaming-accounts.md). An administrator can sign in to a provider, verify the displayed profile and choose a schedule. The server opens a temporary browser for sign-in only. Later syncs use the provider’s unofficial API. Both services still need testing with Portuguese accounts.
+
+Prime Video can return recent dated plays and current progress. HBO Max can mark completed episodes for series in Continue Watching and up to ten extra series you choose. It cannot supply a dated archive. **Disconnect** removes the saved session and schedule. It keeps existing history. No streaming subscription settings are changed.
+
 ### Prime Video and HBO Max files
 
 The local development version includes **My Tracking → Settings → Streaming History** at `/tracking#streaming`. You can also choose **Import History** from History. This uses your existing SeerrNG sign-in. It requires no extension, separate program or playback token. The feature is absent from test release 2.
@@ -67,6 +73,7 @@ See `/api-docs` and [the OpenAPI contract](../../seerr-api.yml). All routes use 
 | GET /tracking | Read the dashboard, recent history, offers, statistics, next episodes, preferences and upcoming dates. |
 | GET /tracking/{mediaType}/{tmdbId} | Read one accessible movie or TV series, including its episodes, offers, local date, time zone, total plays and recent history. Use `movie` or `tv`. This read does not create records. |
 | GET /tracking/history | Read up to 100 dated plays in insertion order, newest first. Pass the returned next value as before until null. Protected viewers still require fresh rating evidence. |
+| GET or POST /tracking/browser/{provider} | Administrator browser session on the configured HTTPS host. Read status or manage a profile and schedule for prime or hbo. See [connection details](../streaming-accounts.md). |
 | POST /tracking/import | Signed-in browser only. Supply the CSRF token and X-Tracking-User-Id matching the current session. Send provider `prime` or `hbo` and 1–10 dated records. Inspect recorded, unchanged, unmatched and conflicts. |
 | POST /tracking/events | Send a single observation using a dedicated playback client token. See the [event contract](../streaming-provider-research.md#external-event-api). |
 | GET /tracking/activity | Read up to 100 accessible streaming activity records per page. Pass next as before until null. Retry a failed page before advancing. |

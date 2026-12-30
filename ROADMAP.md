@@ -5,6 +5,32 @@ The local development branch is `feature/streaming-tracking`. Start at
 Use [the fork](https://github.com/diogomrpr/seerrng) for future publication only after review.
 The upstream remote is fetch-only. Keep small topic commits and review database and OpenAPI conflicts on every upstream update.
 
+## Built-in account sync · local experiment, 30 December 2026
+
+**Implemented locally and tested with fixtures. Neither service is verified on a Portuguese subscriber account.** No release, push or Mini update for this work. The Mini remains on tracking test release 2. Existing subscription choices and services are unchanged. See [account setup and validation](docs/streaming-accounts.md), [architecture](docs/tracking-architecture.md#native-api-connections) and [third-party notices](deploy/streaming-notices.txt).
+
+- `211d269e6` adds a per-user, per-service encrypted connection, key protection and reversible migration 1798624800000 for both database engines.
+- `9257432c7` adapts TV Tracker for European Prime Video and Trakt Plugin for HBO Max. Node HTTPS performs every provider read with a private cookie jar. Prime reads up to five pages and 150 recent plays, requests metadata for bare title IDs and associates progress with the latest play. Missing progress never proves completion. HBO checks explicit completed episodes across seasons for series from Continue Watching and up to ten viewer-supplied names. No synthetic dates, rewatch counts, movies or progress from HBO.
+- `1403f70b0` adds one-use HTTPS sign-in, explicit verification of the selected profile, manual and scheduled pulls, lease guards, backoff and disconnection. It uses the existing scheduler. An optional Linux image includes the temporary sign-in display. No extension, Trakt service, external reader or Home Assistant is required. Authentication may need repeating if the service stops renewing the session.
+- `96f857585` adds the account controls alongside the existing CSV import at `/tracking#streaming`. English and Portuguese labels are provided. Only a signed-in administrator can pair a personal account in this experimental build. The standard image does not offer a new login. No personal accounts were accessed.
+- **Next** — Review the optional container permissions, test the restricted login image on OrbStack using a new volume and trusted HTTPS, then verify both services separately. Check a fresh login, profile changes, a second device, repeated reads, expiry and sign-out. Verify API acceptance without emulating another client. Confirm whether the catalogue can identify Portuguese Prime titles and whether HBO exposes episode flags outside Continue Watching. Broader backfill, film support at HBO, account management for ordinary users, match review and verified new releases remain pending. A provider challenge or rejection must stop the read.
+
+### Account sync checks
+
+- Production build, server TypeScript, Lumen, locale verification and 73 shared UI checks passed. The focused command below passed 245 tests in 22 files. It covers session renewal and expiry, private destinations and redirects, ambiguous metadata, changed profiles, progress, undated flags, manual overrides, repeated imports, backoff, disconnection, CSRF, the authenticated WebSocket and API-only scheduled reads.
+- A temporary production copy served via built-in HTTPS on loopback. SQLite upgraded from migration count 207 to 209, preserving existing plays and states. Readiness returned 204. Both new account status routes returned 200 and unpaired sync returned 422. WebKit at 390 × 900 imported one row per provider. Repeating Prime returned one unchanged row. The server stopped and the copy was removed. The new PostgreSQL migration passed two up/down cycles using TypeORM and in-memory PGlite 19, including checks and ownership cascade. Networked PostgreSQL remains unverified.
+- Linux ARM64 VM tests exercised the private Chromium sign-in display with the restricted syscall rules, no capabilities, no new privileges and Landlock ABI 6. Eight lifecycle cases passed, including refusal of background launch, display teardown, proxy loss and parent termination. Tests checked private files, other sessions, forbidden sockets and cleanup. The profile helper validated the pinned Moby input, kept the baseline intact and rejected an altered file. Docker itself, x86-64, actual account challenges and OrbStack remain unverified.
+- Before and after evidence under ignored `artifacts/tracking-review/embedded/` covers `/tracking` activity, calendar, settings, provider tabs, file imports and errors. Candidate captures include profile confirmation, optional HBO titles, connected and expired states. Chrome at 1440 × 900 and WebKit at 390 × 900 and 320 × 900 covered SeerrOrig and PersiusNG in English and SeerrNGJ in Portuguese with simulated API and display responses. Shared button dimensions, spacing and typography matched. No horizontal overflow. A physical phone and provider login screens remain unverified.
+
+```sh
+pnpm exec vitest run src/components/Tracking src/utils/streamingImport.test.ts \
+  server/routes/tracking.test.ts server/lib/tracking \
+  server/migration/personalTracking.test.ts server/migration/streamingActivity.test.ts \
+  server/migration/streamingConnection.test.ts server/middleware/csrfTokenCookie.test.ts \
+  server/routes/clientApiKeys.test.ts server/routes/streamingBrowser.test.ts
+pnpm build
+```
+
 ## Native Prime Video and HBO Max imports · local only, 30 December 2026
 
 The branch now includes [manual file imports](docs/using-seerr/personal-tracking.md#prime-video-and-hbo-max-files) at `/tracking#streaming`. No new release or deployment. The Mini remains on test release 2. Existing subscription choices and service configurations are unchanged. Keep both services independent of Home Assistant and paid data providers.
@@ -13,7 +39,7 @@ The branch now includes [manual file imports](docs/using-seerr/personal-tracking
 - `b3264fcce` validates UTF-8 files and selects one profile in the browser. `e45c051f0` adds provider data request links, file selection, preview, confirmation, cancellable batches and results in My Tracking. Only selected activity is sent to the server. A new file is needed to refresh. A row is evidence of activity only.
 - Local production build passed, including 73 style checks. All 173 focused tests passed across 13 files. Repeat the test command under Streaming milestone checks with `src/utils/streamingImport.test.ts` added. A WebKit run against a temporary production server at 390 × 900 stored one entry per provider. Repeating Prime returned one unchanged row. No plays or watched states were added. The test server stopped and its scratch copy was removed.
 - Matched before and after captures under ignored `artifacts/tracking-review/prime-hbo/` cover History, Settings and Calendar at `/tracking` with SeerrOrig and PersiusNG in English and SeerrNGJ in Portuguese. Chrome at 1440 × 900 and WebKit at 390 × 900 and 320 × 900 used production CSS and synthetic data. Shared navigation, typography and button measurements were retained. No horizontal overflow. Verified profile filtering, malformed input, preview before transmission and result states. Physical iPhones, Safari on a real device and provider accounts remain unverified.
-- **Pending** — Confirm Portuguese exports, particularly whether HBO Max supplies dated profile data. Its CSV example is a SeerrNG input convention. Direct account access and automatic refresh remain open. See [how other apps obtain history](docs/streaming-provider-research.md#how-other-apps-obtain-history). No provider session has been stored. Never reconstruct old plays from Continue Watching.
+- **Pending** — Confirm Portuguese exports, particularly whether HBO Max supplies dated profile data. Its CSV example is a SeerrNG input convention. See the later built-in account sync experiment above for automatic refresh. See [how other apps obtain history](docs/streaming-provider-research.md#how-other-apps-obtain-history). No provider session has been stored. Never reconstruct old plays from Continue Watching.
 
 ## Streaming history · test release 2, 30 December 2026
 
@@ -46,7 +72,7 @@ Published [v3.72.81-tracking.2](https://github.com/diogomrpr/seerrng/releases/ta
 
 ### Next verification
 
-Prioritize native Prime Video and HBO Max account retrieval inside SeerrNG. Follow the [architecture and access constraints](docs/tracking-architecture.md#native-streaming-history-imports). Investigate whether dated Prime history and HBO Max playback markers are currently available through authorized access in Portugal. Require evidence for each viewing and never substitute full progress for missing data. Keep external clients optional for compatibility. Confirm the authorization and privacy model before retaining any provider session. Do not copy Safari cookies or ask for login credentials in chat.
+Test the [built-in Prime Video and HBO Max adapters](docs/streaming-accounts.md) using the separate validation steps for each service. Keep older clients optional for backward compatibility. Do not copy Safari cookies or ask for login credentials in chat.
 
 Test a small sample with a consenting viewer. Verify the profile identity, source fields and completion semantics. Compare known plays on a TV and phone with dated records. An initial read plus a later update from another device are both needed to verify automatic synchronization. Test expired sessions, missing labels and recovery after restart. Add a private review and correction workflow for rejected matches and imported activity.
 
