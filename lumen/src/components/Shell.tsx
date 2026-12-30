@@ -18,6 +18,7 @@ import { shared } from '../apiCache';
 import { isAdministrator, useAuth } from '../auth';
 import { useBlocklistNavigation } from '../blocklist';
 import { bookFormatServiceEnabled } from '../bookFormats';
+import { embedded } from '../deployment';
 import { canManageDownloads } from '../downloadPermissions';
 import { EXPERIENCE_TEMPLATES, type ExperienceMenuKey } from '../experience';
 import { useExtras } from '../extras';
@@ -149,7 +150,7 @@ export function Avatar({ className = 'avatar' }: { className?: string }) {
 }
 
 export default function Shell({ children }: { children: ReactNode }) {
-  const { user, signOut } = useAuth();
+  const { user, signOut, previewing } = useAuth();
   const toast = useToast();
   // the admin can hide the You page from people who aren't admins: no You tab, and the
   // menu keeps My Profile and Sign out
@@ -262,6 +263,14 @@ export default function Shell({ children }: { children: ReactNode }) {
   }, [moreOpen]);
   const showBlocklist = useBlocklistNavigation();
   const administrator = isAdministrator(user?.permissions);
+  const showTracking =
+    embedded &&
+    user &&
+    !previewing &&
+    menuVisible('watchlist') &&
+    swipeSettings.data &&
+    (!swipeSettings.data.lockLumenForNonAdmins || administrator) &&
+    (categoryVisible('/movies') || categoryVisible('/series'));
   const managesRequests = canManageRequests(user?.permissions);
   const [pendingRequests, setPendingRequests] = useState(0);
   const [openIssues, setOpenIssues] = useState(0);
@@ -980,6 +989,12 @@ export default function Shell({ children }: { children: ReactNode }) {
               </div>
             </details>
           </div>
+          {showTracking && (
+            <a href="/tracking">
+              <Icon name="play" />
+              {t('components.Layout.Sidebar.tracking', 'My Tracking')}
+            </a>
+          )}
           {extras.list
             .filter((e) => e.key === 'game' && pathVisible(e.path))
             .map((e) => (

@@ -140,6 +140,14 @@ export const navigationSections: NavigationSection[] = [
         activeRegExp: /^\/(?:discover\/tv(?:\/.*)?|tv\/)/,
       },
       {
+        id: 'tracking',
+        href: '/tracking',
+        messagesKey: 'tracking',
+        svgIcon: <PlayCircleIcon aria-hidden="true" />,
+        svgIconSelected: <FilledPlayCircleIcon aria-hidden="true" />,
+        activeRegExp: /^\/tracking\/?$/,
+      },
+      {
         id: 'books',
         href: '/discover/books?format=ebook',
         messagesKey: 'browsebooks',
@@ -287,15 +295,6 @@ export const navigationSections: NavigationSection[] = [
         svgIcon: <BookOpenIcon aria-hidden="true" />,
         svgIconSelected: <FilledBookOpenIcon aria-hidden="true" />,
         activeRegExp: /^\/library$/,
-        nested: true,
-      },
-      {
-        id: 'tracking',
-        href: '/tracking',
-        messagesKey: 'tracking',
-        svgIcon: <PlayCircleIcon aria-hidden="true" />,
-        svgIconSelected: <FilledPlayCircleIcon aria-hidden="true" />,
-        activeRegExp: /^\/tracking\/?$/,
         nested: true,
       },
       {

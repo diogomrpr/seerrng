@@ -10,11 +10,12 @@ export const getPersiusNavigationSections = (
     'discover-home',
     'movies',
     'series',
+    'tracking',
     'books',
     'audiobooks',
     'book-recommendations',
   ];
-  const personal = ['tracking', 'requests', 'swipe', 'share', 'calendar'];
+  const personal = ['requests', 'swipe', 'share', 'calendar'];
   const categorySections = sections.filter(
     ({ id }) => id === 'music' || id === 'games'
   );
@@ -60,10 +61,11 @@ export const getPersiusNavigationSections = (
   return orderedSections.filter((section) => section.links.length > 0);
 };
 
-const originalNavigationOrder = [
+const primaryNavigationOrder = [
   'discover-home',
   'movies',
   'series',
+  'tracking',
   'requests',
   'blocklist',
   'issues',
@@ -71,7 +73,7 @@ const originalNavigationOrder = [
   'settings',
 ];
 
-/** Keeps Seerr's core order and tucks fork-only routes into a More section. */
+/** Keep the primary routes visible when the theme collapses extra links. */
 export const getNavigationSectionsForTheme = (
   sections: NavigationSection[],
   navigation: InterfaceThemeNavigation,
@@ -86,10 +88,10 @@ export const getNavigationSectionsForTheme = (
     .map((link, sourceOrder) => ({ link, sourceOrder }));
 
   if (upstream) {
-    const coreLinks = originalNavigationOrder.flatMap((id) =>
+    const coreLinks = primaryNavigationOrder.flatMap((id) =>
       links.filter(({ link }) => link.id === id).map(({ link }) => link)
     );
-    const coreLinkIds = new Set(originalNavigationOrder);
+    const coreLinkIds = new Set(primaryNavigationOrder);
     const extensionLinks = links
       .filter(({ link }) => !coreLinkIds.has(link.id))
       .map(({ link }) => link);
@@ -114,15 +116,15 @@ export const getNavigationSectionsForTheme = (
   }
 
   links.sort((left, right) => {
-    const leftOrder = originalNavigationOrder.indexOf(left.link.id);
-    const rightOrder = originalNavigationOrder.indexOf(right.link.id);
+    const leftOrder = primaryNavigationOrder.indexOf(left.link.id);
+    const rightOrder = primaryNavigationOrder.indexOf(right.link.id);
     const resolvedLeftOrder =
       leftOrder === -1
-        ? originalNavigationOrder.length + left.sourceOrder
+        ? primaryNavigationOrder.length + left.sourceOrder
         : leftOrder;
     const resolvedRightOrder =
       rightOrder === -1
-        ? originalNavigationOrder.length + right.sourceOrder
+        ? primaryNavigationOrder.length + right.sourceOrder
         : rightOrder;
 
     return resolvedLeftOrder - resolvedRightOrder;
