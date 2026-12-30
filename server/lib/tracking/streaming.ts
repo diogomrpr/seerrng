@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { localDay, validDay, visibleTitle } from './catalog';
 import { trackingAccess, trackingPreferences } from './dashboard';
-import { recordObservations, titleKey } from './state';
+import { recordObservations, titleKey, TrackingConflict } from './state';
 import { resolveStreamingMedia, StreamingMatchError } from './streamingMatch';
 
 const identifier = z.number().int().positive().max(1_000_000_000);
@@ -22,7 +22,7 @@ const label = z
       !value.includes('://') &&
       !Array.from(value).some((c) => c.charCodeAt(0) < 32)
   );
-const provider = z.enum(['netflix', 'disney', 'prime', 'apple']);
+const provider = z.enum(['netflix', 'disney', 'prime', 'apple', 'hbo']);
 export type StreamingProvider = z.infer<typeof provider>;
 const media = z
   .object({
@@ -57,17 +57,46 @@ const instant = z
   .max(40)
   .datetime({ offset: true })
   .refine((value) => Date.parse(value) <= Date.now() + 60_000);
+const activityFields = {
+  observedOn: day,
+  playedSeconds: z.number().int().min(1).max(604800).optional(),
+};
+const sameDay = (row: { observedAt?: string; observedOn: string }) =>
+  !row.observedAt || row.observedAt.slice(0, 10) === row.observedOn;
+
+// The signed-in viewer can import dated evidence only. Neither provider
+// credentials nor raw exports, playback state or completion flags belong here.
+export const activityImportSchema = z
+  .object({
+    provider: provider.extract(['prime', 'hbo']),
+    records: z
+      .array(
+        z
+          .object({
+            ...activityFields,
+            media,
+            observedAt: instant
+              .refine((value) => value.endsWith('Z'))
+              .optional(),
+          })
+          .strict()
+          .refine(sameDay)
+      )
+      .min(1)
+      .max(10),
+  })
+  .strict();
+
 export const playbackSchema = z.union([
   z
     .object({
       ...base,
       event: z.literal('activity'),
-      observedOn: day,
+      ...activityFields,
       observedAt: instant.optional(),
-      playedSeconds: z.number().int().min(1).max(604800).optional(),
     })
     .strict()
-    .refine((e) => !e.observedAt || e.observedAt.slice(0, 10) === e.observedOn),
+    .refine(sameDay),
   z
     .object({
       ...base,
@@ -91,7 +120,8 @@ export const playbackSchema = z.union([
 
 export async function ingestPlayback(
   user: User,
-  input: z.infer<typeof playbackSchema>
+  input: z.infer<typeof playbackSchema>,
+  options?: { reportDurationConflict: boolean }
 ) {
   if (!isMediaTypeEnabledForUser(user, input.media.mediaType))
     throw new StreamingMatchError();
@@ -143,6 +173,14 @@ export async function ingestPlayback(
           observedAt ? { ...item, observedAt } : row
         );
         if (existing) {
+          if (
+            options?.reportDurationConflict &&
+            observedAt &&
+            existing.playedSeconds !== null &&
+            input.playedSeconds !== undefined &&
+            existing.playedSeconds !== input.playedSeconds
+          )
+            throw new TrackingConflict();
           if (
             existing.observedAt !== observedAt ||
             existing.playedSeconds !== null ||
@@ -199,4 +237,39 @@ export async function ingestPlayback(
       snapshot: input.event === 'resume',
     },
   ]);
+}
+
+export async function importActivity(
+  user: User,
+  input: z.infer<typeof activityImportSchema>
+) {
+  const counts = { recorded: 0, unchanged: 0, unmatched: 0, conflicts: 0 };
+  // Keep the same identity as the file reader. Persistence deduplicates on
+  // the resolved title and time even when two exports use different labels.
+  for (const record of input.records) {
+    const sessionId = createHash('sha256')
+      .update(
+        JSON.stringify([
+          input.provider,
+          record.media,
+          record.observedAt ?? record.observedOn,
+        ])
+      )
+      .digest('hex');
+    try {
+      const changed = await ingestPlayback(
+        user,
+        { ...record, provider: input.provider, event: 'activity', sessionId },
+        { reportDurationConflict: true }
+      );
+      if (changed) counts.recorded++;
+      else counts.unchanged++;
+    } catch (error) {
+      if (error instanceof StreamingMatchError) counts.unmatched++;
+      else if (error instanceof TrackingConflict) counts.conflicts++;
+      // Keep transient failures retryable. Earlier rows can safely be replayed.
+      else throw error;
+    }
+  }
+  return counts;
 }

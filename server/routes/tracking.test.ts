@@ -4,6 +4,7 @@ import { getRepository } from '@server/datasource';
 import { Blocklist } from '@server/entity/Blocklist';
 import Media from '@server/entity/Media';
 import {
+  TrackingActivity,
   TrackingPlay,
   TrackingPreferences,
   TrackingState,
@@ -17,7 +18,9 @@ import {
   syncDueUsers,
 } from '@server/lib/tracking/sync';
 import { checkUser } from '@server/middleware/auth';
+import csrfProtection from '@server/middleware/csrfProtection';
 import { setupTestDb } from '@server/test/db';
+import cookieParser from 'cookie-parser';
 import express from 'express';
 import * as OpenApiValidator from 'express-openapi-validator';
 import session from 'express-session';
@@ -52,7 +55,7 @@ app.use(
   })
 );
 app.post('/playback-fixture', (req, res) => {
-  req.session.userId = 2;
+  req.session.userId = req.header('fixture-account') === '1' ? 1 : 2;
   req.session.credentialVersion = 0;
   res.sendStatus(204);
 });
@@ -465,6 +468,12 @@ it('exports only the signed-in viewer’s history without a metadata dependency'
 });
 
 const eventUrl = root + '/events';
+const importUrl = root + '/import';
+const preview = 'X-Tracking-User-Id';
+const datedFilm = { media: film, observedOn: '2024-06-02' };
+const primeBatch = { provider: 'prime', records: [datedFilm] };
+const imported = { recorded: 1, unchanged: 0, unmatched: 0, conflicts: 0 };
+const unchanged = { ...imported, recorded: 0, unchanged: 1 };
 const tokens = '/api/v1/auth/client-tokens';
 const observation = {
   sessionId: 'session-one',
@@ -490,6 +499,187 @@ const connect = async () => {
       request(app).post(eventUrl).set('X-API-Key', body.token).send(event),
   };
 };
+
+it('binds native imports to a verified browser session, its preview and the usual CSRF protection', async () => {
+  const guarded = express();
+  guarded.use(cookieParser());
+  guarded.use(csrfProtection());
+  guarded.get('/csrf-fixture', (req, res) =>
+    res.json({ token: req.csrfToken() })
+  );
+  guarded.use(app);
+  guarded.use(errorHandler);
+  const browser = request.agent(guarded);
+  const csrf = (await browser.get('/csrf-fixture')).body.token;
+  await browser.post('/playback-fixture').set('X-XSRF-TOKEN', csrf).expect(204);
+  await browser.post(importUrl).set(preview, '2').send(primeBatch).expect(403);
+  const submit = () => browser.post(importUrl).set('X-XSRF-TOKEN', csrf);
+  await submit().set(preview, '1').send(primeBatch).expect(403);
+  await submit()
+    .set(preview, '2')
+    .set('X-API-User', '1')
+    .send(primeBatch)
+    .expect(403);
+  await submit().send(primeBatch).expect(400);
+  await request(app)
+    .post(importUrl)
+    .set(preview, '2')
+    .send(primeBatch)
+    .expect(401);
+  await request(app)
+    .post(importUrl)
+    .set(preview, '2')
+    .set('viewer', '2')
+    .send(primeBatch)
+    .expect(403);
+  const { token } = await connect();
+  await submit()
+    .set(preview, '2')
+    .set('X-API-Key', token)
+    .send(primeBatch)
+    .expect(401);
+  expect(await getRepository(TrackingActivity).count()).toBe(0);
+  const result = await submit()
+    .set(preview, '2')
+    .send(primeBatch)
+    .expect(200, imported);
+  expect(result.headers['cache-control']).toContain('no-store');
+  expect((await get()).body.activity).toEqual([]);
+  expect((await get('2')).body.activity).toMatchObject([
+    { source: 'prime', title: 'Film' },
+  ]);
+});
+
+it('rejects invalid batches in full, even when the first row is valid', async () => {
+  const browser = request.agent(app);
+  await browser.post('/playback-fixture').expect(204);
+  const submit = (batch: object) =>
+    browser.post(importUrl).set(preview, '2').send(batch);
+  for (const body of [
+    { ...primeBatch, userId: 2 },
+    { ...primeBatch, provider: 'netflix' },
+    { ...primeBatch, records: [] },
+    { ...primeBatch, records: Array(11).fill(datedFilm) },
+    ...[
+      { event: 'complete' },
+      { profile: 'Someone' },
+      { positionSeconds: 42 },
+      { playedSeconds: 604801 },
+      { observedOn: '2024-02-31' },
+      { observedAt: '2024-06-01T22:00:00Z' },
+      { observedAt: '2024-06-02T10:00:00+01:00' },
+      { media: { ...film, title: 'https://example.invalid/title' } },
+      { media: series },
+    ].map((fields) => ({
+      ...primeBatch,
+      records: [datedFilm, { ...datedFilm, ...fields }],
+    })),
+  ])
+    await submit(body).expect(400);
+  expect(await getRepository(TrackingActivity).count()).toBe(0);
+});
+
+it('merges with old Prime observations and preserves exact sessions and conflicting durations', async () => {
+  const { agent, send } = await connect();
+  const submit = (records: object[]) =>
+    agent
+      .post(importUrl)
+      .set(preview, '2')
+      .send({ provider: 'prime', records });
+  const precise = {
+    ...datedFilm,
+    observedAt: '2024-06-02T09:32:00Z',
+    playedSeconds: 1200,
+  };
+  const legacy = {
+    provider: 'prime',
+    event: 'activity',
+    sessionId: 'old-reader',
+  };
+  await send({ ...legacy, ...datedFilm }).expect(201);
+  await submit([datedFilm]).expect(200, unchanged);
+  await submit([
+    precise,
+    precise,
+    { ...precise, playedSeconds: 30 },
+    { ...datedFilm, media: { ...film, title: 'Another film' } },
+  ]).expect(200, { recorded: 1, unchanged: 1, unmatched: 1, conflicts: 1 });
+  await send({ ...legacy, ...precise }).expect(200);
+  await submit([datedFilm]).expect(200, unchanged);
+  await submit([{ ...precise, observedAt: '2024-06-02T18:32:00Z' }]).expect(
+    200,
+    imported
+  );
+  expect((await get('2')).body).toMatchObject({
+    history: [],
+    items: [],
+    stats: { plays: 0 },
+    activity: [
+      {
+        source: 'prime',
+        observedAt: '2024-06-02T18:32:00.000Z',
+        playedSeconds: 1200,
+      },
+      {
+        source: 'prime',
+        observedAt: '2024-06-02T09:32:00.000Z',
+        playedSeconds: 1200,
+      },
+    ],
+  });
+  expect(await getRepository(Watchlist).count()).toBe(0);
+});
+
+it('imports only accessible HBO Max episodes and safely resumes a partial batch after a metadata outage', async () => {
+  const browser = request.agent(app);
+  await browser.post('/playback-fixture').expect(204);
+  const records = [
+    datedFilm,
+    {
+      ...datedFilm,
+      media: { ...series, season: 1, episodeTitle: 'Episode 2' },
+    },
+  ];
+  const submit = () =>
+    browser
+      .post(importUrl)
+      .set(preview, '2')
+      .send({ provider: 'hbo', records });
+  const original = vi.mocked(tmdb.get).getMockImplementation()!;
+  vi.mocked(tmdb.get).mockImplementation(async (path) => {
+    if (path === '/tv/45') throw new Error('private upstream diagnostics');
+    return original(path);
+  });
+  const failed = await submit().expect(503);
+  expect(failed.text).not.toContain('private upstream diagnostics');
+  vi.mocked(tmdb.get).mockImplementation(original);
+  await submit().expect(200, { ...imported, unchanged: 1 });
+  await getRepository(Blocklist).insert({
+    tmdbId: 45,
+    mediaType: MediaType.MOVIE,
+  });
+  await submit().expect(200, { ...unchanged, unmatched: 1 });
+  expect((await get('2')).body.activity).toMatchObject([
+    { source: 'hbo', season: 1, episode: 2 },
+  ]);
+  expect((await get()).body.activity).toEqual([]);
+  expect(await getRepository(TrackingPlay).count()).toBe(0);
+  expect(await getRepository(TrackingState).count()).toBe(0);
+});
+
+it('returns Retry-After at the per-viewer batch limit', async () => {
+  const browser = request.agent(app);
+  await browser
+    .post('/playback-fixture')
+    .set('fixture-account', '1')
+    .expect(204);
+  const submit = () =>
+    browser.post(importUrl).set(preview, '1').send(primeBatch);
+  for (let i = 0; i < 30; i++)
+    await submit().expect(200, i ? unchanged : imported);
+  const response = await submit().expect(429);
+  expect(Number(response.headers['retry-after'])).toBeGreaterThan(0);
+});
 
 it('limits playback to a revocable, write-only client for the token owner', async () => {
   const { agent, token, id, send } = await connect();

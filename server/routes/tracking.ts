@@ -7,7 +7,12 @@ import {
   updateTracking,
 } from '@server/lib/tracking/dashboard';
 import { TrackingConflict, updateSchema } from '@server/lib/tracking/state';
-import { ingestPlayback, playbackSchema } from '@server/lib/tracking/streaming';
+import {
+  activityImportSchema,
+  importActivity,
+  ingestPlayback,
+  playbackSchema,
+} from '@server/lib/tracking/streaming';
 import { StreamingMatchError } from '@server/lib/tracking/streamingMatch';
 import {
   setPreferences,
@@ -60,6 +65,32 @@ router.post(
     if (!parsed.success) throw new TrackingInputError();
     const changed = await ingestPlayback(req.user!, parsed.data);
     res.status(changed ? 201 : 200).json({ changed });
+  }
+);
+router.post(
+  '/import',
+  (req, res, next) => {
+    // The preview may have been opened before the session switched accounts.
+    // This header only checks identity. It never selects a different viewer.
+    if (
+      req.header('X-API-Key') !== undefined ||
+      req.header('X-API-User') !== undefined ||
+      req.scopedClient ||
+      req.session?.userId !== req.user!.id ||
+      req.header('X-Tracking-User-Id') !== String(req.user!.id)
+    )
+      return res.sendStatus(403);
+    next();
+  },
+  rateLimit({
+    windowMs: 60000,
+    limit: 30,
+    keyGenerator: (req) => `user:${req.user!.id}`,
+  }),
+  async (req, res) => {
+    const parsed = activityImportSchema.safeParse(req.body);
+    if (!parsed.success) throw new TrackingInputError();
+    res.json(await importActivity(req.user!, parsed.data));
   }
 );
 router.post(

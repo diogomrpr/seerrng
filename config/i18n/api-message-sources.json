@@ -10241,7 +10241,7 @@
       "callsites": [
         {
           "path": "server/routes/tracking.ts",
-          "line": 116,
+          "line": 147,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Missing or invalid media identifier'",
@@ -10957,7 +10957,7 @@
       "callsites": [
         {
           "path": "server/routes/tracking.ts",
-          "line": 97,
+          "line": 128,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Tracking data is temporarily unavailable.'",
@@ -17428,7 +17428,7 @@
       "callsites": [
         {
           "path": "server/routes/tracking.ts",
-          "line": 86,
+          "line": 117,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Sign in again before updating tracking.'",
@@ -33000,7 +33000,7 @@
       "callsites": [
         {
           "path": "server/routes/tracking.ts",
-          "line": 82,
+          "line": 113,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Invalid tracking update.'",
@@ -38384,7 +38384,7 @@
         },
         {
           "path": "server/routes/tracking.ts",
-          "line": 80,
+          "line": 111,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Media not found.'",
@@ -38392,7 +38392,7 @@
         },
         {
           "path": "server/routes/tracking.ts",
-          "line": 118,
+          "line": 149,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Media not found.'",
@@ -47213,7 +47213,7 @@
       "callsites": [
         {
           "path": "server/routes/tracking.ts",
-          "line": 89,
+          "line": 120,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Conflicting tracking operation.'",
@@ -51124,7 +51124,7 @@
       "callsites": [
         {
           "path": "server/routes/tracking.ts",
-          "line": 93,
+          "line": 124,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Unable to synchronize Plex playback.'",
@@ -100442,7 +100442,7 @@
     },
     {
       "path": "server/routes/tracking.ts",
-      "line": 78,
+      "line": 109,
       "kind": "authored-message-variable",
       "field": "handleError",
       "expression": "(error, _req, _res, next) => {\n  if (error instanceof StreamingMatchError)\n    return next({ status: 422, message: 'Media not found.' });\n  if (error instanceof TrackingInputError)\n    return next({ status: 400, message: 'Invalid tracking update.' });\n  if (error instanceof UserMutationActorUnauthorizedError)\n    return next({\n      status: 403,\n      message: 'Sign in again before updating tracking.',\n    });\n  if (error instanceof TrackingConflict || error instanceof SyncInProgress)\n    return next({ status: 409, message: 'Conflicting tracking operation.' });\n  if (error instanceof SyncFailed)\n    return next({\n      status: 502,\n      message: 'Unable to synchronize Plex playback.',\n    });\n  return next({\n    status: 503,\n    message: 'Tracking data is temporarily unavailable.',\n  });\n}",
@@ -100451,7 +100451,7 @@
     },
     {
       "path": "server/routes/tracking.ts",
-      "line": 80,
+      "line": 111,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "next({ status: 422, message: 'Media not found.' })",
@@ -100460,7 +100460,7 @@
     },
     {
       "path": "server/routes/tracking.ts",
-      "line": 82,
+      "line": 113,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "next({ status: 400, message: 'Invalid tracking update.' })",
@@ -100469,7 +100469,7 @@
     },
     {
       "path": "server/routes/tracking.ts",
-      "line": 84,
+      "line": 115,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "next({\n      status: 403,\n      message: 'Sign in again before updating tracking.',\n    })",
@@ -100478,7 +100478,7 @@
     },
     {
       "path": "server/routes/tracking.ts",
-      "line": 89,
+      "line": 120,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "next({ status: 409, message: 'Conflicting tracking operation.' })",
@@ -100487,7 +100487,7 @@
     },
     {
       "path": "server/routes/tracking.ts",
-      "line": 91,
+      "line": 122,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "next({\n      status: 502,\n      message: 'Unable to synchronize Plex playback.',\n    })",
@@ -100496,7 +100496,7 @@
     },
     {
       "path": "server/routes/tracking.ts",
-      "line": 95,
+      "line": 126,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "next({\n    status: 503,\n    message: 'Tracking data is temporarily unavailable.',\n  })",
