@@ -1,15 +1,19 @@
+import type { TitleTracker } from '@app/components/Tracking/useTitleTracking';
 import { SettingsContext } from '@app/context/SettingsContext';
+import type * as UserModule from '@app/hooks/useUser';
 import { OtherUserAvailabilityMode } from '@server/constants/availability';
 import { MediaStatus } from '@server/constants/media';
 import type Media from '@server/entity/Media';
 import type { PublicSettingsResponse } from '@server/interfaces/api/settingsInterfaces';
 import type { MovieDetails } from '@server/models/Movie';
+import { JSDOM } from 'jsdom';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { IntlProvider } from 'react-intl';
 import { beforeEach, expect, it, vi } from 'vitest';
 import UpstreamVideoDetails from './UpstreamVideoDetails';
-vi.mock('@app/hooks/useUser', () => ({
+vi.mock('@app/hooks/useUser', async (importOriginal) => ({
+  ...(await importOriginal<typeof UserModule>()),
   useUser: () => ({ user: { id: 1 }, hasPermission: () => true }),
 }));
 vi.mock('@app/assets/services/letterboxd.svg', () => ({
@@ -23,7 +27,10 @@ vi.mock('@app/components/Common/Tooltip', () => ({
   default: ({ children }: { children: React.ReactNode }) => children,
 }));
 beforeEach(() => vi.stubGlobal('React', React));
-const render = (mode = OtherUserAvailabilityMode.SHOW) =>
+const render = (
+  mode = OtherUserAvailabilityMode.SHOW,
+  tracking?: TitleTracker
+) =>
   renderToStaticMarkup(
     <IntlProvider locale="en">
       <SettingsContext.Provider
@@ -35,6 +42,7 @@ const render = (mode = OtherUserAvailabilityMode.SHOW) =>
         }}
       >
         <UpstreamVideoDetails
+          tracking={tracking}
           data={
             {
               id: 550,
@@ -50,6 +58,9 @@ const render = (mode = OtherUserAvailabilityMode.SHOW) =>
               productionCountries: [],
               keywords: [],
               spokenLanguages: [],
+              watchProviders: [
+                { iso_3166_1: 'PT', flatrate: [{ id: 8, name: 'Netflix' }] },
+              ],
               credits: { cast: [], crew: [] },
               mediaInfo: {
                 status: MediaStatus.AVAILABLE,
@@ -84,4 +95,60 @@ it('does not reveal either shared availability indicator when viewer policy hide
   expect(html).not.toContain('HD');
   expect(html).not.toContain('4K');
   expect(html).toContain('Authorized request');
+});
+
+it('weaves personal controls and offers into the original owners exactly once', () => {
+  const tracking: TitleTracker = {
+    active: true,
+    busy: false,
+    disabled: false,
+    error: undefined,
+    retry: vi.fn(),
+    save: vi.fn(),
+    data: {
+      today: '2026-03-29',
+      region: 'PT',
+      timeZone: 'Europe/Lisbon',
+      partial: false,
+      history: [],
+      plays: 0,
+      item: {
+        title: 'Fixture title',
+        mediaType: 'movie',
+        tmdbId: 550,
+        status: 'watching',
+        inWatchlist: true,
+        continueWatching: true,
+        favourite: true,
+        episodes: [],
+        positionSeconds: 420,
+        durationSeconds: 6000,
+        availabilityKnown: true,
+        providers: [
+          { name: 'Netflix', kind: 'subscription', subscribed: true },
+        ],
+      },
+    },
+  };
+  const doc = new JSDOM(render(OtherUserAvailabilityMode.SHOW, tracking)).window
+    .document;
+  const once = (selector: string, owner: string) => {
+    const found = doc.querySelectorAll(selector);
+    expect(found, selector).toHaveLength(1);
+    expect(found[0].closest(owner), selector).not.toBeNull();
+  };
+  once('button[aria-label^="Mark Watched"]', '.upstream-media-actions');
+  once('button[aria-label="Favourite"]', '.upstream-media-actions');
+  once('select[name="rating"]', '.upstream-media-ratings');
+  once('.app-progress-track', '.upstream-media-title');
+  once('input[type="checkbox"]', '.upstream-media-fact');
+  expect(doc.querySelector('.upstream-media-status')?.textContent).toContain(
+    'Watching'
+  );
+  expect(
+    doc.querySelector('.upstream-media-overview-copy')?.textContent
+  ).not.toContain('Netflix');
+  expect(doc.body.textContent?.match(/Netflix/g)).toHaveLength(1);
+  expect(doc.body.textContent).not.toContain('My Tracking');
+  expect(tracking.save).not.toHaveBeenCalled();
 });

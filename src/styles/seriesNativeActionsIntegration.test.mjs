@@ -112,6 +112,14 @@ const layoutDependencies = {
   ...common,
   '@app/hooks/useUpstreamTheme': wrap(() => false),
   '@app/components/Persius/Primitives': { OptionalDisclosure: Children },
+  '@app/components/Tracking/TitleTracking': {
+    PersonalEpisodes: ({ hidden }) =>
+      React.createElement('div', { 'data-personal-episodes': true, hidden }),
+    PersonalRating: Empty,
+    TitleActions: Empty,
+    TrackingNotice: Empty,
+    ViewingActivity: Empty,
+  },
   'next/link': wrap(Children),
   '@app/hooks/useWatchStatus': wrap(() => ({
     data: { serverType: environment.settings.mediaServerType },
@@ -391,6 +399,7 @@ test('Both native loading sources feed the one page status independently', async
 test('Embedded Series testing retains static controls and never mounts native clients', async () => {
   const f = await fixture({ embedded: true });
   assert.equal(f.env.trackingTitle, undefined);
+  assert.equal(f.container.querySelector('[data-personal-episodes]'), null);
   assert.deepEqual(f.env.nativeMounts, []);
   assert.deepEqual(f.env.nativeRenders, []);
   assert.equal(f.container.querySelector('[data-native]'), null);
@@ -414,6 +423,16 @@ test('Collapsed Media Server content does not mount native clients or start thei
     f.container.querySelector('#series-media-server-panel').hidden,
     true
   );
+  const personal = f.container.querySelector('[data-personal-episodes]');
+  assert.equal(personal.hidden, false);
+  await f.render({ collapseInformation: false });
+  assert.equal(
+    f.container.querySelector('#series-media-server-panel').hidden,
+    false
+  );
+  assert.equal(personal.hidden, true);
+  await f.render({ collapseInformation: true });
+  assert.equal(personal.hidden, false);
   await f.cleanup();
 });
 

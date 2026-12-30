@@ -2,9 +2,9 @@ import Badge from '@app/components/Common/Badge';
 import Button from '@app/components/Common/Button';
 import PageErrorMessage from '@app/components/Common/PageErrorMessage';
 import ThreeItemScroll from '@app/components/Common/ThreeItemScroll';
-import useUpstreamTheme from '@app/hooks/useUpstreamTheme';
-import { getSafeHttpsHref } from '@app/utils/safeUrl';
+import Tooltip from '@app/components/Common/Tooltip';
 import { ArrowPathIcon, HeartIcon } from '@heroicons/react/24/outline';
+import { HeartIcon as SolidHeartIcon } from '@heroicons/react/24/solid';
 import type {
   TrackingDetailsResponse,
   TrackingTitle,
@@ -15,86 +15,6 @@ import Episodes from './Episodes';
 import messages from './messages';
 import Playback, { WatchedAction } from './Playback';
 import type { TitleTracker } from './useTitleTracking';
-
-function Offers({ item, region }: { item: TrackingTitle; region: string }) {
-  const intl = useIntl();
-  const link = getSafeHttpsHref(item.link);
-  if (!item.availabilityKnown || !item.providers.length) {
-    return (
-      <p className="card-table-value" data-wrap="true">
-        {intl.formatMessage(messages.unknown, { region })}
-      </p>
-    );
-  }
-  const subscriptions = item.providers.filter(
-    ({ kind }) => kind === 'subscription'
-  );
-  const transactions = item.providers.filter(
-    ({ kind }) => kind !== 'subscription'
-  );
-  const offers = (providers: TrackingTitle['providers']) => (
-    <div className="media-fact-row">
-      {providers.map(({ name, kind, subscribed }) => (
-        <span
-          key={`${kind}-${name}`}
-          className="card-table-value"
-          data-wrap="true"
-        >
-          <Badge
-            badgeType={
-              subscribed && kind === 'subscription' ? 'success' : 'light'
-            }
-          >
-            {intl.formatMessage(
-              subscribed && kind === 'subscription'
-                ? messages.included
-                : messages[kind]
-            )}
-          </Badge>{' '}
-          {name}
-        </span>
-      ))}
-    </div>
-  );
-  return (
-    <div>
-      {subscriptions.length > 0 && transactions.length > 0 ? (
-        <>
-          {offers(subscriptions)}
-          <details>
-            <summary className="card-subheading">
-              {[
-                ...new Set(
-                  transactions.map(({ kind }) =>
-                    intl.formatMessage(messages[kind])
-                  )
-                ),
-              ].join(' · ')}
-            </summary>
-            {offers(transactions)}
-          </details>
-        </>
-      ) : (
-        offers(item.providers)
-      )}
-      <div className="media-metadata-attribution">
-        <span className="media-metadata-attribution-label">
-          {intl.formatMessage(messages.attribution, { region })}
-        </span>
-        {link && (
-          <a
-            className="media-metadata-attribution-link"
-            href={link}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {intl.formatMessage(messages.tmdb)}
-          </a>
-        )}
-      </div>
-    </div>
-  );
-}
 
 function TitleHistory({ data }: { data: TrackingDetailsResponse }) {
   const intl = useIntl();
@@ -143,147 +63,192 @@ function TitleHistory({ data }: { data: TrackingDetailsResponse }) {
   );
 }
 
-export default function TitleTracking({
-  tracking,
-}: {
-  tracking: TitleTracker;
-}) {
+type Props = { tracking: TitleTracker };
+
+export function PersonalRating({ tracking }: Props) {
   const intl = useIntl();
-  const upstream = useUpstreamTheme();
   const ratingId = useId();
-  const heading = useId();
-  const { active, data, busy, error, retry, save, disabled } = tracking;
-  if (!active || (!data && !error)) return null;
-  const item = data?.item;
-  const episodes = item?.episodes ?? [];
-  const watched = episodes.filter((episode) => episode.watched).length;
-  const showStatus = item && (item.status !== 'planned' || item.inWatchlist);
+  const { data, disabled, save } = tracking;
+  if (!data) return null;
   return (
-    <section
-      className="card-stack card-spacing-before"
-      aria-labelledby={heading}
-      aria-busy={busy}
-      data-testid="title-tracking"
-    >
-      <div
-        className={
-          upstream
-            ? 'card-stack'
-            : 'app-card-inset refreshed-inset-surface card-stack'
-        }
-      >
-        <h2
-          id={heading}
-          className={upstream ? undefined : 'media-inset-heading'}
+    <div className="media-fact-row">
+      <label className="card-table-heading" htmlFor={ratingId}>
+        {intl.formatMessage(messages.rating)}
+      </label>
+      <div>
+        <select
+          className="compact-control"
+          id={ratingId}
+          name="rating"
+          disabled={disabled}
+          value={data.item.rating ?? 0}
+          onChange={(event) =>
+            save({ rating: Number(event.target.value) || null })
+          }
         >
-          {intl.formatMessage(messages.title)}
-        </h2>
-        {(error || data?.partial) && (
-          <PageErrorMessage
-            title={intl.formatMessage(
-              error ? messages.loadError : messages.partial
-            )}
-            severity={error ? 'error' : 'warning'}
-            retry={{
-              onClick: retry,
-              tooltip: intl.formatMessage(messages.retry),
-              busy,
-            }}
+          <option value={0}>{intl.formatMessage(messages.unrated)}</option>
+          {Array.from({ length: 10 }, (_, i) => (
+            <option key={i} value={i + 1}>
+              {i + 1}/10
+            </option>
+          ))}
+        </select>
+      </div>
+    </div>
+  );
+}
+
+export function TitleActions({ tracking }: Props) {
+  const intl = useIntl();
+  const { data, disabled, save } = tracking;
+  if (!data) return null;
+  const { item, today } = data;
+  const Heart = item.favourite ? SolidHeartIcon : HeartIcon;
+  const favourite = intl.formatMessage(messages.favourite);
+  const rewatch = intl.formatMessage(messages.rewatch);
+  return (
+    <>
+      {item.mediaType === 'movie' && (
+        <>
+          <WatchedAction
+            item={item}
+            today={today}
+            save={save}
+            busy={disabled}
+            inline
           />
-        )}
-        {data && item && (
-          <fieldset className="card-list" disabled={disabled}>
-            {(showStatus || episodes.length > 0 || data.history.length > 0) && (
-              <div className="media-fact-row">
-                {showStatus && (
-                  <Badge
-                    badgeType={
-                      item.status === 'watched' ? 'success' : 'primary'
-                    }
-                  >
-                    {intl.formatMessage(messages[item.status])}
-                  </Badge>
-                )}
-                {episodes.length > 0 && (
-                  <span className="card-table-value">
-                    {intl.formatMessage(messages.watchedCount, {
-                      watched,
-                      total: episodes.length,
-                    })}
-                  </span>
-                )}
-                <TitleHistory data={data} />
-              </div>
-            )}
-            {(item.nextEpisode ||
-              item.resumeEpisode ||
-              item.positionSeconds > 0) && <Playback item={item} />}
-            <div className="app-action-row" data-action-placement="leading">
-              <WatchedAction
-                item={item}
-                today={data.today}
-                save={save}
-                busy={disabled}
-                inline
-              />
-              {item.mediaType === 'movie' && item.status === 'watched' && (
-                <Button
-                  buttonSize="sm"
-                  onClick={() => save({ status: 'watched', rewatch: true })}
-                >
-                  <ArrowPathIcon aria-hidden="true" />
-                  {intl.formatMessage(messages.rewatch)}
-                </Button>
-              )}
+          {item.status === 'watched' && (
+            <Tooltip content={rewatch}>
               <Button
                 buttonSize="sm"
-                buttonType={item.favourite ? 'warning' : 'default'}
-                aria-pressed={item.favourite}
-                onClick={() => save({ favourite: !item.favourite })}
+                iconOnly
+                aria-label={rewatch}
+                disabled={disabled}
+                onClick={() => save({ status: 'watched', rewatch: true })}
               >
-                <HeartIcon aria-hidden="true" />
-                {intl.formatMessage(messages.favourite)}
+                <ArrowPathIcon aria-hidden="true" />
               </Button>
-              <div className="media-fact-row">
-                <label className="card-table-heading" htmlFor={ratingId}>
-                  {intl.formatMessage(messages.rating)}
-                </label>
-                <div>
-                  <select
-                    id={ratingId}
-                    name="rating"
-                    value={item.rating ?? 0}
-                    onChange={(event) =>
-                      save({ rating: Number(event.target.value) || null })
-                    }
-                  >
-                    <option value={0}>
-                      {intl.formatMessage(messages.unrated)}
-                    </option>
-                    {Array.from({ length: 10 }, (_, i) => (
-                      <option key={i} value={i + 1}>
-                        {i + 1}/10
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-            </div>
-            <Offers item={item} region={data.region} />
-          </fieldset>
-        )}
-      </div>
-      {!upstream && data && item && episodes.length > 0 && (
-        <fieldset className="card-list" disabled={disabled}>
-          <Episodes
-            key={item.tmdbId}
-            partial={data.partial}
-            item={item}
-            today={data.today}
-            save={save}
-          />
-        </fieldset>
+            </Tooltip>
+          )}
+        </>
       )}
-    </section>
+      <Tooltip content={favourite}>
+        <Button
+          buttonSize="sm"
+          iconOnly
+          aria-label={favourite}
+          buttonType={item.favourite ? 'warning' : 'default'}
+          aria-pressed={item.favourite}
+          disabled={disabled}
+          onClick={() => save({ favourite: !item.favourite })}
+        >
+          <Heart aria-hidden="true" />
+        </Button>
+      </Tooltip>
+    </>
+  );
+}
+
+export function PersonalStatus({ item }: { item: TrackingTitle }) {
+  const intl = useIntl();
+  if (item.status === 'planned' && !item.inWatchlist) return null;
+  return (
+    <Badge badgeType={item.status === 'watched' ? 'success' : 'primary'}>
+      {intl.formatMessage(messages[item.status])}
+    </Badge>
+  );
+}
+
+export function EpisodeCount({ item }: { item: TrackingTitle }) {
+  const intl = useIntl();
+  return (
+    <span className="card-table-value" data-wrap="true">
+      {intl.formatMessage(messages.watchedCount, {
+        watched: item.episodes.filter((e) => e.watched).length,
+        total: item.episodes.length,
+      })}
+    </span>
+  );
+}
+
+// The original theme already has a status strip and an Episodes fact.
+export function ViewingActivity({
+  tracking,
+  showSummary = true,
+}: Props & { showSummary?: boolean }) {
+  const { data, disabled, save } = tracking;
+  if (!data) return null;
+  const { item, today } = data;
+  const hasPosition = !!(
+    item.nextEpisode ||
+    item.resumeEpisode ||
+    item.positionSeconds > 0
+  );
+  const showCount = showSummary && item.episodes.length > 0;
+  const showStatus =
+    showSummary && (item.inWatchlist || item.status !== 'planned');
+  if (!hasPosition && !data.history.length && !showCount && !showStatus)
+    return null;
+  return (
+    <div className="media-fact-row detail-card-heading-spacing">
+      {showStatus && <PersonalStatus item={item} />}
+      {showCount && <EpisodeCount item={item} />}
+      {hasPosition && (
+        <div className="media-fact-row">
+          <Playback item={item} inline />
+          {item.mediaType === 'tv' && (
+            <WatchedAction
+              item={item}
+              today={today}
+              save={save}
+              busy={disabled}
+              inline
+            />
+          )}
+        </div>
+      )}
+      <TitleHistory data={data} />
+    </div>
+  );
+}
+
+export function TrackingNotice({ tracking }: Props) {
+  const intl = useIntl();
+  const { error, data, retry, busy } = tracking;
+  if (!error && !data?.partial) return null;
+  return (
+    <PageErrorMessage
+      title={intl.formatMessage(error ? messages.loadError : messages.partial)}
+      severity={error ? 'error' : 'warning'}
+      retry={{
+        onClick: retry,
+        tooltip: intl.formatMessage(messages.retry),
+        busy,
+      }}
+    />
+  );
+}
+
+export function PersonalEpisodes({
+  tracking,
+  hidden = false,
+}: Props & { hidden?: boolean }) {
+  const { data, save, disabled } = tracking;
+  if (!data?.item.episodes.length) return null;
+  return (
+    <div hidden={hidden}>
+      <fieldset
+        className="card-list card-spacing-before"
+        disabled={disabled || hidden}
+      >
+        <Episodes
+          key={data.item.tmdbId}
+          partial={data.partial}
+          item={data.item}
+          today={data.today}
+          save={save}
+        />
+      </fieldset>
+    </div>
   );
 }

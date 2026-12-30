@@ -54,7 +54,7 @@ export function WatchedAction({
         buttonSize="sm"
         className={inline ? undefined : 'poster-control poster-control-icon'}
         buttonType={watched ? 'default' : 'success'}
-        iconOnly={!inline}
+        iconOnly={!inline || item.mediaType === 'tv'}
         disabled={busy}
         aria-label={`${action} · ${item.title}`}
         onKeyDown={(event) => event.stopPropagation()}
@@ -68,13 +68,19 @@ export function WatchedAction({
         ) : (
           <CheckIcon aria-hidden="true" />
         )}
-        {inline && action}
+        {inline && item.mediaType === 'movie' && action}
       </Button>
     </Tooltip>
   );
 }
 
-export default function Playback({ item }: { item: TrackingTitle }) {
+export default function Playback({
+  item,
+  inline = false,
+}: {
+  item: TrackingTitle;
+  inline?: boolean;
+}) {
   const intl = useIntl();
   const { nextEpisode: next, resumeEpisode: resume } = item;
   const current = resume ?? next;
@@ -83,7 +89,7 @@ export default function Playback({ item }: { item: TrackingTitle }) {
     resume &&
     (resume.season !== next?.season || resume.episode !== next?.episode);
   return (
-    <div className="card-spacing-before">
+    <div className={inline ? undefined : 'card-spacing-before'}>
       {different && (
         <p className="card-table-value" data-wrap="true" title={resume.name}>
           {intl.formatMessage(messages.now, {

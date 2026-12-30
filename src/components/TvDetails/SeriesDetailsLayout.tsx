@@ -26,7 +26,13 @@ import VideoRatings from '@app/components/MediaDetails/VideoRatings';
 import { subjectTagTone } from '@app/components/MediaDetails/subjectTagStyle';
 import MediaSlider from '@app/components/MediaSlider';
 import { OptionalDisclosure } from '@app/components/Persius/Primitives';
-import TitleTracking from '@app/components/Tracking/TitleTracking';
+import {
+  PersonalEpisodes,
+  PersonalRating,
+  TitleActions,
+  TrackingNotice,
+  ViewingActivity,
+} from '@app/components/Tracking/TitleTracking';
 import type { TitleTracker } from '@app/components/Tracking/useTitleTracking';
 import Together, { useTogether } from '@app/components/TvDetails/Together';
 import useDetailDisclosureOrder from '@app/hooks/useDetailDisclosureOrder';
@@ -495,6 +501,7 @@ const SeriesDetailsLayout = ({
                       ? ` (${data.firstAirDate.slice(0, 4)})`
                       : ''}
                   </h1>
+                  <ViewingActivity tracking={tracking} />
 
                   <div
                     className="detail-card-heading-spacing detail-three-column-grid"
@@ -1230,6 +1237,7 @@ const SeriesDetailsLayout = ({
                     className={`${detailLayoutStyles.actionPanel} app-card-inset refreshed-inset-surface`}
                   >
                     <div className="media-primary-action-row">
+                      <TitleActions tracking={tracking} />
                       <Together
                         copy={intl.formatMessage}
                         key={together.identity}
@@ -1246,6 +1254,7 @@ const SeriesDetailsLayout = ({
                         voteCount={data.voteCount}
                         ratings={ratingData}
                       />
+                      <PersonalRating tracking={tracking} />
                     </div>
 
                     <div className="media-request-action-row">
@@ -1261,11 +1270,18 @@ const SeriesDetailsLayout = ({
                 </aside>
               )}
             </div>
+            {!upstream && !embedded && (
+              <>
+                <TrackingNotice tracking={tracking} />
+                <PersonalEpisodes
+                  tracking={tracking}
+                  hidden={showMediaServer}
+                />
+              </>
+            )}
           </div>
         </article>
       </OptionalDisclosure>
-
-      {!upstream && !embedded && <TitleTracking tracking={tracking} />}
 
       {showRelated && (
         <>
@@ -1293,7 +1309,7 @@ const SeriesDetailsLayout = ({
   return upstream && !embedded ? (
     <>
       <UpstreamVideoDetails
-        tracking={<TitleTracking tracking={tracking} />}
+        tracking={tracking}
         statusMessage={statusMessage}
         data={data}
         mediaType="tv"

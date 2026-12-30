@@ -2306,7 +2306,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 72,
+          "line": 78,
           "defaultMessage": "'Genres'"
         }
       ],
@@ -2326,7 +2326,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 92,
+          "line": 98,
           "defaultMessage": "'Status'"
         }
       ],
@@ -3126,7 +3126,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 76,
+          "line": 82,
           "defaultMessage": "'Director'"
         }
       ],
@@ -6374,7 +6374,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 92,
+          "line": 98,
           "defaultMessage": "'Status'"
         }
       ],
@@ -8241,7 +8241,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 64,
+          "line": 71,
           "defaultMessage": "Digital"
         }
       ],
@@ -9121,7 +9121,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MediaDetails/UpstreamVideoDetails.tsx",
-          "line": 27,
+          "line": 37,
           "defaultMessage": "Digital"
         }
       ],
@@ -10061,7 +10061,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 37,
+          "line": 44,
           "defaultMessage": "Studio"
         }
       ],
@@ -12141,7 +12141,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 55,
+          "line": 62,
           "defaultMessage": "Budget"
         }
       ],
@@ -12161,7 +12161,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 64,
+          "line": 71,
           "defaultMessage": "Digital"
         }
       ],
@@ -12181,7 +12181,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 52,
+          "line": 59,
           "defaultMessage": "Status"
         }
       ],
@@ -13641,7 +13641,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 104,
+          "line": 110,
           "defaultMessage": "Rotten Tomatoes Tomatometer"
         }
       ],
@@ -13661,7 +13661,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 92,
+          "line": 98,
           "defaultMessage": "Status"
         }
       ],
@@ -13721,7 +13721,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MediaDetails/UpstreamVideoDetails.tsx",
-          "line": 36,
+          "line": 46,
           "defaultMessage": "Budget"
         }
       ],
@@ -13741,7 +13741,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MediaDetails/UpstreamVideoDetails.tsx",
-          "line": 27,
+          "line": 37,
           "defaultMessage": "Digital"
         }
       ],
@@ -13761,7 +13761,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MediaDetails/UpstreamVideoDetails.tsx",
-          "line": 23,
+          "line": 33,
           "defaultMessage": "Status"
         }
       ],
@@ -14481,7 +14481,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 55,
+          "line": 62,
           "defaultMessage": "Budget"
         }
       ],
@@ -14501,7 +14501,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 64,
+          "line": 71,
           "defaultMessage": "Digital"
         }
       ],
@@ -14521,7 +14521,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 34,
+          "line": 41,
           "defaultMessage": "Genres"
         }
       ],
@@ -14541,7 +14541,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 52,
+          "line": 59,
           "defaultMessage": "Status"
         }
       ],
@@ -14561,7 +14561,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 37,
+          "line": 44,
           "defaultMessage": "Studio"
         }
       ],
@@ -15481,7 +15481,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MediaDetails/UpstreamVideoDetails.tsx",
-          "line": 36,
+          "line": 46,
           "defaultMessage": "Budget"
         }
       ],
@@ -15501,7 +15501,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MediaDetails/UpstreamVideoDetails.tsx",
-          "line": 27,
+          "line": 37,
           "defaultMessage": "Digital"
         }
       ],
@@ -15521,7 +15521,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MediaDetails/UpstreamVideoDetails.tsx",
-          "line": 23,
+          "line": 33,
           "defaultMessage": "Status"
         }
       ],
@@ -15541,7 +15541,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MediaDetails/UpstreamVideoDetails.tsx",
-          "line": 42,
+          "line": 52,
           "defaultMessage": "Studios"
         }
       ],
@@ -16341,7 +16341,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 35,
+          "line": 42,
           "defaultMessage": "Director"
         }
       ],
@@ -16661,7 +16661,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MediaDetails/UpstreamVideoDetails.tsx",
-          "line": 27,
+          "line": 37,
           "defaultMessage": "Digital"
         }
       ],
@@ -17161,7 +17161,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 64,
+          "line": 71,
           "defaultMessage": "Digital"
         }
       ],
@@ -17181,7 +17181,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 35,
+          "line": 42,
           "defaultMessage": "Director"
         }
       ],
@@ -17781,7 +17781,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 76,
+          "line": 82,
           "defaultMessage": "Director"
         }
       ],
@@ -17801,7 +17801,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MediaDetails/UpstreamVideoDetails.tsx",
-          "line": 27,
+          "line": 37,
           "defaultMessage": "Digital"
         }
       ],
@@ -19941,7 +19941,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 37,
+          "line": 44,
           "defaultMessage": "Studio"
         }
       ],
@@ -20921,7 +20921,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 55,
+          "line": 62,
           "defaultMessage": "Budget"
         }
       ],
@@ -20941,7 +20941,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 34,
+          "line": 41,
           "defaultMessage": "Genres"
         }
       ],
@@ -20961,7 +20961,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 60,
+          "line": 67,
           "defaultMessage": "{minutes} minutes"
         }
       ],
@@ -20981,7 +20981,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 37,
+          "line": 44,
           "defaultMessage": "Studio"
         }
       ],
@@ -21001,7 +21001,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 43,
+          "line": 50,
           "defaultMessage": "Collection"
         }
       ],
@@ -22081,7 +22081,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MediaDetails/UpstreamVideoDetails.tsx",
-          "line": 36,
+          "line": 46,
           "defaultMessage": "Budget"
         }
       ],
@@ -22101,7 +22101,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MediaDetails/UpstreamVideoDetails.tsx",
-          "line": 42,
+          "line": 52,
           "defaultMessage": "Studios"
         }
       ],
@@ -22821,7 +22821,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 52,
+          "line": 59,
           "defaultMessage": "Status"
         }
       ],
@@ -22841,7 +22841,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 37,
+          "line": 44,
           "defaultMessage": "Studio"
         }
       ],
@@ -23841,7 +23841,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 92,
+          "line": 98,
           "defaultMessage": "Status"
         }
       ],
@@ -23861,7 +23861,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MediaDetails/UpstreamVideoDetails.tsx",
-          "line": 23,
+          "line": 33,
           "defaultMessage": "Status"
         }
       ],
@@ -25461,7 +25461,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 104,
+          "line": 110,
           "defaultMessage": "Rotten Tomatoes Tomatometer"
         }
       ],
@@ -25861,7 +25861,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 64,
+          "line": 71,
           "defaultMessage": "Digital"
         }
       ],
@@ -25881,7 +25881,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 52,
+          "line": 59,
           "defaultMessage": "Status"
         }
       ],
@@ -25901,7 +25901,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 37,
+          "line": 44,
           "defaultMessage": "Studio"
         }
       ],
@@ -26421,7 +26421,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MediaDetails/UpstreamVideoDetails.tsx",
-          "line": 27,
+          "line": 37,
           "defaultMessage": "Digital"
         }
       ],
@@ -26441,7 +26441,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MediaDetails/UpstreamVideoDetails.tsx",
-          "line": 23,
+          "line": 33,
           "defaultMessage": "Status"
         }
       ],
@@ -27301,7 +27301,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 55,
+          "line": 62,
           "defaultMessage": "Budget"
         }
       ],
@@ -27321,7 +27321,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 37,
+          "line": 44,
           "defaultMessage": "Studio"
         }
       ],
@@ -27341,7 +27341,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 42,
+          "line": 49,
           "defaultMessage": "Cast"
         }
       ],
@@ -28121,7 +28121,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 83,
+          "line": 89,
           "defaultMessage": "Cast"
         }
       ],
@@ -28181,7 +28181,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MediaDetails/UpstreamVideoDetails.tsx",
-          "line": 36,
+          "line": 46,
           "defaultMessage": "Budget"
         }
       ],
@@ -28201,7 +28201,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MediaDetails/UpstreamVideoDetails.tsx",
-          "line": 21,
+          "line": 31,
           "defaultMessage": "Cast"
         }
       ],
@@ -30341,7 +30341,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 55,
+          "line": 62,
           "defaultMessage": "Budget"
         }
       ],
@@ -30361,7 +30361,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 64,
+          "line": 71,
           "defaultMessage": "Digital"
         }
       ],
@@ -30381,7 +30381,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 52,
+          "line": 59,
           "defaultMessage": "Status"
         }
       ],
@@ -30401,7 +30401,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 37,
+          "line": 44,
           "defaultMessage": "Studio"
         }
       ],
@@ -31981,7 +31981,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 104,
+          "line": 110,
           "defaultMessage": "Rotten Tomatoes Tomatometer"
         }
       ],
@@ -32001,7 +32001,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 92,
+          "line": 98,
           "defaultMessage": "Status"
         }
       ],
@@ -32061,7 +32061,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MediaDetails/UpstreamVideoDetails.tsx",
-          "line": 36,
+          "line": 46,
           "defaultMessage": "Budget"
         }
       ],
@@ -32081,7 +32081,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MediaDetails/UpstreamVideoDetails.tsx",
-          "line": 27,
+          "line": 37,
           "defaultMessage": "Digital"
         }
       ],
@@ -32101,7 +32101,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MediaDetails/UpstreamVideoDetails.tsx",
-          "line": 23,
+          "line": 33,
           "defaultMessage": "Status"
         }
       ],
@@ -34481,7 +34481,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 52,
+          "line": 59,
           "defaultMessage": "Status"
         }
       ],
@@ -34501,7 +34501,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 37,
+          "line": 44,
           "defaultMessage": "Studio"
         }
       ],
@@ -35981,7 +35981,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 92,
+          "line": 98,
           "defaultMessage": "Status"
         }
       ],
@@ -36041,7 +36041,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MediaDetails/UpstreamVideoDetails.tsx",
-          "line": 23,
+          "line": 33,
           "defaultMessage": "Status"
         }
       ],
@@ -38561,7 +38561,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 55,
+          "line": 62,
           "defaultMessage": "Budget"
         }
       ],
@@ -38581,7 +38581,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 34,
+          "line": 41,
           "defaultMessage": "Genres"
         }
       ],
@@ -38601,7 +38601,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 51,
+          "line": 58,
           "defaultMessage": "Details"
         }
       ],
@@ -38621,7 +38621,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 52,
+          "line": 59,
           "defaultMessage": "Status"
         }
       ],
@@ -38641,7 +38641,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 37,
+          "line": 44,
           "defaultMessage": "Studio"
         }
       ],
@@ -38661,7 +38661,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 42,
+          "line": 49,
           "defaultMessage": "Cast"
         }
       ],
@@ -38681,7 +38681,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 44,
+          "line": 51,
           "defaultMessage": "Crew"
         }
       ],
@@ -40721,7 +40721,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 72,
+          "line": 78,
           "defaultMessage": "Genres"
         }
       ],
@@ -40741,7 +40741,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 91,
+          "line": 97,
           "defaultMessage": "Details"
         }
       ],
@@ -40761,7 +40761,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 92,
+          "line": 98,
           "defaultMessage": "Status"
         }
       ],
@@ -40781,7 +40781,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 83,
+          "line": 89,
           "defaultMessage": "Cast"
         }
       ],
@@ -40801,7 +40801,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 84,
+          "line": 90,
           "defaultMessage": "Crew"
         }
       ],
@@ -40861,7 +40861,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MediaDetails/UpstreamVideoDetails.tsx",
-          "line": 36,
+          "line": 46,
           "defaultMessage": "Budget"
         }
       ],
@@ -40881,7 +40881,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MediaDetails/UpstreamVideoDetails.tsx",
-          "line": 21,
+          "line": 31,
           "defaultMessage": "Cast"
         }
       ],
@@ -40901,7 +40901,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MediaDetails/UpstreamVideoDetails.tsx",
-          "line": 23,
+          "line": 33,
           "defaultMessage": "Status"
         }
       ],
@@ -42361,7 +42361,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 52,
+          "line": 59,
           "defaultMessage": "Status"
         }
       ],
@@ -43501,7 +43501,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 92,
+          "line": 98,
           "defaultMessage": "Status"
         }
       ],
@@ -43521,7 +43521,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MediaDetails/UpstreamVideoDetails.tsx",
-          "line": 23,
+          "line": 33,
           "defaultMessage": "Status"
         }
       ],
@@ -43981,7 +43981,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 64,
+          "line": 71,
           "defaultMessage": "Digital"
         }
       ],
@@ -44201,7 +44201,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MediaDetails/UpstreamVideoDetails.tsx",
-          "line": 27,
+          "line": 37,
           "defaultMessage": "Digital"
         }
       ],
@@ -44221,7 +44221,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MediaDetails/UpstreamVideoDetails.tsx",
-          "line": 23,
+          "line": 33,
           "defaultMessage": "Status"
         }
       ],
@@ -44721,7 +44721,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 64,
+          "line": 71,
           "defaultMessage": "Digital"
         }
       ],
@@ -45201,7 +45201,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MediaDetails/UpstreamVideoDetails.tsx",
-          "line": 27,
+          "line": 37,
           "defaultMessage": "Digital"
         }
       ],
@@ -46521,7 +46521,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 64,
+          "line": 71,
           "defaultMessage": "Digital"
         }
       ],
@@ -46541,7 +46541,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 37,
+          "line": 44,
           "defaultMessage": "Studio"
         }
       ],
@@ -47821,7 +47821,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 73,
+          "line": 79,
           "defaultMessage": "Creator"
         }
       ],
@@ -47861,7 +47861,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MediaDetails/UpstreamVideoDetails.tsx",
-          "line": 30,
+          "line": 40,
           "defaultMessage": "Creator"
         }
       ],
@@ -47881,7 +47881,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MediaDetails/UpstreamVideoDetails.tsx",
-          "line": 27,
+          "line": 37,
           "defaultMessage": "Digital"
         }
       ],
@@ -50161,7 +50161,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 37,
+          "line": 44,
           "defaultMessage": "Studio"
         }
       ],
@@ -53501,7 +53501,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 55,
+          "line": 62,
           "defaultMessage": "Budget"
         }
       ],
@@ -53521,7 +53521,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 52,
+          "line": 59,
           "defaultMessage": "Status"
         }
       ],
@@ -53541,7 +53541,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MovieDetails/MovieDetailsLayout.tsx",
-          "line": 37,
+          "line": 44,
           "defaultMessage": "Studio"
         }
       ],
@@ -55101,7 +55101,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 92,
+          "line": 98,
           "defaultMessage": "Status"
         }
       ],
@@ -55161,7 +55161,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MediaDetails/UpstreamVideoDetails.tsx",
-          "line": 36,
+          "line": 46,
           "defaultMessage": "Budget"
         }
       ],
@@ -55181,7 +55181,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/MediaDetails/UpstreamVideoDetails.tsx",
-          "line": 23,
+          "line": 33,
           "defaultMessage": "Status"
         }
       ],
@@ -56161,7 +56161,7 @@
       "sourceCallsites": [
         {
           "path": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-          "line": 104,
+          "line": 110,
           "defaultMessage": "Rotten Tomatoes Tomatometer"
         }
       ],

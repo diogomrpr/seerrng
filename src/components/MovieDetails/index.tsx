@@ -16,12 +16,12 @@ import AccessOptions from '@app/components/MediaDetails/AccessOptions';
 import MovieDetailsLayout from '@app/components/MovieDetails/MovieDetailsLayout';
 import usePersius from '@app/components/Persius/usePersius';
 import RequestButton from '@app/components/RequestButton';
-import TitleTracking from '@app/components/Tracking/TitleTracking';
 import useTitleTracking from '@app/components/Tracking/useTitleTracking';
 import usePlaybackCatalog from '@app/hooks/usePlaybackCatalog';
 import useSettings from '@app/hooks/useSettings';
 import useTitleBlocklist from '@app/hooks/useTitleBlocklist';
 import useToasts from '@app/hooks/useToasts';
+import useUpstreamTheme from '@app/hooks/useUpstreamTheme';
 import { Permission, UserType, useUser } from '@app/hooks/useUser';
 import globalMessages from '@app/i18n/globalMessages';
 import ErrorPage from '@app/pages/_error';
@@ -87,6 +87,7 @@ interface MovieDetailsProps {
 
 const MovieDetails = ({ movie }: MovieDetailsProps) => {
   const persius = usePersius();
+  const upstream = useUpstreamTheme();
   const settings = useSettings();
   const { user, hasPermission } = useUser();
   const router = useRouter();
@@ -616,15 +617,16 @@ const MovieDetails = ({ movie }: MovieDetailsProps) => {
           isUpdating={isBlocklistUpdating}
         />
       )}
-      {
+      {!upstream && (
         <AccessOptions
+          tracking={tracking.data}
           data={data}
           mediaType="movie"
           titles={[data.title, data.originalTitle]}
         />
-      }
+      )}
       <MovieDetailsLayout
-        tracking={<TitleTracking tracking={tracking} />}
+        tracking={tracking}
         statusMessage={error && loadErrorMessage}
         data={data}
         ratingData={ratingData}

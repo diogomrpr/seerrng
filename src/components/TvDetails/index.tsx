@@ -713,8 +713,9 @@ const TvDetails = ({
           show={showManager}
         />
       )}
-      {!embedded && (
+      {!embedded && !upstream && (
         <AccessOptions
+          tracking={tracking.data}
           data={data}
           mediaType="tv"
           titles={[data.name, data.originalName]}

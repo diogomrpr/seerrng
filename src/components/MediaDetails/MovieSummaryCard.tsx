@@ -74,6 +74,7 @@ const MovieSummaryCard = ({
   standalone = false,
   availabilityFooter,
   watchedStatus,
+  activity,
   onSelect,
   artwork,
   supplementalDirectors = [],
@@ -89,6 +90,7 @@ const MovieSummaryCard = ({
   standalone?: boolean;
   availabilityFooter?: ReactNode;
   watchedStatus?: WatchStatusResponse;
+  activity?: ReactNode;
   onSelect?: () => void;
   artwork?: ReactNode;
   supplementalDirectors?: string[];
@@ -193,6 +195,7 @@ const MovieSummaryCard = ({
             title
           )}
         </Title>
+        {activity}
 
         <div
           className={`movie-summary-fields detail-card-heading-spacing grid min-w-0 flex-1 ${ratings ? 'movie-summary-fields-with-ratings' : 'detail-three-column-grid'}`}

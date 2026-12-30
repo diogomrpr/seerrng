@@ -12,7 +12,13 @@ import { createRoot, type Root } from 'react-dom/client';
 import { IntlProvider } from 'react-intl';
 import { SWRConfig } from 'swr';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import TitleTracking from './TitleTracking';
+import {
+  PersonalEpisodes,
+  PersonalRating,
+  TitleActions,
+  TrackingNotice,
+  ViewingActivity,
+} from './TitleTracking';
 import useTitleTracking from './useTitleTracking';
 
 vi.mock('axios', () => ({
@@ -149,7 +155,11 @@ function Detail({ active = true }: { active?: boolean }) {
   );
   return (
     <>
-      <TitleTracking tracking={tracking} />
+      <ViewingActivity tracking={tracking} />
+      <TitleActions tracking={tracking} />
+      <PersonalRating tracking={tracking} />
+      <TrackingNotice tracking={tracking} />
+      {!theme.upstream && <PersonalEpisodes tracking={tracking} />}
       {theme.upstream && mediaType === 'tv' && (
         <UpstreamSeasons
           tvId={tmdbId}
@@ -444,6 +454,15 @@ describe('Title page tracking', () => {
     });
   });
 
+  it('shows the next episode once with an adjacent completion action', async () => {
+    await render();
+    expect(document.body.textContent?.match(/S1E1/g)).toHaveLength(1);
+    expect(document.body.textContent).toContain('Next Episode · S1E1');
+    expect(document.body.textContent).not.toContain('My Tracking');
+    await click('Mark S1E1 Watched · North Star');
+    expectCompletion({ mediaType: 'tv', tmdbId: 17, season: 1, episode: 1 });
+  });
+
   it('marks a movie watched without copying the server resume point into the request', async () => {
     data.items[0] = {
       ...data.items[0],
@@ -468,32 +487,6 @@ describe('Title page tracking', () => {
     expectCompletion({ mediaType: 'movie', tmdbId: 17 });
   });
 
-  it('distinguishes included, rental and purchase offers and refuses unsafe links', async () => {
-    data.fixtures = [];
-    data.items[0].availabilityKnown = true;
-    data.items[0].providers = [
-      { name: 'Netflix', kind: 'subscription', subscribed: true },
-      { name: 'Prime', kind: 'rent', subscribed: false },
-      { name: 'Prime', kind: 'buy', subscribed: false },
-    ];
-    data.items[0].link = 'javascript:alert(1)';
-    await render();
-
-    for (const text of [
-      'Included Netflix',
-      'Rent Prime',
-      'Buy Prime',
-      'Availability in PT by JustWatch',
-    ]) {
-      expect(document.body.textContent).toContain(text);
-    }
-    const transactions = document.querySelector('details');
-    expect(transactions?.open).toBe(false);
-    expect(transactions?.textContent).toContain('Rent Prime');
-    expect(transactions?.textContent).not.toContain('Netflix');
-    expect(document.body.textContent).not.toContain('View on TMDB');
-  });
-
   it('allows rating and favouriting a movie directly without a watchlist action', async () => {
     const item = {
       ...data.items[0],
@@ -506,9 +499,7 @@ describe('Title page tracking', () => {
     await render();
     expect(axios.get).toHaveBeenCalledWith('/api/v1/tracking/movie/17');
     expect(document.body.textContent).not.toContain('Planned');
-    expect(document.body.textContent).toContain(
-      'Streaming availability unknown in PT'
-    );
+    expect(document.body.textContent).not.toContain('My Tracking');
     expectNoWrites();
     data.items[0] = { ...item, favourite: true };
     await click('Favourite');

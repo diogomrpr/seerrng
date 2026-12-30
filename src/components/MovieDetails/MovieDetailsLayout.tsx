@@ -14,6 +14,13 @@ import MediaSlider from '@app/components/MediaSlider';
 import PersiusMovieDetail from '@app/components/Persius/MovieDetail';
 import { OptionalDisclosure } from '@app/components/Persius/Primitives';
 import usePersius from '@app/components/Persius/usePersius';
+import {
+  PersonalRating,
+  TitleActions,
+  TrackingNotice,
+  ViewingActivity,
+} from '@app/components/Tracking/TitleTracking';
+import type { TitleTracker } from '@app/components/Tracking/useTitleTracking';
 import useDetailDisclosurePins from '@app/hooks/useDetailDisclosurePins';
 import useSettings from '@app/hooks/useSettings';
 import useUpstreamTheme from '@app/hooks/useUpstreamTheme';
@@ -69,7 +76,7 @@ const messages = defineMessages('components.MovieDetails.Layout', {
 
 interface MovieDetailsLayoutProps {
   statusMessage?: ReactNode;
-  tracking?: ReactNode;
+  tracking: TitleTracker;
   data: MovieDetails;
   ratingData?: RatingResponse;
   sortedCrew: MovieDetails['credits']['crew'];
@@ -571,6 +578,7 @@ const MovieDetailsLayout = ({
         <div className="relative z-10">
           <MovieSummaryCard
             presentation="detail"
+            activity={<ViewingActivity tracking={tracking} />}
             data={data}
             sortedCrew={sortedCrew}
             supplementalDirectors={data.supplementalMetadata?.directors}
@@ -578,6 +586,7 @@ const MovieDetailsLayout = ({
             show4kAvailability={show4kAvailability}
             watchedStatus={watchedStatus}
           />
+          <TrackingNotice tracking={tracking} />
           <div
             className={detailLayoutStyles.bodyGrid}
             data-detail-layout="movie"
@@ -629,7 +638,6 @@ const MovieDetailsLayout = ({
                   </div>
                 )}
               </section>
-              {tracking}
               {movieDetailExtras}
             </div>
             <aside
@@ -671,6 +679,8 @@ const MovieDetailsLayout = ({
                   />
                 </div>
                 <div className="media-primary-action-row">
+                  <TitleActions tracking={tracking} />
+                  <PersonalRating tracking={tracking} />
                   {playbackActions?.(selectedQuality === '4k')}
                   {primaryActions}
                   {secondaryActions}

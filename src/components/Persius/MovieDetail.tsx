@@ -1,5 +1,12 @@
 import CachedImage from '@app/components/Common/CachedImage';
 import MetadataAttribution from '@app/components/MediaDetails/MetadataAttribution';
+import {
+  PersonalRating,
+  TitleActions,
+  TrackingNotice,
+  ViewingActivity,
+} from '@app/components/Tracking/TitleTracking';
+import type { TitleTracker } from '@app/components/Tracking/useTitleTracking';
 import type { MovieDetails } from '@server/models/Movie';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -13,7 +20,7 @@ export interface MovieDetailProps {
   trailerAction?: ReactNode;
   playbackActions?: ReactNode;
   tools?: ReactNode;
-  tracking?: ReactNode;
+  tracking: TitleTracker;
   ratings?: ReactNode;
 }
 
@@ -91,20 +98,29 @@ export default function MovieDetail({
           </div>
         </div>
       </header>
-      <div className="persius-detail-ratings">{ratings}</div>
+      <div className="persius-detail-ratings">
+        {ratings}
+        <PersonalRating tracking={tracking} />
+      </div>
       <div className="persius-detail-actions">
         <div>{requestAction}</div>
         {trailerAction && <div>{trailerAction}</div>}
       </div>
-      {playbackActions && (
-        <div className="persius-detail-playback">{playbackActions}</div>
+      <TrackingNotice tracking={tracking} />
+      {(playbackActions || tracking.data) && (
+        <div className="persius-detail-playback">
+          <div className="app-action-row" data-action-placement="leading">
+            {playbackActions}
+            <TitleActions tracking={tracking} />
+          </div>
+          <ViewingActivity tracking={tracking} />
+        </div>
       )}
       <div className="persius-detail-columns">
         <section>
           {data.tagline && <p className="persius-tagline">{data.tagline}</p>}
           {data.overview && <p className="persius-overview">{data.overview}</p>}
           <MetadataAttribution sources={data.metadataSources} />
-          {tracking}
           {data.credits.cast.length > 0 && (
             <>
               <h2 className="page-heading">

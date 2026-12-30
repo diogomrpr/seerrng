@@ -1,9 +1,19 @@
 import CachedImage from '@app/components/Common/CachedImage';
 import StatusBadgeMini from '@app/components/Common/StatusBadgeMini';
 import ExternalLinkBlock from '@app/components/ExternalLinkBlock';
+import AccessOptions from '@app/components/MediaDetails/AccessOptions';
 import MetadataAttribution from '@app/components/MediaDetails/MetadataAttribution';
 import PersonCard from '@app/components/PersonCard';
 import Slider from '@app/components/Slider';
+import {
+  EpisodeCount,
+  PersonalRating,
+  PersonalStatus,
+  TitleActions,
+  TrackingNotice,
+  ViewingActivity,
+} from '@app/components/Tracking/TitleTracking';
+import type { TitleTracker } from '@app/components/Tracking/useTitleTracking';
 import useSettings from '@app/hooks/useSettings';
 import { useUser } from '@app/hooks/useUser';
 import defineMessages from '@app/utils/defineMessages';
@@ -70,7 +80,7 @@ export default function UpstreamVideoDetails({
   actions: ReactNode;
   ratings: ReactNode;
   statusMessage?: ReactNode;
-  tracking?: ReactNode;
+  tracking?: TitleTracker;
   seasons?: ReactNode;
   sortedCrew?: MovieDetails['credits']['crew'] | TvDetails['credits']['crew'];
   filteredReleases?: Release[];
@@ -125,17 +135,11 @@ export default function UpstreamVideoDetails({
   ).length;
   const discoverRegion =
     user?.settings?.discoverRegion ?? currentSettings.discoverRegion ?? 'US';
-  const streamingRegion =
-    user?.settings?.streamingRegion ?? currentSettings.streamingRegion ?? 'US';
   const certification = movie
     ? filteredReleases.find((release) => release.certification)?.certification
     : tv?.contentRatings.results.find(
         (rating) => rating.iso_3166_1 === discoverRegion
       )?.rating;
-  const streamingProviders =
-    data.watchProviders?.find(
-      (provider) => provider.iso_3166_1 === streamingRegion
-    )?.flatrate ?? [];
   const genres = data.genres.map((genre) => (
     <Link
       key={genre.id}
@@ -281,12 +285,16 @@ export default function UpstreamVideoDetails({
           ],
         ]
       : []),
-    ...(tv && tv.numberOfEpisodes > 0
+    ...(tv && (tv.numberOfEpisodes > 0 || tracking?.data?.item.episodes.length)
       ? [
-          [intl.formatMessage(messages.episodes), tv.numberOfEpisodes] as [
-            string,
-            ReactNode,
-          ],
+          [
+            intl.formatMessage(messages.episodes),
+            tracking?.data?.item.episodes.length && !tracking.data.partial ? (
+              <EpisodeCount item={tracking.data.item} />
+            ) : (
+              tv.numberOfEpisodes
+            ),
+          ] as [string, ReactNode],
         ]
       : []),
     ...(tv?.networks.length
@@ -300,28 +308,6 @@ export default function UpstreamVideoDetails({
               >
                 {network.name}
               </Link>
-            )),
-          ] as [string, ReactNode],
-        ]
-      : []),
-    ...(streamingProviders.length
-      ? [
-          [
-            intl.formatMessage(messages.streamingProviders),
-            streamingProviders.map((provider) => (
-              <span
-                className="upstream-streaming-provider"
-                key={provider.id}
-                title={provider.name}
-              >
-                <CachedImage
-                  type="tmdb"
-                  src={`https://image.tmdb.org/t/p/w45/${provider.logoPath}`}
-                  alt={provider.name}
-                  width={32}
-                  height={32}
-                />
-              </span>
             )),
           ] as [string, ReactNode],
         ]
@@ -376,6 +362,7 @@ export default function UpstreamVideoDetails({
         </div>
         <div className="upstream-media-title">
           <div className="upstream-media-status">
+            {tracking?.data && <PersonalStatus item={tracking.data.item} />}
             {!standard.hidden && data.mediaInfo?.status !== undefined && (
               <StatusBadgeMini
                 status={data.mediaInfo.status}
@@ -409,9 +396,16 @@ export default function UpstreamVideoDetails({
               <span key={index}>{attribute}</span>
             ))}
           </div>
+          {tracking && (
+            <ViewingActivity tracking={tracking} showSummary={false} />
+          )}
         </div>
-        <div className="upstream-media-actions">{actions}</div>
+        <div className="upstream-media-actions">
+          {tracking && <TitleActions tracking={tracking} />}
+          {actions}
+        </div>
       </header>
+      {tracking && <TrackingNotice tracking={tracking} />}
       <div className="upstream-media-overview">
         <section className="upstream-media-overview-copy">
           {movie?.tagline && (
@@ -421,7 +415,6 @@ export default function UpstreamVideoDetails({
           <p>
             {data.overview || intl.formatMessage(messages.overviewUnavailable)}
           </p>
-          {tracking}
           {data.credits.crew.length > 0 && (
             <>
               <ul className="upstream-media-crew">
@@ -484,7 +477,10 @@ export default function UpstreamVideoDetails({
             </Link>
           )}
           <div className="upstream-media-facts">
-            <div className="upstream-media-ratings">{ratings}</div>
+            <div className="upstream-media-ratings">
+              {ratings}
+              {tracking && <PersonalRating tracking={tracking} />}
+            </div>
             <dl>
               {facts
                 .filter(
@@ -497,6 +493,19 @@ export default function UpstreamVideoDetails({
                     <dd>{value}</dd>
                   </div>
                 ))}
+              <AccessOptions
+                data={data}
+                mediaType={mediaType}
+                titles={
+                  movie
+                    ? [movie.title, movie.originalTitle]
+                    : tv
+                      ? [tv.name, tv.originalName]
+                      : []
+                }
+                tracking={tracking?.data}
+                factLabel={intl.formatMessage(messages.streamingProviders)}
+              />
               <div className="upstream-media-fact upstream-media-external-links">
                 <ExternalLinkBlock
                   mediaType={mediaType}

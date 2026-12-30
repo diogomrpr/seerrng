@@ -6,4 +6,4 @@ action: none
 breaking: false
 ---
 
-Track movies, episodes and fully aired seasons on their detail pages. See personal progress, rewatches, ratings, favourites and streaming offers. My Tracking keeps Continue Watching, quick checkmarks, watchlist releases and history together. Linked users can try the Plex import. Missing subscription data no longer confirms unavailability for requests.
+Mark movies, episodes and fully aired seasons watched directly on their detail pages. Find your progress by the title, your rating beside the review scores and subscription, rental and purchase options in the existing streaming list. My Tracking keeps Continue Watching, watchlist releases and history together. Linked users can try the Plex import. Missing subscription data no longer confirms unavailability for requests.
