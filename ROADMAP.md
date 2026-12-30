@@ -1,6 +1,6 @@
 # Personal tracking roadmap
 
-The private development branch is `feature/streaming-tracking`. Start at
+The local development branch is `feature/streaming-tracking`. Start at
 [architecture](docs/tracking-architecture.md) and [provider feasibility](docs/streaming-provider-research.md).
 Use [the fork](https://github.com/diogomrpr/seerrng) for future publication only after review.
 The upstream remote is fetch-only. Keep small topic commits and review database and OpenAPI conflicts on every upstream update.
@@ -12,12 +12,47 @@ The upstream remote is fetch-only. Keep small topic commits and review database 
 - 206 original SQLite migrations. Setup and status responded on 127.0.0.1 port 15055, TMDB application authentication succeeded. No existing server configuration or media credentials imported.
 - Docker daemon unavailable. Use the existing multi-platform Dockerfile and persistent config mount for future container validation.
 
-## First milestone in progress
+## Milestone 1 — local review
 
-- Native, per-user state and history with episode progress, next up and Continue Watching.
-- Read-only Plex import with manual and opt-in polling. Verify fixtures separately from a live account.
-- TMDB watchlist agenda and regional availability. Test missing data and interrupted metadata reads.
-- Free, responsive PWA controls, API docs, rollback and browser checks.
+Open [My Tracking](http://127.0.0.1:15055/tracking) on this Mac. See the [usage and API guide](docs/using-seerr/personal-tracking.md), [OpenAPI](seerr-api.yml) and [local API explorer](http://127.0.0.1:15055/api-docs). The database in this development profile contains examples. Use a separate config directory for any live deployment.
+
+| Area | Implemented and tested | Limits and next step |
+| --- | --- | --- |
+| Local records | Per-user movie and episode state, dated history, manual season marking, rewatch, undo, ratings, favourites, statistics and resume offsets. Local watchlist stars are shared with the existing UI. | The UI displays 50 recent plays. Use the paged history endpoint for older entries. Add richer stats and date editing. |
+| Continue Watching | First gap in aired regular episodes, separate resume selection, automatic completion of ended shows with complete inventories, manual pause/drop. | Resume positions are informational. No external player control. Specials and non-TMDB orders need explicit mapping. |
+| Plex | Read-only initial and repeat snapshot pulls, viewer-specific token and server checks, exact media matching, manual sync, optional periodic polling, retry and deduplication. No new credential copies. | Fixture tests only. A matching scanned library entry is required. TV libraries must explicitly use TMDB episode order. A flag without a date sets state without inventing a play. Full historical plays, webhook triggers and outbound sync are pending. |
+| Calendar | Agenda, week and month ranges for watchlist episodes and regional theatrical and digital dates. Current subscription filtering. Configurable zones and PT region. | TMDB-backed. No Radarr or Sonarr needed. No standalone season cards, subscription feed, reminders or verified streaming premieres yet. |
+| Availability | Live PT offers and TMDB links, separate included, rental and purchase labels. Reject incomplete evidence in the existing unavailability policy. | No direct provider links, departure detection, automatic requests from local video stars or availability notices. No consumer account sync is claimed. |
+| Clients | Full PWA dashboard, PT-PT and English controls and embedded Lumen link. Desktop Chromium and mobile WebKit checks. | No physical iPhone test. The loopback instance is only reachable on the Mac. Use HTTPS on a separately configured host for a future device and push-notification test. |
+
+### Resume development on this Mac
+
+The preview uses a compiled production build to exercise real migrations. Its unique settings, SQLite files, logs and randomly generated local login are under ignored `artifacts/tracking`. Read `artifacts/tracking/login.json` privately. Never copy credentials into examples, logs or commits. The demo has no linked Plex server and no download services. The preview owner has provider IDs 8, 337, 119 and 350 saved in the existing profile. The application defaults to Europe/Lisbon for tracking. The active server uses the full native frontend. The optional preview switch is off in normal deployments.
+
+Use the following commands at the repository root. Stop only the preview terminal with Ctrl-C before rebuilding or starting another instance. Verify the listener first with `lsof -nP -iTCP:15055 -sTCP:LISTEN`.
+
+```sh
+export PATH="$PWD/artifacts/tools/node_modules/.bin:$PWD/artifacts/scan/bin:$PATH"
+export NEXT_TELEMETRY_DISABLED=1 CYPRESS_INSTALL_BINARY=0 TMPDIR=/private/tmp
+pnpm install --frozen-lockfile
+pnpm build
+./scripts/start-tracking-preview.sh
+```
+
+For a restart of a current build only the last command is needed. A fresh clone needs the Node and pnpm versions above and standard first-run setup. The personal profile and its login are deliberately absent from Git. Keep hot-reload SQLite on another directory because the development data source uses schema synchronization.
+
+### Verification record
+
+- Upgraded the isolated original production SQLite database. Tested schema creation, constraints, user deletion and rollback on in-memory SQLite. Also ran two up/down cycles through TypeORM with embedded PostgreSQL 19 (PGlite). This does not cover a networked PostgreSQL deployment.
+- Production build, translation checks and 73 UI contract checks passed. The focused run passed 185 tests across 18 suites. Separate upstream streaming request admission checks passed seven cases. Full upstream test matrix and Docker/ARM64 container runtime remain unverified.
+- Three preview stars, real metadata and offers, four sample observations on first pull and zero repeated. Tested local login, marking and undoing, next episode, saving and reloading a movie position, adding and removing another star, calendar ranges, history and settings. Watchlist and history survived a restart.
+- Chromium baseline and candidate at 1440 × 900 and 390 × 844 on `/profile/watchlist` and `/lumen/watchlist`. New `/tracking` checked at the same sizes and with an iPhone 13 WebKit browser profile. Expanded episode and progress controls passed width checks at 320, 375, 390, 428, 768, 1024, 1260 and 1440 pixels after reducing nested padding. Baseline lists were empty. Candidate lists were populated. Screenshots, logs and local-only test drivers are in ignored `artifacts/`. Other themes, installed PWA mode and live accounts were outside the browser checks.
+- Repeat the core automated checks using `pnpm exec vitest run server/lib/tracking/ server/routes/tracking.test.ts server/migration/personalTracking.test.ts server/lib/streamingRequestPolicy.test.ts src/components/Tracking/`. On macOS keep the canonical temporary directory above to avoid the test path guard rejecting a symlink.
+- Git hooks include Semgrep, lint and formatting. If adding API messages, regenerate their source catalog and i18n fingerprints. Review moved source references before updating any locale equivalence records.
+
+### Known scaling constraints
+
+The interactive dashboard returns up to 100 tracked titles and loads up to 60 regular seasons per title. Statistics and calendar reflect that loaded subset. Large libraries need cursor-based catalog pagination and background metadata refresh. Runtime metadata is still required for the enriched dashboard and manual episode validation. The separate history endpoint reads local records, with rating checks for protected viewers. Never interpret a partial result as a completed show or confirmed unavailability.
 
 ## Follow-on work in order
 

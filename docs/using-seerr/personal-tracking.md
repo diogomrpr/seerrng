@@ -1,0 +1,52 @@
+# My Tracking
+
+Open **More → My Tracking** in the full web app, or use the link on the embedded Lumen watchlist. The page lives at `/tracking`. In Portuguese, look for **O meu progresso**. Access follows the signed-in viewer's movie and TV categories and content restrictions. Administrators can still restrict non-admin users to Lumen.
+
+## Start tracking
+
+1. Search for a movie or series and star it. The existing local watchlist supplies the titles. This action does not submit a movie or TV request.
+2. Select **Mark Watched** on a movie, or open **Episodes** and choose a season. A quick action completes the displayed episode. Season completion marks only dated episodes already aired in your time zone. Specials and unaired episodes are excluded.
+3. **Edit Progress** takes a position and runtime in minutes and seconds. Use **Continue Watching** to see where you stopped. This saves the position for reference. It does not seek a streaming app to that point.
+4. **Next Episode** shows the first unwatched aired episode in regular TMDB order. A later in-progress episode remains available to resume separately. A returning show can be caught up without being complete. Automatic completion requires an ended or canceled show with a full watched inventory.
+5. Under **More Options**, pause or drop a title, mark a favourite or choose a rating from 1 to 10. **Log Rewatch** adds a play. **Mark Unwatched** corrects the latest completion. Removing a star stops calendar updates while maintaining previous local activity.
+
+Recent History shows the latest 50 dated completions. Statistics count currently completed movies and episodes and all dated, non-undone plays within the loaded titles. The dashboard loads up to 100 titles and 60 regular seasons per title. A warning indicates an incomplete catalog. Refresh after a provider outage. Dated history is independently available through the API.
+
+## Calendar and availability
+
+The calendar uses watchlisted titles and TMDB. No Radarr or Sonarr setup is required. Agenda, week and month show upcoming episodes and regional movie theatrical and digital dates. An episode numbered one can indicate a new season. Dates can change. Filters use current subscription offers. They do not predict which service will carry a release.
+
+**Settings** in My Tracking controls the time zone, initially Europe/Lisbon. Use your profile settings for streaming region and subscriptions. Region falls back to the server preference, then PT. The local preview account has Netflix, Disney+, Amazon Prime Video and Apple TV configured. Other accounts use their own choices. Availability comes from TMDB and JustWatch. Included, other subscriptions, rentals and purchases are separate. The supplied link opens the regional TMDB watch page. Missing offers are unknown. This feature never starts a download or bypasses existing request approval rules.
+
+## Plex preview and real connections
+
+**Import from Plex** in the isolated preview uses sample activity only. Add Only Murders in the Building, Interstellar or Bad Monkey to try it. The other example titles have no simulated plays. A second pull should import zero unchanged records. The preview flag only takes effect on an explicitly loopback-bound server for local user 1 without a linked Plex identity or configured Plex machine ID.
+
+The real adapter is experimental and tested with fixtures. On a separate normal instance, configure Plex and a library scan, link the viewer and use **Sync From Plex**. Enable polling in My Tracking settings if desired. Intervals are manual only, 1, 6, 12 or 24 hours. The existing Plex Watchlist timer checks which users are due. A failure retries after five minutes, doubling up to six hours. Manual sync does not require polling. Reconnect a revoked account through existing Plex settings.
+
+The pull uses the signed-in account, checks the server identity and reads scanned tracked titles only. Select TMDB episode order for a TV library. Unknown orders, inaccessible libraries, conflicting IDs and missing rating keys are skipped. Current watched flags, the latest known play date and available resume offsets are imported. A flag without a date updates state only. The adapter favors a watched flag when Plex also reports a partial replay. No full household history, remote unwatch, outbound write or webhook is enabled. No Plex Pass feature is required by the code. Live free-account behavior remains unverified.
+
+## API for clients
+
+See `/api-docs` and [the OpenAPI contract](../../seerr-api.yml). All routes use the existing authentication middleware. Prefer a signed-in session. Never distribute an administrator key. Times are ISO instants with offsets, playback values are integer seconds, and calendar days are date-only.
+
+| Method and path under /api/v1 | Use |
+| --- | --- |
+| POST /watchlist | Send mediaType and tmdbId. The existing star and unstar API remains authoritative. |
+| GET /tracking | Read the dashboard, recent history, offers, statistics, next episodes, preferences and upcoming dates. |
+| GET /tracking/history | Read up to 100 dated plays in insertion order, newest first. Pass the returned next value as before until null. Protected viewers still require fresh rating evidence. |
+| PUT /tracking/state | Update a movie or series, a season, or an episode. Only owned watchlist or previously tracked titles qualify. For a rewatch set rewatch to true and use one UUID requestId per play, retained on retries. |
+| PUT /tracking/settings | Send timeZone and/or plexIntervalHours. Zero disables polling. |
+| POST /tracking/plex | Request a pull. Inspect imported, skipped and fixture. A concurrent sync returns 409. |
+
+For a position on the second episode, send the following JSON to the state endpoint.
+
+```json
+{"mediaType":"tv","tmdbId":107113,"season":1,"episode":2,"status":"watching","positionSeconds":622,"durationSeconds":2100}
+```
+
+For manual completion, send the same title coordinates with status `watched` and omit both playback fields. Supply an optional past `occurredAt` for a known viewing date. Keep the date distinct from the current correction time. A season-wide update omits episode. A title-level rating or favourite omits both season and episode. Invalid, foreign or unavailable selections fail without changing history.
+
+## Sources and attribution
+
+This fork implements a user-requested feature. No separate upstream ticket was used. The existing SeerrNG watchlist, permission rules, metadata clients, scheduler and visual components retain their original attribution. See [provider research](../streaming-provider-research.md), [feature comparison](../feature-comparison.md), [NOTICE](../../NOTICE.md) and [the source ledger](../../UPSTREAM_ATTRIBUTION.md).

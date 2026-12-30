@@ -23,3 +23,19 @@ A provider pull produces observations, never a replacement library. Validate sou
 ## Deployment and updates
 
 Use the existing image and database. Do not bundle local preview data, toolchains or secrets. Back up the entire config directory before production migrations. Test a new upstream merge with fresh SQLite and an upgraded copy, PostgreSQL, authenticated HTTP smoke tests, both frontends and opt-in provider fixtures. Keep discovery, requests, downloads and media server scans independently testable.
+
+## Milestone implementation map
+
+The [personal tracking entities](../server/entity/Tracking.ts) have explicit owner foreign keys with cascading deletion. [Both migrations](../server/migration/trackingSchema.ts) use the same schema with dialect-specific identity and timestamp types. Do not edit an applied migration in a later milestone.
+
+- `tracking_state` has one record per owner, type, TMDB ID and coordinate. Title-level fields use zero for both season and episode. Actual episodes use positive numbers. Season marking expands validated, aired episodes in a single transaction.
+- `tracking_play` is independent of request and watchlist rows. A unique owner, source and event key deduplicates dated plays. Correcting a mark flags the latest associated play as undone. The [state writer](../server/lib/tracking/state.ts) takes the existing user security lock before opening the transaction. An undated Plex snapshot cannot undo a manual edit. A dated snapshot cannot displace a newer decision.
+- `tracking_preferences` stores only time zone, polling interval, next due time and last outcome. The existing profile remains authoritative for streaming region and subscription IDs.
+- The [dashboard](../server/lib/tracking/dashboard.ts) projects local viewer records onto [metadata](../server/lib/tracking/catalog.ts). Existing TMDB caching and bounded concurrent lookups supply names and dates. The advisory release list is independent of the existing administrator calendar. The separate paged ledger API reads local play records directly.
+- The [sync service](../server/lib/tracking/sync.ts) uses a common snapshot interface for the Plex adapter and the explicitly isolated fixture. It reuses the Plex Watchlist timer as a wake-up source only, with distinct job and viewer leases. No new request is generated. A full initial snapshot and subsequent snapshots use identical reconciliation. There is no provider history cursor yet. Backoff doubles from 5 to 360 minutes for opt-in schedules. Never send provider errors to the client verbatim.
+
+The next provider contract should negotiate capabilities for import, incremental pages, connection checks, renewal and optional outbound changes. Use separate, scoped credentials, store a cursor only after its events commit and record unresolved matches for explicit review. Until verified, leave these functions disabled. Keep the existing provider token refresh workflow for linked Plex users.
+
+## Container deployment boundary
+
+The normal [Dockerfile](../Dockerfile) includes both clients, the compiled migration trees and the API contract. No added runtime services or packages are required. The preview directory is excluded by [.dockerignore](../.dockerignore). When Docker is available, test the existing image on linux/arm64 against a new volume mounted at `/app/config`. Publish container port 5055 only on an unused loopback host port. Do not bind the Mac preview's SQLite directory into another running instance. Check `/api/v1/status`, upgrade and rollback on a disposable copy before adopting the image.
