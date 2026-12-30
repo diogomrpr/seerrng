@@ -713,14 +713,6 @@ const TvDetails = ({
           show={showManager}
         />
       )}
-      {!embedded && !upstream && (
-        <AccessOptions
-          tracking={tracking.data}
-          data={data}
-          mediaType="tv"
-          titles={[data.name, data.originalName]}
-        />
-      )}
       {!embedded &&
         settings.currentSettings.trackEpisodeAvailability &&
         visibleSeasons.length > 0 &&
@@ -736,6 +728,17 @@ const TvDetails = ({
         )}
       <SeriesDetailsLayout
         tracking={tracking}
+        accessOptions={
+          !embedded &&
+          !upstream && (
+            <AccessOptions
+              tracking={tracking.data}
+              data={data}
+              mediaType="tv"
+              titles={[data.name, data.originalName]}
+            />
+          )
+        }
         seasonBrowser={seasonBrowser}
         showRelated={showRelated}
         expandInformation={expandInformation}

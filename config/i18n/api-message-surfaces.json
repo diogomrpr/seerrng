@@ -1610,7 +1610,7 @@
     },
     {
       "file": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-      "line": 459,
+      "line": 461,
       "expression": "(!upstream || embedded) && statusMessage",
       "context": [
         "div"
@@ -1620,7 +1620,7 @@
     },
     {
       "file": "src/components/TvDetails/SeriesDetailsLayout.tsx",
-      "line": 1311,
+      "line": 1314,
       "expression": "statusMessage",
       "context": [
         "UpstreamVideoDetails"
@@ -1631,7 +1631,7 @@
     },
     {
       "file": "src/components/TvDetails/index.tsx",
-      "line": 747,
+      "line": 750,
       "expression": "error && loadErrorMessage",
       "context": [
         "SeriesDetailsLayout"

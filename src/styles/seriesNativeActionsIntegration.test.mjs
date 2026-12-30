@@ -218,6 +218,9 @@ const nativeControl = (kind) =>
   };
 const indexDependencies = {
   ...common,
+  '@app/components/MediaDetails/AccessOptions': wrap(() =>
+    React.createElement('details', { 'data-access-options': true })
+  ),
   '@app/components/Tracking/useTitleTracking': wrap((mediaType, id) => {
     environment.trackingTitle = id && { mediaType, id };
     return { busy: !!id && environment.trackingLoading };
@@ -399,6 +402,7 @@ test('Both native loading sources feed the one page status independently', async
 test('Embedded Series testing retains static controls and never mounts native clients', async () => {
   const f = await fixture({ embedded: true });
   assert.equal(f.env.trackingTitle, undefined);
+  assert.equal(f.container.querySelector('[data-access-options]'), null);
   assert.equal(f.container.querySelector('[data-personal-episodes]'), null);
   assert.deepEqual(f.env.nativeMounts, []);
   assert.deepEqual(f.env.nativeRenders, []);
@@ -424,6 +428,10 @@ test('Collapsed Media Server content does not mount native clients or start thei
     true
   );
   const personal = f.container.querySelector('[data-personal-episodes]');
+  assert.equal(
+    f.container.querySelectorAll('.media-page > [data-access-options]').length,
+    1
+  );
   assert.equal(
     personal.parentElement,
     f.container.querySelector('.media-page')

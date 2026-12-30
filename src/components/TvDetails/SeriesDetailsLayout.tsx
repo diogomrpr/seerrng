@@ -130,6 +130,7 @@ const messages = defineMessages('components.TvDetails.Layout', {
 });
 
 interface SeriesDetailsLayoutProps {
+  accessOptions?: ReactNode;
   statusMessage?: ReactNode;
   metadataRetry: MessageRetry;
   onLoadingChange?: (loading: boolean) => void;
@@ -189,6 +190,7 @@ const getAvailabilityText = (
 };
 
 const SeriesDetailsLayout = ({
+  accessOptions,
   statusMessage,
   metadataRetry,
   onLoadingChange,
@@ -457,6 +459,7 @@ const SeriesDetailsLayout = ({
       data-page-layout={embedded ? 'embedded' : undefined}
     >
       {(!upstream || embedded) && statusMessage}
+      {accessOptions}
       <OptionalDisclosure enabled={upstream} className="upstream-extra-tools">
         <article className="media-detail-card app-card-main card-layout refreshed-card-surface refreshed-detail-text">
           {!upstream && data.backdropPath && (
