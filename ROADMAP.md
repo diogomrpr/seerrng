@@ -5,9 +5,9 @@ The local development branch is `feature/streaming-tracking`. Start at
 Use [the fork](https://github.com/diogomrpr/seerrng) for future publication only after review.
 The upstream remote is fetch-only. Keep small topic commits and review database and OpenAPI conflicts on every upstream update.
 
-## Built-in account sync · local experiment, 30 December 2026
+## Built-in account sync · tracking test release 3, 30 December 2026
 
-**Implemented locally and tested with fixtures. Neither service is verified on a Portuguese subscriber account.** No release, push or Mini update for this work. The Mini remains on tracking test release 2. Existing subscription choices and services are unchanged. See [account setup and validation](docs/streaming-accounts.md), [architecture](docs/tracking-architecture.md#native-api-connections) and [third-party notices](deploy/streaming-notices.txt).
+**Experimental, tested with fixtures. Neither service is verified on a Portuguese subscriber account.** Target tag `v3.72.81-tracking.3`. Upgrading from tracking test release 2 keeps the existing subscription choices. Pair a provider separately to opt in. See [account setup and validation](docs/streaming-accounts.md), [architecture](docs/tracking-architecture.md#native-api-connections) and [third-party notices](deploy/streaming-notices.txt).
 
 - `211d269e6` adds a per-user, per-service encrypted connection, key protection and reversible migration 1798624800000 for both database engines.
 - `9257432c7` adapts TV Tracker for European Prime Video and Trakt Plugin for HBO Max. Node HTTPS performs every provider read with a private cookie jar. Prime reads up to five pages and 150 recent plays, requests metadata for bare title IDs and associates progress with the latest play. Missing progress never proves completion. HBO checks explicit completed episodes across seasons for series from Continue Watching and up to ten viewer-supplied names. No synthetic dates, rewatch counts, movies or progress from HBO.

@@ -1,6 +1,6 @@
 # Prime Video and HBO Max account sync
 
-Experimental on the local personal fork. The adapters and the login flow have been exercised with synthetic data. Portuguese subscriber accounts and the OrbStack deployment still need testing. The last published tracking release does not contain these adapters.
+Introduced in the personal fork for `v3.72.81-tracking.3`. Both unofficial adapters are experimental and tested with synthetic data. Portuguese subscriber accounts remain unverified. Tracking release 2 does not contain these adapters.
 
 ## What connects
 
