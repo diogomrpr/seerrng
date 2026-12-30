@@ -274,6 +274,7 @@ function Dashboard({ userId, linked }: { userId?: number; linked: boolean }) {
                 {suggestions.map((item) => (
                   <Button
                     key={`${item.mediaType}-${item.tmdbId}`}
+                    buttonSize="sm"
                     disabled={busy}
                     onClick={() => void add(item)}
                   >

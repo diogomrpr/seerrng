@@ -107,7 +107,7 @@ function Episodes({
     (entry) => entry.airDate && entry.airDate <= today
   );
   return (
-    <section className="card-stack app-card-inset refreshed-inset-surface">
+    <section className="card-stack">
       <div className="app-action-row" data-action-placement="leading">
         <label className="card-table-heading">
           {intl.formatMessage(messages.episodes)}
@@ -127,6 +127,7 @@ function Episodes({
         {aired && episodes.some((entry) => !entry.watched) && (
           <Button
             buttonType="success"
+            buttonSize="sm"
             onClick={() => save({ season, status: 'watched' })}
           >
             {intl.formatMessage(messages.markSeason)}
@@ -174,6 +175,7 @@ function Episodes({
                       <Button
                         aria-label={`${action} · ${item.title} · ${label}`}
                         buttonType={watched ? 'default' : 'success'}
+                        buttonSize="sm"
                         onClick={() =>
                           save({
                             season,
@@ -186,6 +188,7 @@ function Episodes({
                       </Button>
                       {watched && (
                         <Button
+                          buttonSize="sm"
                           onClick={() =>
                             save({
                               season,
