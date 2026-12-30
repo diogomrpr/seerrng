@@ -26,7 +26,7 @@ import { useIntl } from 'react-intl';
 import useSWR from 'swr';
 import messages from './messages';
 import PersonalCalendar from './PersonalCalendar';
-import TrackingCard, { TrackingDetails } from './TrackingCard';
+import TrackingCard from './TrackingCard';
 import TrackingEntry from './TrackingEntry';
 
 const titleKey = ({ mediaType, tmdbId }: TrackingTitle) =>
@@ -58,7 +58,6 @@ function Dashboard({ userId, linked }: { userId?: number; linked: boolean }) {
   const { addToast } = useToasts();
   const { visibility } = useCardTextVisibility();
   const [view, setView] = useState<View>('overview');
-  const [detail, setDetail] = useState<string>();
   const [busy, setBusy] = useState(false);
   const writing = useRef(false);
   const { data, error, mutate, isValidating } = useSWR<TrackingDashboard>(
@@ -155,17 +154,6 @@ function Dashboard({ userId, linked }: { userId?: number; linked: boolean }) {
     );
   const add = ({ mediaType, tmdbId, title }: Suggestion) =>
     write(() => axios.post('/api/v1/watchlist', { mediaType, tmdbId, title }));
-  const toggle = (item: TrackingTitle) =>
-    item.inWatchlist
-      ? write(() =>
-          axios.delete(
-            `/api/v1/watchlist/${item.tmdbId}?mediaType=${item.mediaType}`
-          )
-        )
-      : add(item);
-
-  const selected =
-    detail && data.items.find((item) => titleKey(item) === detail);
   const card = (item: TrackingTitle) => (
     <TrackingCard
       key={titleKey(item)}
@@ -175,7 +163,6 @@ function Dashboard({ userId, linked }: { userId?: number; linked: boolean }) {
       busy={busy}
       onUpdate={save}
       onRefresh={() => void mutate()}
-      onOpen={() => setDetail(titleKey(item))}
     />
   );
   const grid = (name: string, items: TrackingTitle[], empty?: string) => {
@@ -234,18 +221,6 @@ function Dashboard({ userId, linked }: { userId?: number; linked: boolean }) {
             );
           })}
         </nav>
-        {selected && detail && (
-          <TrackingDetails
-            key={detail}
-            item={selected}
-            today={data.today}
-            region={data.region}
-            busy={busy}
-            onUpdate={save}
-            onWatchlistChange={toggle}
-            onClose={() => setDetail(undefined)}
-          />
-        )}
         {data.plexError && (
           <PageErrorMessage title={intl.formatMessage(messages.syncFailed)} />
         )}

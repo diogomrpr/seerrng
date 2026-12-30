@@ -77,8 +77,8 @@ interface TitleCardProps {
   summary?: string;
   year?: string;
   captionMeta?: string;
-  /** Optional actions for shelves without a request button. */
-  posterActions?: { primary: ReactNode; quick?: ReactNode };
+  /** Optional action in the first vacant status slot when the poster opens. */
+  quickAction?: ReactNode;
   /** Keep extra caption content inside the rating popover's anchor. */
   children?: ReactNode;
   title: string;
@@ -160,7 +160,7 @@ const TitleCard = ({
   summary,
   year,
   captionMeta,
-  posterActions,
+  quickAction,
   children,
   title,
   titleWeight = 'regular',
@@ -821,13 +821,9 @@ const TitleCard = ({
     currentStatus !== MediaStatus.DELETED;
   const showTextOverlay =
     (!persius && showText) || !posterImage || showDetail || showRequestModal;
-  const revealedActions =
-    showDetail && !requestable && currentStatus !== MediaStatus.BLOCKLISTED
-      ? posterActions
-      : undefined;
-  // Action shelves use the compact title to leave room for their controls.
-  const showFullDetailOverlay =
-    !revealedActions && (!posterImage || showDetail || showRequestModal);
+  const revealedQuickAction =
+    showDetail && currentStatus !== MediaStatus.BLOCKLISTED && quickAction;
+  const showFullDetailOverlay = !posterImage || showDetail || showRequestModal;
   const requestLabel =
     isBook && preferredBookFormat
       ? intl.formatMessage(messages.requestBookFormat, {
@@ -897,7 +893,7 @@ const TitleCard = ({
 
   // Use the vacant second slot on action posters to keep the watchlist
   // control clear of the title on narrow shelves. Never displace a status.
-  const inlineWatchlist = revealedActions && !secondaryStatusBadge;
+  const inlineWatchlist = revealedQuickAction && !secondaryStatusBadge;
   const watchlistControl = showDetail &&
     currentStatus !== MediaStatus.BLOCKLISTED &&
     canUseWatchlistActions &&
@@ -1115,7 +1111,7 @@ const TitleCard = ({
           }
         }}
         onMouseLeave={hideDetails}
-        aria-label={posterActions ? title : undefined}
+        aria-label={quickAction ? title : undefined}
         onClick={(event) => {
           if (
             event.target instanceof Element &&
@@ -1168,9 +1164,9 @@ const TitleCard = ({
                     />
                   )}
                 </div>
-                {!primaryStatusBadge && revealedActions?.quick ? (
+                {!primaryStatusBadge && revealedQuickAction ? (
                   <div data-poster-region="watched-slot">
-                    {revealedActions.quick}
+                    {revealedQuickAction}
                   </div>
                 ) : (
                   <div data-poster-region="status-slot">
@@ -1304,19 +1300,18 @@ const TitleCard = ({
                 prefetch={false}
                 onClick={
                   // The first tap on an always-visible title reveals the actions.
-                  posterActions && isTouch && !showDetail
+                  quickAction && isTouch && !showDetail
                     ? (event) => event.preventDefault()
                     : onOpen
                 }
                 data-poster-region="detail-link"
-                title={posterActions ? title : undefined}
+                title={quickAction ? title : undefined}
                 data-poster-detail={showFullDetailOverlay ? 'full' : 'compact'}
                 data-poster-has-action={Boolean(
-                  revealedActions?.primary ||
-                  (showFullDetailOverlay &&
-                    (canShowRequestButton ||
-                      sportarrRequestState ||
-                      magazineRequestState))
+                  showFullDetailOverlay &&
+                  (canShowRequestButton ||
+                    sportarrRequestState ||
+                    magazineRequestState)
                 )}
               >
                 <div data-poster-region="copy-anchor">
@@ -1389,9 +1384,7 @@ const TitleCard = ({
                     <ArrowDownTrayIcon />
                     <span>{requestLabel}</span>
                   </Button>
-                ) : (
-                  revealedActions?.primary
-                )}
+                ) : null}
               </div>
             </div>
           </Transition>

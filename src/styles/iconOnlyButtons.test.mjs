@@ -106,6 +106,7 @@ const verifyPosterBlocklist = (source) => {
     }).utilities.length,
     0
   );
+  return action.getText(ast);
 };
 
 test('shared icon-only buttons retain role-owned width, padding and icon dimensions', () => {
@@ -124,10 +125,12 @@ test('icon and poster checks reject padding drift, missing labels and missing st
       ),
     /\.app-button\.app-button-icon-only padding-inline duplicated/
   );
+  // Mutate the audited action even when other poster controls precede it.
+  const action = verifyPosterBlocklist(posterSource);
   for (const name of ['aria-label', 'aria-pressed', 'disabled']) {
     const broken = posterSource.replace(
-      new RegExp(`(${name})(?==)`),
-      `data-invalid-${name}`
+      action,
+      action.replace(`${name}=`, `data-invalid-${name}=`)
     );
     assert.notEqual(broken, posterSource);
     assert.throws(

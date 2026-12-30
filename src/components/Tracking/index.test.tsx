@@ -1,10 +1,16 @@
 import { InteractionContext } from '@app/context/InteractionContext';
 import type * as UserModule from '@app/hooks/useUser';
 import type * as HeadlessUI from '@headlessui/react';
+import { UserType } from '@server/constants/user';
 import type {
   TrackingDashboard,
   TrackingEpisode,
 } from '@server/interfaces/api/tracking';
+import {
+  hasPermission,
+  Permission,
+  type PermissionCheckOptions,
+} from '@server/lib/permissions';
 import axios from 'axios';
 import { JSDOM } from 'jsdom';
 import { act, type ReactNode } from 'react';
@@ -19,10 +25,7 @@ vi.mock('axios', () => ({
   default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
 }));
 vi.mock('next/router', () => ({ useRouter: () => ({}) }));
-const theme = vi.hoisted(() => ({ upstream: true }));
-vi.mock('@app/hooks/useUpstreamTheme', () => ({
-  default: () => theme.upstream,
-}));
+vi.mock('@app/assets/spinner.svg', () => ({ default: () => null }));
 vi.mock('@app/components/Common/CachedImage', () => ({ default: () => null }));
 vi.mock('@app/components/Association/AssociationBadge', () => ({
   default: () => null,
@@ -35,43 +38,17 @@ vi.mock('@headlessui/react', async (importOriginal) => ({
   Transition: ({ children, show }: { children: ReactNode; show: boolean }) =>
     show ? children : null,
 }));
-vi.mock('@app/components/Common/Modal', () => ({
-  default: ({
-    title,
-    children,
-    okText,
-    onOk,
-    okDisabled,
-    cancelText,
-    onCancel,
-  }: {
-    title: string;
-    children: ReactNode;
-    okText: string;
-    onOk: () => void;
-    okDisabled: boolean;
-    cancelText: string;
-    onCancel: () => void;
-  }) => (
-    <div role="dialog" aria-label={title}>
-      {children}
-      <footer>
-        <button type="button" onClick={onOk} disabled={okDisabled}>
-          {okText}
-        </button>
-        <button type="button" onClick={onCancel}>
-          {cancelText}
-        </button>
-      </footer>
-    </div>
-  ),
-}));
+const viewer = vi.hoisted(() => ({ permissions: 0, plex: false }));
 vi.mock('@app/hooks/useUser', async (importOriginal) => ({
   ...(await importOriginal<typeof UserModule>()),
   useUser: () => ({
-    hasPermission: () => false,
+    hasPermission: (
+      requested: Permission | Permission[],
+      options?: PermissionCheckOptions
+    ) => hasPermission(requested, viewer.permissions, options),
     user: {
       id: 42,
+      userType: viewer.plex ? UserType.PLEX : UserType.LOCAL,
       settings: { cardTextVisibility: { tv: 'hover', movie: 'always' } },
     },
   }),
@@ -134,7 +111,8 @@ let root: Root;
 let data: TrackingDashboard;
 beforeEach(() => {
   vi.clearAllMocks();
-  theme.upstream = true;
+  viewer.permissions = Permission.NONE;
+  viewer.plex = false;
   dom = new JSDOM('<!doctype html><body><main></main></body>', {
     url: 'http://localhost/tracking',
   });
@@ -163,11 +141,11 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-const render = (isTouch = false, fallback: Record<string, unknown> = {}) =>
+const render = (isTouch = false) =>
   act(async () => {
     root.render(
       <IntlProvider locale="en">
-        <SWRConfig value={{ provider: () => new Map(), fallback }}>
+        <SWRConfig value={{ provider: () => new Map() }}>
           <InteractionContext.Provider value={{ isTouch }}>
             <Tracking />
           </InteractionContext.Provider>
@@ -191,26 +169,6 @@ const frame = (title: string) =>
     `[data-poster-region="frame"][aria-label="${title}"]`
   )!;
 const reveal = (title: string) => act(async () => frame(title).click());
-const openOptions = async (title: string = series.title) => {
-  await reveal(title);
-  await click('More Options');
-};
-const seasonToggle = (season: number) =>
-  Array.from(
-    document.querySelectorAll<HTMLButtonElement>('.upstream-season-toggle')
-  ).find(
-    (toggle) => toggle.firstElementChild?.textContent === `Season ${season}`
-  )!;
-const openSeason = async (season = 1) => {
-  if (!theme.upstream) {
-    await click(`Expand Season ${String(season).padStart(2, '0')}`);
-    return;
-  }
-  const toggle = seasonToggle(season);
-  expect(toggle.getAttribute('aria-expanded')).toBe('false');
-  await act(async () => toggle.click());
-  expect(toggle.getAttribute('aria-expanded')).toBe('true');
-};
 const expectNoWrites = () => {
   expect(axios.put).not.toHaveBeenCalled();
   expect(axios.post).not.toHaveBeenCalled();
@@ -262,8 +220,8 @@ describe('Personal tracking', () => {
     });
     const link = poster.querySelector('[data-poster-region="detail-link"]');
     expect(link?.getAttribute('href')).toBe('/tv/17');
-    expect(link?.getAttribute('data-poster-has-action')).toBe('true');
-    expect(link?.getAttribute('data-poster-detail')).toBe('compact');
+    expect(link?.getAttribute('data-poster-has-action')).toBe('false');
+    expect(link?.getAttribute('data-poster-detail')).toBe('full');
     const watchlist = poster.querySelectorAll(
       '[data-poster-region="watchlist-slot"] button'
     );
@@ -271,13 +229,12 @@ describe('Personal tracking', () => {
     expect(
       watchlist[0].closest('[data-poster-region="control-row"]')
     ).not.toBeNull();
-    expect(button('More Options')?.getAttribute('aria-haspopup')).toBe(
-      'dialog'
-    );
+    expect(button('More Options')).toBeUndefined();
+    expect(
+      card.querySelector('[data-poster-region="actions"] button')
+    ).toBeNull();
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
     expectNoWrites();
-    expect(card.querySelector('[data-poster-region="actions"] button')).toBe(
-      button('More Options')
-    );
     expect(
       card.querySelector('[data-poster-region="watched-slot"] button')
     ).toBe(button(mark));
@@ -313,7 +270,8 @@ describe('Personal tracking', () => {
     });
     expect(tap.defaultPrevented).toBe(true);
     expect(button('Mark Watched · The Island')).toBeDefined();
-    expect(button('More Options')).toBeDefined();
+    expect(button('More Options')).toBeUndefined();
+    expect(link.getAttribute('href')).toBe('/movie/17');
     expectNoWrites();
   });
 
@@ -331,34 +289,66 @@ describe('Personal tracking', () => {
     expect(axios.get).toHaveBeenCalledTimes(2);
   });
 
-  it('updates membership from More Options without changing watch history', async () => {
+  it('keeps quick completion and normal title navigation alongside permitted requests', async () => {
+    viewer.permissions = Permission.REQUEST_TV;
     await render();
-    await openOptions();
+    await reveal(series.title);
+    const poster = frame(series.title);
     expect(
-      document.querySelector('[role="dialog"]')?.getAttribute('aria-label')
-    ).toBe(series.title);
-    expect(button('Remove From Watchlist')?.closest('footer')).toBe(
-      button('Close')?.closest('footer')
+      poster
+        .querySelector('[data-poster-region="detail-link"]')
+        ?.getAttribute('href')
+    ).toBe('/tv/17');
+    expect(poster.querySelector('[data-poster-region="actions"] button')).toBe(
+      button('Request')
     );
+    expect(
+      poster.querySelector('[data-poster-region="watched-slot"] button')
+    ).toBe(button('Mark S1E1 Watched · North Star'));
+    expect(button('Remove North Star from your Watchlist.')).toBeDefined();
+    expectNoWrites();
+  });
+
+  it('uses the standard watchlist toggle and reloads membership without changing watch history', async () => {
+    vi.mocked(axios.delete).mockResolvedValueOnce({ status: 204 });
+    vi.mocked(axios.post).mockResolvedValueOnce({ data: { id: 21 } });
+    await render();
+    await reveal(series.title);
     data = { ...data, items: [{ ...data.items[0], inWatchlist: false }] };
-    await click('Remove From Watchlist');
+    await click('Remove North Star from your Watchlist.');
     expect(axios.delete).toHaveBeenCalledWith(
       '/api/v1/watchlist/17?mediaType=tv'
     );
-    await click('Add to Watchlist');
+    expect(axios.get).toHaveBeenCalledTimes(2);
+    expect(
+      document.querySelector('section[aria-label="Other Tracked Titles"]')
+    ).not.toBeNull();
+    await reveal(series.title);
+    data = fixture();
+    await click('Add North Star to your Watchlist.');
     expect(axios.post).toHaveBeenCalledWith('/api/v1/watchlist', series);
+    expect(axios.get).toHaveBeenCalledTimes(3);
+    expect(
+      document.querySelector('section[aria-label="Watchlist"]')
+    ).not.toBeNull();
     expect(axios.put).not.toHaveBeenCalled();
   });
 
-  it('marks a single episode once and refreshes the next episode without offering bulk completion for future releases', async () => {
+  it('preserves the shared Plex account restriction on the local watchlist toggle', async () => {
+    viewer.plex = true;
+    await render();
+    await reveal(series.title);
+    expect(
+      frame(series.title).querySelector('[data-poster-region="watchlist-slot"]')
+    ).toBeNull();
+    expect(button('Mark S1E1 Watched · North Star')).toBeDefined();
+    expectNoWrites();
+  });
+
+  it('marks a single episode once and refreshes the next episode without offering completion for future releases', async () => {
     await render();
     expect(document.body.textContent).toContain('Next Episode · S1E1');
-    await openOptions();
-    expect(document.querySelector('select[name="season"]')).toBeNull();
-    await openSeason();
-    expect(button('Mark Season Watched · Season 1')).toBeUndefined();
-    expect(button('Mark Watched · North Star · S1E2')).toBeUndefined();
-    await click('Close');
+    await reveal(series.title);
     const update = button('Mark S1E1 Watched · North Star')!;
     data = {
       ...data,
@@ -380,7 +370,7 @@ describe('Personal tracking', () => {
     expect(button('Mark S1E2 Watched · North Star')).toBeUndefined();
   });
 
-  it('displays imported progress in Continue Watching and the episode dialog without manual time entry', async () => {
+  it('displays imported progress in Continue Watching without manual time entry', async () => {
     const current = { ...first, positionSeconds: 723 };
     data.items[0] = {
       ...data.items[0],
@@ -395,236 +385,10 @@ describe('Personal tracking', () => {
     expect(slider?.textContent).toContain('Continue Watching');
     expect(slider?.textContent).toContain('Resume at 12:03');
     expectReadOnlyProgress();
-    await openOptions();
-    await openSeason();
-    expect(document.querySelector('[role="dialog"]')?.textContent).toContain(
-      'Resume at 12:03'
-    );
-    expectReadOnlyProgress();
-    expect(axios.put).not.toHaveBeenCalled();
-    await click('Mark Watched · North Star · S1E1');
+    await reveal(series.title);
+    expectNoWrites();
+    await click('Mark S1E1 Watched · North Star');
     expectCompletion({ mediaType: 'tv', tmdbId: 17, season: 1, episode: 1 });
-  });
-
-  it('expands seasons independently and hides bulk completion for a partially aired season', async () => {
-    data.items[0].episodes = [
-      first,
-      { ...first, season: 2 },
-      { ...second, season: 2 },
-    ];
-    await render();
-    await openOptions();
-    expect(document.querySelectorAll('.upstream-season-toggle')).toHaveLength(
-      2
-    );
-    expect(document.querySelector('.upstream-season-episode')).toBeNull();
-    await openSeason();
-    expect(button('Mark Season Watched · Season 1')).toBeDefined();
-    await openSeason(2);
-    expect(seasonToggle(1).getAttribute('aria-expanded')).toBe('true');
-    expect(document.querySelectorAll('.upstream-season-episode')).toHaveLength(
-      3
-    );
-    await act(async () => {
-      seasonToggle(1).dispatchEvent(
-        new dom.window.KeyboardEvent('keydown', { bubbles: true, key: 'Enter' })
-      );
-    });
-    expect(seasonToggle(1).getAttribute('aria-expanded')).toBe('false');
-    expect(seasonToggle(2).getAttribute('aria-expanded')).toBe('true');
-    expect(document.querySelectorAll('.upstream-season-episode')).toHaveLength(
-      2
-    );
-    const titles = Array.from(
-      document.querySelectorAll('.upstream-season-episode-title'),
-      (row) => row.textContent
-    );
-    expect(titles).toEqual(
-      expect.arrayContaining([
-        expect.stringContaining(first.name),
-        expect.stringContaining(second.name),
-      ])
-    );
-    expect(button('Mark Season Watched · Season 2')).toBeUndefined();
-    expect(button('Mark Watched · North Star · S2E2')).toBeUndefined();
-    expectNoWrites();
-    await click('Mark Watched · North Star · S2E1');
-    expectCompletion({ mediaType: 'tv', tmdbId: 17, season: 2, episode: 1 });
-  });
-
-  it('only enriches matching episodes, falling back to tracking titles, dates and actions for other rows', async () => {
-    const episode = {
-      showId: series.tmdbId,
-      seasonNumber: 1,
-      episodeNumber: 1,
-      name: 'External title',
-      airDate: '2099-12-31',
-      overview: 'A new beginning',
-      stillPath: '/episode.jpg',
-    };
-    await render(false, {
-      '/api/v1/tv/17/season/1': {
-        episodes: [
-          episode,
-          { ...episode, showId: 18, episodeNumber: 2, overview: 'Wrong show' },
-          {
-            ...episode,
-            seasonNumber: 2,
-            episodeNumber: 2,
-            overview: 'Wrong season',
-          },
-          { ...episode, episodeNumber: 3, overview: 'Extra episode' },
-        ],
-      },
-    });
-    await openOptions();
-    await openSeason();
-    const panel = document.querySelector('.upstream-season-panel')!;
-    expect(panel.querySelectorAll('.upstream-season-episode')).toHaveLength(2);
-    expect(
-      panel.querySelectorAll('.upstream-season-episode-image')
-    ).toHaveLength(1);
-    expect(panel.textContent).toContain(first.name);
-    expect(panel.textContent).toContain(second.name);
-    expect(panel.textContent).toContain(episode.overview);
-    expect(panel.textContent).not.toMatch(
-      /External title|Wrong show|Wrong season|Extra episode/
-    );
-    expect(button('Mark Watched · North Star · S1E1')).toBeDefined();
-    expect(button('Mark Watched · North Star · S1E2')).toBeUndefined();
-    expectNoWrites();
-  });
-
-  it('expands and collapses the tracking tree without offering library selection or saving changes', async () => {
-    theme.upstream = false;
-    data.items[0].episodes = [first, { ...first, season: 2 }];
-    await render();
-    await openOptions();
-    const tree = document.querySelector('.selection-tree')!;
-    expect(tree).not.toBeNull();
-    expect(button('Clear Selection')).toBeUndefined();
-    const expectAllExpanded = (expanded: boolean) => {
-      for (const season of ['01', '02']) {
-        const label = `${expanded ? 'Collapse' : 'Expand'} Season ${season}`;
-        expect(button(label)?.getAttribute('aria-expanded')).toBe(
-          String(expanded)
-        );
-      }
-    };
-    expectAllExpanded(false);
-    await click('Expand All');
-    expectAllExpanded(true);
-    expect(
-      tree.querySelector(
-        '[data-tree-part="availability"], [aria-label="Availability"]'
-      )
-    ).toBeNull();
-    await click('Collapse All');
-    expectAllExpanded(false);
-    expect(axios.get).toHaveBeenCalledTimes(1);
-    expectNoWrites();
-  });
-
-  describe.each([
-    { layout: 'season disclosures', upstream: true },
-    { layout: 'episode tree', upstream: false },
-  ])('$layout', ({ upstream }) => {
-    beforeEach(() => {
-      theme.upstream = upstream;
-    });
-
-    it('does not offer completion for an undated episode or its entire season', async () => {
-      data.items[0].episodes = [first, { ...second, airDate: undefined }];
-      await render();
-      await openOptions();
-      await openSeason();
-      expect(document.querySelector('[role="dialog"]')?.textContent).toContain(
-        second.name
-      );
-      expect(button('Mark Watched · North Star · S1E1')).toBeDefined();
-      expect(button('Mark Watched · North Star · S1E2')).toBeUndefined();
-      expect(button('Mark Season Watched · Season 1')).toBeUndefined();
-      expectNoWrites();
-    });
-
-    it('shows a resume point and blocks bulk completion when an episode is missing', async () => {
-      data.items[0].episodes = [
-        { ...first, positionSeconds: 723 },
-        { ...first, episode: 3, airDate: data.today },
-      ];
-      await render();
-      await openOptions();
-      await openSeason();
-      const dialog = document.querySelector('[role="dialog"]')!;
-      expect(dialog.textContent).toContain('12:03');
-      expect(button('Mark Season Watched · Season 1')).toBeUndefined();
-      expectReadOnlyProgress();
-      expectNoWrites();
-      await click('Mark Watched · North Star · S1E3');
-      expectCompletion({ mediaType: 'tv', tmdbId: 17, season: 1, episode: 3 });
-    });
-
-    it('updates the visible episode after a confirmed write while keeping its season open', async () => {
-      await render();
-      await openOptions();
-      await openSeason();
-      const count = () =>
-        document.querySelector(
-          upstream
-            ? '.upstream-season-count [aria-label]'
-            : '[data-tree-part="count"]'
-        );
-      expect(count()?.textContent).toBe(upstream ? '0/2' : '00/02');
-      expect(count()?.getAttribute('aria-label')).toBe(
-        '0 of 2 episodes watched'
-      );
-      data = {
-        ...data,
-        items: [
-          {
-            ...data.items[0],
-            nextEpisode: second,
-            episodes: [{ ...first, watched: true }, second],
-          },
-        ],
-      };
-      await click('Mark Watched · North Star · S1E1');
-      expectCompletion({ mediaType: 'tv', tmdbId: 17, season: 1, episode: 1 });
-      expect(button('Mark Watched · North Star · S1E1')).toBeUndefined();
-      expect(button('Mark Unwatched · North Star · S1E1')).toBeDefined();
-      expect(button('Log Rewatch · North Star · S1E1')).toBeDefined();
-      expect(count()?.textContent).toBe(upstream ? '1/2' : '01/02');
-      expect(count()?.getAttribute('aria-label')).toBe(
-        '1 of 2 episodes watched'
-      );
-    });
-
-    it('completes an aired season in one request without episode coordinates or playback fields', async () => {
-      data.today = '2026-04-09';
-      await render();
-      await openOptions();
-      await openSeason();
-      await click('Mark Season Watched · Season 1');
-      expectCompletion({ mediaType: 'tv', tmdbId: 17, season: 1 });
-    });
-
-    it('keeps rewatch and undo available on completed episodes without prompting for times', async () => {
-      data.items[0].episodes = [{ ...first, watched: true }, second];
-      data.items[0].nextEpisode = undefined;
-      await render();
-      await openOptions();
-      await openSeason();
-      expectReadOnlyProgress();
-      await click('Log Rewatch · North Star · S1E1');
-      const target = { mediaType: 'tv', tmdbId: 17, season: 1, episode: 1 };
-      expectCompletion({ ...target, rewatch: true });
-      await click('Mark Unwatched · North Star · S1E1');
-      expect(axios.put).toHaveBeenLastCalledWith('/api/v1/tracking/state', {
-        ...target,
-        status: 'planned',
-        requestId: expect.any(String),
-      });
-    });
   });
 
   it('marks a movie watched without copying the server resume point into the request', async () => {
@@ -642,12 +406,7 @@ describe('Personal tracking', () => {
     expect(document.body.textContent).toContain('Resume at 13:30');
     expect(document.querySelector('select[name="season"]')).toBeNull();
     expectReadOnlyProgress();
-    await openOptions(movie.title);
-    expect(
-      document.querySelector('.upstream-season-toggle, .selection-tree')
-    ).toBeNull();
-    expectReadOnlyProgress();
-    await click('Close');
+    await reveal(movie.title);
     await click('Mark Watched · The Island');
     expectCompletion({ mediaType: 'movie', tmdbId: 17 });
   });
@@ -681,16 +440,11 @@ describe('Personal tracking', () => {
     );
   });
 
-  it('labels simulated sync, avoids false unavailability and keeps dates in their own calendar month', async () => {
+  it('labels simulated sync and keeps dates in their own calendar month', async () => {
     vi.mocked(axios.post).mockResolvedValue({
       data: { imported: 2, skipped: 1, fixture: true },
     });
     await render();
-    await openOptions();
-    expect(document.body.textContent).toContain(
-      'Streaming availability unknown in PT'
-    );
-    await click('Close');
     expect(button('Sync From Plex')).toBeUndefined();
     await click('Settings');
     expect(document.body.textContent).toContain(
@@ -727,33 +481,37 @@ describe('Personal tracking', () => {
     });
   });
 
-  it('distinguishes included, rental and purchase offers and refuses unsafe links', async () => {
-    data.fixtures = [];
-    data.items[0].availabilityKnown = true;
-    data.items[0].providers = [
-      { name: 'Netflix', kind: 'subscription', subscribed: true },
-      { name: 'Prime', kind: 'rent', subscribed: false },
-      { name: 'Prime', kind: 'buy', subscribed: false },
+  it('links history and calendar entries to their corresponding movie and TV pages', async () => {
+    data.history = [
+      { ...movie, occurredAt: '2026-03-28T20:30:00Z', source: 'manual' },
+      {
+        ...series,
+        season: 1,
+        episode: 1,
+        occurredAt: '2026-03-28T19:00:00Z',
+        source: 'plex',
+      },
     ];
-    data.items[0].link = 'javascript:alert(1)';
     await render();
-    await openOptions();
-    for (const text of [
-      'Included Netflix',
-      'Rent Prime',
-      'Buy Prime',
-      'Availability in PT by JustWatch',
-    ]) {
-      expect(document.body.textContent).toContain(text);
-    }
-    const transactions = document.querySelector('details');
-    expect(transactions?.open).toBe(false);
-    expect(transactions?.textContent).toContain('Rent Prime');
-    expect(transactions?.textContent).not.toContain('Netflix');
-    expect(document.body.textContent).not.toContain('View on TMDB');
-    await click('Close');
+    await click('Recent History');
+    const destinations = () =>
+      Array.from(document.querySelectorAll('li h3 a'), (link) =>
+        link.getAttribute('href')
+      );
+    expect(destinations()).toEqual(['/movie/17', '/tv/17']);
+    await click('Personal Calendar');
+    expect(destinations()).toEqual(['/tv/17']);
+    expectNoWrites();
+  });
+
+  it('offers a Plex account link when no sample or linked account is available', async () => {
+    data.fixtures = [];
+    await render();
     await click('Settings');
     expect(button('Sync From Plex')).toBeUndefined();
+    expect(
+      document.querySelector('a[href="/profile/settings/linked-accounts"]')
+    ).not.toBeNull();
   });
 });
 
