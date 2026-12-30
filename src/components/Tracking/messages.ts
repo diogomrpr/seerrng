@@ -4,6 +4,45 @@ export default defineMessages('components.Tracking', {
   title: 'My Tracking',
   overview: 'My Titles',
   history: 'Recent History',
+  importHistory: 'Import History',
+  importTitle: 'Streaming History',
+  importSource: 'Get My Data',
+  importCsv: 'Choose CSV',
+  importPrimeTip:
+    'Request Prime Video data from Amazon. Extract the viewing history CSV and choose it here.',
+  importHboTip:
+    'Choose Access in the HBO Max privacy form and request viewing history by profile. The file format can vary.',
+  importNote:
+    'Only the selected activity is sent to SeerrNG after confirmation. Use a new file for later views.',
+  importFormat: 'CSV Format',
+  importGuide:
+    'Use a UTF-8 CSV up to 5 MB and 10,000 rows. Include a title and day (YYYY-MM-DD or DD/MM/YYYY). Add the season and episode for series.',
+  importProfile: 'Profile',
+  importPick: 'Choose a Profile',
+  importMissing:
+    'No profile column. Continue only if every row belongs to you.',
+  importConfirm: 'Only My History',
+  importInvalid: 'Check the File',
+  importInvalidHelp:
+    'Choose a viewing history CSV with valid headers and dates. Extract ZIP files first.',
+  importEmpty: 'No Dated Activity for This Profile',
+  importReview: 'Review Activity',
+  importSummary: '{count} ready to import · {skipped} skipped',
+  importNow: 'Import {count, plural, one {# Entry} other {# Entries}}',
+  importRetry: 'Import Interrupted',
+  importPartial:
+    'Check your session and try the file again. Saved entries will not be duplicated.',
+  importStatus: '{done} of {total} processed',
+  importWait: 'Waiting for the server to accept the next batch…',
+  importDone:
+    '{recorded} added · {unchanged} unchanged · {unmatched} unmatched · {conflicts} conflicts',
+  importSee: 'View History',
+  importPreview:
+    'Showing up to five entries. Dates alone don’t count as completed plays.',
+  importAgain: 'Choose Another File',
+  importStop: 'Stop Import',
+  importStopped:
+    'Stopped after {done} of {total} confirmed entries. Check the history before resuming.',
   streamingActivity: 'Streaming Activity',
   completionUnknown:
     'Completion unknown. These entries don’t count as watched.',

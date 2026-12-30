@@ -174,6 +174,18 @@ const expectNoWrites = () => {
   expect(axios.post).not.toHaveBeenCalled();
   expect(axios.delete).not.toHaveBeenCalled();
 };
+const chooseHistory = (csv: string) =>
+  act(async () => {
+    const picker = document.querySelector<HTMLInputElement>(
+      '#streaming input[type="file"]'
+    )!;
+    const bytes = new TextEncoder().encode(csv);
+    Object.defineProperty(picker, 'files', {
+      configurable: true,
+      value: [{ size: bytes.length, arrayBuffer: async () => bytes.buffer }],
+    });
+    picker.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  });
 const expectReadOnlyProgress = () => {
   expect(button('Edit Progress')).toBeUndefined();
   expect(button('Save Progress')).toBeUndefined();
@@ -499,6 +511,65 @@ describe('Personal tracking', () => {
     expect(axios.put).toHaveBeenCalledWith('/api/v1/tracking/settings', {
       timeZone: 'Europe/Lisbon',
     });
+  });
+
+  it('previews a Prime export in the viewer time zone, never posting private columns', async () => {
+    data.timeZone = 'Europe/Lisbon';
+    await render();
+    await click('Recent History');
+    await click('Import History');
+    await chooseHistory(
+      'Title,Playback Start Datetime (UTC),Device\nDawn,2025-07-14 23:30:00,Private device'
+    );
+    expect(document.body.textContent).not.toContain('Dawn');
+    await click('Only My History');
+    expect(document.querySelector('#streaming time')?.textContent).toContain(
+      'Jul 15, 2025'
+    );
+    expect(document.body.textContent).not.toContain('Private device');
+    expectNoWrites();
+    vi.mocked(axios.post).mockResolvedValueOnce({
+      data: { recorded: 1, unchanged: 0, unmatched: 0, conflicts: 0 },
+    });
+    await click('Import 1 Entry');
+    expect(axios.post).toHaveBeenCalledTimes(1);
+    expect(axios.post).toHaveBeenCalledWith(
+      '/api/v1/tracking/import',
+      {
+        provider: 'prime',
+        records: [
+          {
+            media: { mediaType: 'movie', title: 'Dawn' },
+            observedAt: '2025-07-14T23:30:00.000Z',
+            observedOn: '2025-07-14',
+          },
+        ],
+      },
+      expect.objectContaining({ headers: { 'X-Tracking-User-Id': '42' } })
+    );
+    expect(document.body.textContent).toContain('1 added');
+    expect(document.body.textContent).not.toContain('Dawn');
+    await click('View History');
+    expect(button('Import History')).toBeDefined();
+  });
+
+  it('discards the preview on provider change and requires confirmation for profile-free HBO files', async () => {
+    dom.window.location.hash = '#streaming';
+    await render();
+    await chooseHistory('Title,Date Watched\nDawn,2025-03-01');
+    await click('Only My History');
+    expect(button('Import 1 Entry')).toBeDefined();
+    await click('HBO Max');
+    expect(button('Import 1 Entry')).toBeUndefined();
+    await chooseHistory('Title,Date,Season,Episode\nNorth Star,01/10/2025,2,7');
+    expect(button('Import 1 Entry')).toBeUndefined();
+    await click('Only My History');
+    expect(document.querySelector('#streaming')?.textContent).toContain('S2E7');
+    await click('Cancel');
+    expect(button('Import 1 Entry')).toBeUndefined();
+    await chooseHistory('Malformed');
+    expect(document.body.textContent).toContain('Check the File');
+    expectNoWrites();
   });
 
   it('links history and calendar entries to their corresponding movie and TV pages', async () => {

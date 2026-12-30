@@ -24,6 +24,8 @@ function sourceLabel(intl: IntlShape, source: string) {
       return 'Netflix';
     case 'prime':
       return 'Prime Video';
+    case 'hbo':
+      return 'HBO Max';
     case 'disney':
       return 'Disney+';
     case 'apple':

@@ -21,11 +21,12 @@ import type {
 } from '@server/interfaces/api/tracking';
 import axios from 'axios';
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 import useSWR from 'swr';
 import messages from './messages';
 import PersonalCalendar from './PersonalCalendar';
+import StreamingImport from './StreamingImport';
 import TrackingCard from './TrackingCard';
 import TrackingEntry from './TrackingEntry';
 import TrackingEventDetails, {
@@ -62,6 +63,9 @@ function Dashboard({ userId, linked }: { userId?: number; linked: boolean }) {
   const { addToast } = useToasts();
   const { visibility } = useCardTextVisibility();
   const [view, setView] = useState<View>('overview');
+  useEffect(() => {
+    if (window.location.hash === '#streaming') setView('settings');
+  }, []);
   const [busy, setBusy] = useState(false);
   const writing = useRef(false);
   const { data, error, mutate, isValidating } = useSWR<TrackingDashboard>(
@@ -230,6 +234,7 @@ function Dashboard({ userId, linked }: { userId?: number; linked: boolean }) {
                 title={Icon ? label : undefined}
                 aria-label={Icon ? label : undefined}
                 aria-pressed={active}
+                disabled={view === 'settings' && busy}
                 onClick={() => setView(entry.view)}
               >
                 {Icon ? (
@@ -285,6 +290,11 @@ function Dashboard({ userId, linked }: { userId?: number; linked: boolean }) {
             <p className="card-subheading">
               {intl.formatMessage(messages.stats, data.stats)}
             </p>
+            <div className="app-action-row" data-action-placement="leading">
+              <Button type="button" onClick={() => setView('settings')}>
+                {intl.formatMessage(messages.importHistory)}
+              </Button>
+            </div>
             {!data.history.length && (
               <p className="card-body-text">
                 {intl.formatMessage(messages.noHistory)}
@@ -303,6 +313,16 @@ function Dashboard({ userId, linked }: { userId?: number; linked: boolean }) {
               </>
             )}
           </section>
+        )}
+        {view === 'settings' && userId && (
+          <StreamingImport
+            userId={userId}
+            today={data.today}
+            timeZone={data.timeZone}
+            busy={busy}
+            onWrite={write}
+            onHistory={() => setView('history')}
+          />
         )}
         {view === 'settings' && (
           <form
