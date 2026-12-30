@@ -14,7 +14,7 @@ The upstream remote is fetch-only. Keep small topic commits and review database 
 
 ## Milestone 1 — local review
 
-Open [My Tracking](http://127.0.0.1:15055/tracking) on this Mac. See the [usage and API guide](docs/using-seerr/personal-tracking.md), [OpenAPI](seerr-api.yml) and [local API explorer](http://127.0.0.1:15055/api-docs). The database in this development profile contains examples. Use a separate config directory for any live deployment.
+Open [My Tracking with updated seasons](http://127.0.0.1:15056/tracking) on this Mac. Compare with the [previous popup](http://127.0.0.1:15055/tracking). The previews started with the same examples and save changes independently. See the [usage and API guide](docs/using-seerr/personal-tracking.md), [OpenAPI](seerr-api.yml) and [local API explorer](http://127.0.0.1:15056/api-docs). Use a separate config directory for any live deployment.
 
 | Area | Implemented and tested | Limits and next step |
 | --- | --- | --- |
@@ -24,6 +24,16 @@ Open [My Tracking](http://127.0.0.1:15055/tracking) on this Mac. See the [usage 
 | Calendar | Agenda, week and month ranges for watchlist episodes and regional theatrical and digital dates. Current subscription filtering. Configurable zones and PT region. | TMDB-backed. No Radarr or Sonarr needed. No standalone season cards, subscription feed, reminders or verified streaming premieres yet. |
 | Availability | Live PT offers and TMDB links, separate included, rental and purchase labels. Reject incomplete evidence in the existing unavailability policy. | No direct provider links, departure detection, automatic requests from local video stars or availability notices. No consumer account sync is claimed. |
 | Clients | Full PWA dashboard, PT-PT and English controls and embedded Lumen link. Desktop Chromium and mobile WebKit checks. | No physical iPhone test. The loopback instance is only reachable on the Mac. Use HTTPS on a separately configured host for a future device and push-notification test. |
+
+### Season and episode review · 30 December 2026
+
+- Compare `02ba5bb57` with `90c3c9185`. Open **My Tracking → Bad Monkey → More Options**. Each season starts collapsed with a watched count. Expand one or more seasons without changing history. Tracking starts with episode one for viewing in order. The series page still shows the newest episode first in SeerrOrig.
+- `Tracking/Episodes.tsx` replaces the season dropdown and text list in `Tracking/Playback.tsx`. SeerrOrig shares the disclosure from `MediaDetails/UpstreamSeasons.tsx` and the episode layout and metadata lookup from `TvDetails/Season`. Stills and summaries load on expansion. Only matching show, season and episode coordinates enrich the local tracking list. If the lookup fails, titles, dates and watched actions remain usable. `AirDateBadge` wraps relative dates in the shared fact row while reserving enough space for the date beside a still.
+- SeerrNGJ and PersiusNG use the expandable tree, headings and episode controls from `MediaDetails/SeasonEpisodeTree.tsx`. The popup keeps the toolbar above the scrolling rows. A season’s arrow expands it and its circle completes a fully aired, consecutively numbered season. Request and playback selection remain separate. Individual completion, undo and rewatch send no time fields. No stylesheet, API or schema changes.
+- On a disposable database, verified completion and undo, rewatch, full-season marking and the persisted next episode after reload. Simulated a failed season lookup, missing and future dates and read-only resume positions at 320 pixels. The SeerrNGJ request modal used a browser-only Sonarr fixture with submissions blocked. The existing 390-pixel request toolbar still leaves only 28 pixels for the scrolling list and the underlying details panel extends 37 pixels beyond its container. These existing issues are separate from the tracking popup.
+- Compared `/tracking` with `/tv/130853` in Portuguese, collapsed and expanded, across all three themes at 1440 × 900 and 390 × 844. Season controls, title typography and spacing match the series layout. Original series controls retained their dimensions. At 320 pixels the SeerrOrig episode row now fits 254 pixels with both date badges, down from 288 pixels of content. The separate series header actions still extend 14 pixels beyond the page in both builds. The tracking popup fits all 14 tested Chrome widths from 320 to 1440 pixels. Verified touch, keyboard focus, Escape and scrolling to the last episode, including mobile WebKit on the iPhone 13 profile.
+- Production build, type checking, 110 focused Vitest cases, 112 shared style and component checks and release notes preview passed. Lint passed with existing warnings. Edited files passed formatting. The repository-wide check still reports 17 untouched files. Physical devices, installed PWA mode, live download services, live Plex and full hosted browser suites remain unverified.
+- Local evidence is under ignored `artifacts/tracking-review/seasons/`. Watch `Season-popup.mp4`, compare `base/` with `final/`, or run `node artifacts/tracking-review/seasons/compare.cjs` to check the recorded measurements. See `verified.log` and `compact.log` for responsive and interaction checks, `controls2.log` for isolated writes and `checks-confirmed.log` for automated results.
 
 ### Discover poster controls · 30 December 2026
 
@@ -44,9 +54,11 @@ Open [My Tracking](http://127.0.0.1:15055/tracking) on this Mac. See the [usage 
 
 ### Resume development on this Mac
 
-The preview uses a compiled production build to exercise real migrations. Its unique settings, SQLite files, logs and randomly generated local login are under ignored `artifacts/tracking`. Read `artifacts/tracking/login.json` privately. Never copy credentials into examples, logs or commits. The demo has no linked Plex server and no download services. The preview owner has provider IDs 8, 337, 119 and 350 saved in the existing profile. The application defaults to Europe/Lisbon for tracking. The active server uses the full native frontend. The optional preview switch is off in normal deployments.
+The previews use compiled production builds to exercise real migrations. The original settings, SQLite files, logs and randomly generated local login are under ignored `artifacts/tracking`. Read `artifacts/tracking/login.json` privately. Never copy credentials into examples, logs or commits. The demo has no linked Plex server and no download services. The preview owner has provider IDs 8, 337, 119 and 350 saved in the existing profile. The application defaults to Europe/Lisbon for tracking. The previews use the full native frontend. The optional preview switch is off in normal deployments.
 
-Use the following commands at the repository root. Stop only the preview terminal with Ctrl-C before rebuilding or starting another instance. Verify the listener first with `lsof -nP -iTCP:15055 -sTCP:LISTEN`.
+Check both listeners with `lsof -nP -iTCP:15055 -iTCP:15056 -sTCP:LISTEN`. Port 15055 uses the repository build from before the season review. Automatic approval review blocked interrupting it. Leave it running and keep its active build files intact. Port 15056 uses an isolated compiled copy in ignored `artifacts/season-preview/app`, with a separate SQLite snapshot, settings, cache and logs in `artifacts/season-preview/config`. It shares the initial local login. Use a separate private window for comparison if signing in again. The copy does not reload working tree edits. If 15056 is inactive, run `./artifacts/season-preview/start.sh` from the repository root to restart that snapshot.
+
+For a future rebuild of the original preview, use the following commands at the repository root only once the instance on 15055 is offline.
 
 ```sh
 export PATH="$PWD/artifacts/tools/node_modules/.bin:$PWD/artifacts/scan/bin:$PATH"

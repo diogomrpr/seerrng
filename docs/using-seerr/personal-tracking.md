@@ -6,9 +6,13 @@ Choose **My Tracking** in the left sidebar, just below **Series**. On a phone, u
 
 1. Search for a movie or series and star it. The existing watchlist supplies the titles. Adding a star does not submit a movie or TV request.
 2. Hover over the poster, tap it once, or focus it and press **Enter** to reveal its controls. Use the **checkmark** at the top right to mark the movie or displayed episode watched. When a later episode has a resume point, the checkmark applies to **Now Watching**. **Next Episode** shows the first gap in regular TMDB order.
-3. For a different episode, choose **… More Options** at the bottom of the poster and select a season under **Episodes**. You can mark any aired episode watched. **Mark Season Watched** appears when every listed episode has aired in your time zone and at least one remains unwatched. Specials are excluded.
+3. Choose **… More Options** and expand a season. Each season shows how many episodes you’ve watched out of the total. Opening or closing a season leaves your history unchanged. You can mark an aired episode watched or complete a fully aired season. Specials are excluded.
 4. **Continue Watching** shows the next episode and any saved resume position. The app records the date when you mark something watched. There is no time to enter. Available Plex positions appear automatically after a sync. They are read-only and do not seek an external player.
 5. Use **Mark Unwatched** to undo a completion or **Log Rewatch** to add another play. A returning show can be caught up without being complete. Automatic completion requires an ended or canceled show with a full watched inventory.
+
+In **SeerrOrig**, expand a season to see the episode titles, air dates and available stills and summaries. The list starts at episode one. Use the buttons below an episode or **Mark Season Watched** at the top. If artwork or summaries fail to load, the tracking list and actions remain available.
+
+In **SeerrNGJ** and **PersiusNG**, use the arrow to open a season and its circle to mark a fully aired season watched. Tap an episode’s circle, number or title to toggle its watched state. The circular arrow logs a rewatch. The plus and minus buttons expand or collapse all seasons.
 
 **More Options** also shows regional offers, your rating and your favourite and watchlist controls. Removing a star stops calendar updates while maintaining previous local activity.
 
