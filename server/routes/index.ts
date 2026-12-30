@@ -31,6 +31,7 @@ import { mapNetwork } from '@server/models/Tv';
 import { mapWatchProviderDetails } from '@server/models/common';
 import overrideRuleRoutes from '@server/routes/overrideRule';
 import settingsRoutes, { parseTlsSettingsBody } from '@server/routes/settings';
+import trackingRoutes from '@server/routes/tracking';
 import watchlistRoutes from '@server/routes/watchlist';
 import {
   appDataPath,
@@ -628,6 +629,7 @@ router.use('/integrations/discovery', discoveryIntegrationRoutes);
 router.use('/playlist', isAuthenticated(), playlistRoutes);
 router.use('/playback', isAuthenticated(), playbackRoutes);
 router.use('/desktop', desktopRoutes);
+router.use('/tracking', isAuthenticated(), trackingRoutes);
 router.use('/watchlist', isAuthenticated(), watchlistRoutes);
 router.use('/blocklist', isAuthenticated(), blocklistRoutes);
 router.use(

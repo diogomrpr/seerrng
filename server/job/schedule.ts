@@ -49,6 +49,7 @@ import {
   isTrackRequestsConfigured,
   syncTrackRequests,
 } from '@server/lib/soulseek/trackRequests';
+import { syncDueUsers } from '@server/lib/tracking/sync';
 import { isWatchAheadMediaServer } from '@server/lib/watchAheadEligibility';
 import watchlistSync from '@server/lib/watchlistsync';
 import logger from '@server/logger';
@@ -354,11 +355,16 @@ export const startJobs = (): void => {
         logger.info('Starting scheduled job: Plex Watchlist Sync', {
           label: 'Jobs',
         });
-        return runTrackedJob(
-          'Plex Watchlist Sync',
-          () => watchlistSync.syncWatchlist(),
-          { logCompletion: true }
-        );
+        // Share the timer only. Playback has separate leases and opt-in
+        // preferences, and must never trigger the request workflow.
+        return Promise.all([
+          runTrackedJob(
+            'Plex Watchlist Sync',
+            () => watchlistSync.syncWatchlist(),
+            { logCompletion: true }
+          ),
+          runTrackedJob('Personal Plex Playback', syncDueUsers),
+        ]).then(() => undefined);
       }),
     });
   } else if (

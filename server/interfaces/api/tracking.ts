@@ -37,6 +37,7 @@ export interface TrackingTitle extends TrackingId {
   durationSeconds: number;
   episodes: TrackingEpisode[];
   nextEpisode?: TrackingEpisode;
+  resumeEpisode?: TrackingEpisode;
   continueWatching: boolean;
   providers: {
     name: string;
