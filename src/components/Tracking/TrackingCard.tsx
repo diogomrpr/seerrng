@@ -11,8 +11,9 @@ import type {
 } from '@server/interfaces/api/tracking';
 import { useId } from 'react';
 import { useIntl } from 'react-intl';
+import Episodes from './Episodes';
 import messages from './messages';
-import Playback, { Episodes, WatchedAction, type SaveState } from './Playback';
+import Playback, { WatchedAction, type SaveState } from './Playback';
 
 function Offers({ item, region }: { item: TrackingTitle; region: string }) {
   const intl = useIntl();

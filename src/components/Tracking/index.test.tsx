@@ -19,6 +19,10 @@ vi.mock('axios', () => ({
   default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
 }));
 vi.mock('next/router', () => ({ useRouter: () => ({}) }));
+const theme = vi.hoisted(() => ({ upstream: true }));
+vi.mock('@app/hooks/useUpstreamTheme', () => ({
+  default: () => theme.upstream,
+}));
 vi.mock('@app/components/Common/CachedImage', () => ({ default: () => null }));
 vi.mock('@app/components/Association/AssociationBadge', () => ({
   default: () => null,
@@ -130,6 +134,7 @@ let root: Root;
 let data: TrackingDashboard;
 beforeEach(() => {
   vi.clearAllMocks();
+  theme.upstream = true;
   dom = new JSDOM('<!doctype html><body><main></main></body>', {
     url: 'http://localhost/tracking',
   });
@@ -158,11 +163,11 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-const render = (isTouch = false) =>
+const render = (isTouch = false, fallback: Record<string, unknown> = {}) =>
   act(async () => {
     root.render(
       <IntlProvider locale="en">
-        <SWRConfig value={{ provider: () => new Map() }}>
+        <SWRConfig value={{ provider: () => new Map(), fallback }}>
           <InteractionContext.Provider value={{ isTouch }}>
             <Tracking />
           </InteractionContext.Provider>
@@ -189,6 +194,27 @@ const reveal = (title: string) => act(async () => frame(title).click());
 const openOptions = async (title: string = series.title) => {
   await reveal(title);
   await click('More Options');
+};
+const seasonToggle = (season: number) =>
+  Array.from(
+    document.querySelectorAll<HTMLButtonElement>('.upstream-season-toggle')
+  ).find(
+    (toggle) => toggle.firstElementChild?.textContent === `Season ${season}`
+  )!;
+const openSeason = async (season = 1) => {
+  if (!theme.upstream) {
+    await click(`Expand Season ${String(season).padStart(2, '0')}`);
+    return;
+  }
+  const toggle = seasonToggle(season);
+  expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  await act(async () => toggle.click());
+  expect(toggle.getAttribute('aria-expanded')).toBe('true');
+};
+const expectNoWrites = () => {
+  expect(axios.put).not.toHaveBeenCalled();
+  expect(axios.post).not.toHaveBeenCalled();
+  expect(axios.delete).not.toHaveBeenCalled();
 };
 const expectReadOnlyProgress = () => {
   expect(button('Edit Progress')).toBeUndefined();
@@ -248,8 +274,7 @@ describe('Personal tracking', () => {
     expect(button('More Options')?.getAttribute('aria-haspopup')).toBe(
       'dialog'
     );
-    expect(axios.post).not.toHaveBeenCalled();
-    expect(axios.delete).not.toHaveBeenCalled();
+    expectNoWrites();
     expect(card.querySelector('[data-poster-region="actions"] button')).toBe(
       button('More Options')
     );
@@ -289,9 +314,7 @@ describe('Personal tracking', () => {
     expect(tap.defaultPrevented).toBe(true);
     expect(button('Mark Watched · The Island')).toBeDefined();
     expect(button('More Options')).toBeDefined();
-    expect(axios.put).not.toHaveBeenCalled();
-    expect(axios.post).not.toHaveBeenCalled();
-    expect(axios.delete).not.toHaveBeenCalled();
+    expectNoWrites();
   });
 
   it('uses the existing watchlist for suggestions and distinguishes movies with the same ID as a series', async () => {
@@ -331,8 +354,9 @@ describe('Personal tracking', () => {
     await render();
     expect(document.body.textContent).toContain('Next Episode · S1E1');
     await openOptions();
-    expect(document.querySelector('select[name="season"]')).not.toBeNull();
-    expect(button('Mark Season Watched')).toBeUndefined();
+    expect(document.querySelector('select[name="season"]')).toBeNull();
+    await openSeason();
+    expect(button('Mark Season Watched · Season 1')).toBeUndefined();
     expect(button('Mark Watched · North Star · S1E2')).toBeUndefined();
     await click('Close');
     const update = button('Mark S1E1 Watched · North Star')!;
@@ -372,7 +396,7 @@ describe('Personal tracking', () => {
     expect(slider?.textContent).toContain('Resume at 12:03');
     expectReadOnlyProgress();
     await openOptions();
-    expect(document.querySelector('select[name="season"]')).not.toBeNull();
+    await openSeason();
     expect(document.querySelector('[role="dialog"]')?.textContent).toContain(
       'Resume at 12:03'
     );
@@ -382,7 +406,7 @@ describe('Personal tracking', () => {
     expectCompletion({ mediaType: 'tv', tmdbId: 17, season: 1, episode: 1 });
   });
 
-  it('switches seasons and hides bulk completion for a partially aired season', async () => {
+  it('expands seasons independently and hides bulk completion for a partially aired season', async () => {
     data.items[0].episodes = [
       first,
       { ...first, season: 2 },
@@ -390,45 +414,216 @@ describe('Personal tracking', () => {
     ];
     await render();
     await openOptions();
-    const picker = document.querySelector<HTMLSelectElement>(
-      'select[name="season"]'
-    )!;
-    expect(picker.value).toBe('1');
-    expect(button('Mark Season Watched')).toBeDefined();
+    expect(document.querySelectorAll('.upstream-season-toggle')).toHaveLength(
+      2
+    );
+    expect(document.querySelector('.upstream-season-episode')).toBeNull();
+    await openSeason();
+    expect(button('Mark Season Watched · Season 1')).toBeDefined();
+    await openSeason(2);
+    expect(seasonToggle(1).getAttribute('aria-expanded')).toBe('true');
+    expect(document.querySelectorAll('.upstream-season-episode')).toHaveLength(
+      3
+    );
     await act(async () => {
-      picker.value = '2';
-      picker.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+      seasonToggle(1).dispatchEvent(
+        new dom.window.KeyboardEvent('keydown', { bubbles: true, key: 'Enter' })
+      );
     });
-    expect(button('Mark Season Watched')).toBeUndefined();
+    expect(seasonToggle(1).getAttribute('aria-expanded')).toBe('false');
+    expect(seasonToggle(2).getAttribute('aria-expanded')).toBe('true');
+    expect(document.querySelectorAll('.upstream-season-episode')).toHaveLength(
+      2
+    );
+    const titles = Array.from(
+      document.querySelectorAll('.upstream-season-episode-title'),
+      (row) => row.textContent
+    );
+    expect(titles).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining(first.name),
+        expect.stringContaining(second.name),
+      ])
+    );
+    expect(button('Mark Season Watched · Season 2')).toBeUndefined();
     expect(button('Mark Watched · North Star · S2E2')).toBeUndefined();
+    expectNoWrites();
     await click('Mark Watched · North Star · S2E1');
     expectCompletion({ mediaType: 'tv', tmdbId: 17, season: 2, episode: 1 });
   });
 
-  it('completes an aired season in one request without episode coordinates or playback fields', async () => {
-    data.today = '2026-04-09';
-    await render();
+  it('only enriches matching episodes, falling back to tracking titles, dates and actions for other rows', async () => {
+    const episode = {
+      showId: series.tmdbId,
+      seasonNumber: 1,
+      episodeNumber: 1,
+      name: 'External title',
+      airDate: '2099-12-31',
+      overview: 'A new beginning',
+      stillPath: '/episode.jpg',
+    };
+    await render(false, {
+      '/api/v1/tv/17/season/1': {
+        episodes: [
+          episode,
+          { ...episode, showId: 18, episodeNumber: 2, overview: 'Wrong show' },
+          {
+            ...episode,
+            seasonNumber: 2,
+            episodeNumber: 2,
+            overview: 'Wrong season',
+          },
+          { ...episode, episodeNumber: 3, overview: 'Extra episode' },
+        ],
+      },
+    });
     await openOptions();
-    expect(document.querySelector('select[name="season"]')).not.toBeNull();
-    await click('Mark Season Watched');
-    expectCompletion({ mediaType: 'tv', tmdbId: 17, season: 1 });
+    await openSeason();
+    const panel = document.querySelector('.upstream-season-panel')!;
+    expect(panel.querySelectorAll('.upstream-season-episode')).toHaveLength(2);
+    expect(
+      panel.querySelectorAll('.upstream-season-episode-image')
+    ).toHaveLength(1);
+    expect(panel.textContent).toContain(first.name);
+    expect(panel.textContent).toContain(second.name);
+    expect(panel.textContent).toContain(episode.overview);
+    expect(panel.textContent).not.toMatch(
+      /External title|Wrong show|Wrong season|Extra episode/
+    );
+    expect(button('Mark Watched · North Star · S1E1')).toBeDefined();
+    expect(button('Mark Watched · North Star · S1E2')).toBeUndefined();
+    expectNoWrites();
   });
 
-  it('keeps rewatch and undo available on completed episodes without prompting for times', async () => {
-    data.items[0].episodes = [{ ...first, watched: true }, second];
-    data.items[0].nextEpisode = undefined;
+  it('expands and collapses the tracking tree without offering library selection or saving changes', async () => {
+    theme.upstream = false;
+    data.items[0].episodes = [first, { ...first, season: 2 }];
     await render();
     await openOptions();
-    expect(document.querySelector('select[name="season"]')).not.toBeNull();
-    expectReadOnlyProgress();
-    await click('Log Rewatch');
-    const target = { mediaType: 'tv', tmdbId: 17, season: 1, episode: 1 };
-    expectCompletion({ ...target, rewatch: true });
-    await click('Mark Unwatched · North Star · S1E1');
-    expect(axios.put).toHaveBeenLastCalledWith('/api/v1/tracking/state', {
-      ...target,
-      status: 'planned',
-      requestId: expect.any(String),
+    const tree = document.querySelector('.selection-tree')!;
+    expect(tree).not.toBeNull();
+    expect(button('Clear Selection')).toBeUndefined();
+    const expectAllExpanded = (expanded: boolean) => {
+      for (const season of ['01', '02']) {
+        const label = `${expanded ? 'Collapse' : 'Expand'} Season ${season}`;
+        expect(button(label)?.getAttribute('aria-expanded')).toBe(
+          String(expanded)
+        );
+      }
+    };
+    expectAllExpanded(false);
+    await click('Expand All');
+    expectAllExpanded(true);
+    expect(
+      tree.querySelector(
+        '[data-tree-part="availability"], [aria-label="Availability"]'
+      )
+    ).toBeNull();
+    await click('Collapse All');
+    expectAllExpanded(false);
+    expect(axios.get).toHaveBeenCalledTimes(1);
+    expectNoWrites();
+  });
+
+  describe.each([
+    { layout: 'season disclosures', upstream: true },
+    { layout: 'episode tree', upstream: false },
+  ])('$layout', ({ upstream }) => {
+    beforeEach(() => {
+      theme.upstream = upstream;
+    });
+
+    it('does not offer completion for an undated episode or its entire season', async () => {
+      data.items[0].episodes = [first, { ...second, airDate: undefined }];
+      await render();
+      await openOptions();
+      await openSeason();
+      expect(document.querySelector('[role="dialog"]')?.textContent).toContain(
+        second.name
+      );
+      expect(button('Mark Watched · North Star · S1E1')).toBeDefined();
+      expect(button('Mark Watched · North Star · S1E2')).toBeUndefined();
+      expect(button('Mark Season Watched · Season 1')).toBeUndefined();
+      expectNoWrites();
+    });
+
+    it('shows a resume point and blocks bulk completion when an episode is missing', async () => {
+      data.items[0].episodes = [
+        { ...first, positionSeconds: 723 },
+        { ...first, episode: 3, airDate: data.today },
+      ];
+      await render();
+      await openOptions();
+      await openSeason();
+      const dialog = document.querySelector('[role="dialog"]')!;
+      expect(dialog.textContent).toContain('12:03');
+      expect(button('Mark Season Watched · Season 1')).toBeUndefined();
+      expectReadOnlyProgress();
+      expectNoWrites();
+      await click('Mark Watched · North Star · S1E3');
+      expectCompletion({ mediaType: 'tv', tmdbId: 17, season: 1, episode: 3 });
+    });
+
+    it('updates the visible episode after a confirmed write while keeping its season open', async () => {
+      await render();
+      await openOptions();
+      await openSeason();
+      const count = () =>
+        document.querySelector(
+          upstream
+            ? '.upstream-season-count [aria-label]'
+            : '[data-tree-part="count"]'
+        );
+      expect(count()?.textContent).toBe(upstream ? '0/2' : '00/02');
+      expect(count()?.getAttribute('aria-label')).toBe(
+        '0 of 2 episodes watched'
+      );
+      data = {
+        ...data,
+        items: [
+          {
+            ...data.items[0],
+            nextEpisode: second,
+            episodes: [{ ...first, watched: true }, second],
+          },
+        ],
+      };
+      await click('Mark Watched · North Star · S1E1');
+      expectCompletion({ mediaType: 'tv', tmdbId: 17, season: 1, episode: 1 });
+      expect(button('Mark Watched · North Star · S1E1')).toBeUndefined();
+      expect(button('Mark Unwatched · North Star · S1E1')).toBeDefined();
+      expect(button('Log Rewatch · North Star · S1E1')).toBeDefined();
+      expect(count()?.textContent).toBe(upstream ? '1/2' : '01/02');
+      expect(count()?.getAttribute('aria-label')).toBe(
+        '1 of 2 episodes watched'
+      );
+    });
+
+    it('completes an aired season in one request without episode coordinates or playback fields', async () => {
+      data.today = '2026-04-09';
+      await render();
+      await openOptions();
+      await openSeason();
+      await click('Mark Season Watched · Season 1');
+      expectCompletion({ mediaType: 'tv', tmdbId: 17, season: 1 });
+    });
+
+    it('keeps rewatch and undo available on completed episodes without prompting for times', async () => {
+      data.items[0].episodes = [{ ...first, watched: true }, second];
+      data.items[0].nextEpisode = undefined;
+      await render();
+      await openOptions();
+      await openSeason();
+      expectReadOnlyProgress();
+      await click('Log Rewatch · North Star · S1E1');
+      const target = { mediaType: 'tv', tmdbId: 17, season: 1, episode: 1 };
+      expectCompletion({ ...target, rewatch: true });
+      await click('Mark Unwatched · North Star · S1E1');
+      expect(axios.put).toHaveBeenLastCalledWith('/api/v1/tracking/state', {
+        ...target,
+        status: 'planned',
+        requestId: expect.any(String),
+      });
     });
   });
 
@@ -448,6 +643,9 @@ describe('Personal tracking', () => {
     expect(document.querySelector('select[name="season"]')).toBeNull();
     expectReadOnlyProgress();
     await openOptions(movie.title);
+    expect(
+      document.querySelector('.upstream-season-toggle, .selection-tree')
+    ).toBeNull();
     expectReadOnlyProgress();
     await click('Close');
     await click('Mark Watched · The Island');

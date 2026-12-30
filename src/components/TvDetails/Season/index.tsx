@@ -4,6 +4,7 @@ import CachedImage from '@app/components/Common/CachedImage';
 import LoadingSpinner from '@app/components/Common/LoadingSpinner';
 import defineMessages from '@app/utils/defineMessages';
 import type { SeasonWithEpisodes } from '@server/models/Tv';
+import type { ReactNode } from 'react';
 import { useIntl } from 'react-intl';
 import useSWR from 'swr';
 
@@ -17,11 +18,57 @@ type SeasonProps = {
   tvId: number;
 };
 
-const Season = ({ seasonNumber, tvId }: SeasonProps) => {
-  const intl = useIntl();
-  const { data, error } = useSWR<SeasonWithEpisodes>(
+export function useSeasonDetails(tvId: number, seasonNumber: number) {
+  return useSWR<SeasonWithEpisodes>(
     `/api/v1/tv/${tvId}/season/${seasonNumber}`
   );
+}
+
+type EpisodeDetails = SeasonWithEpisodes['episodes'][number];
+
+export function SeasonEpisode({
+  episode,
+  children,
+}: {
+  episode: Pick<EpisodeDetails, 'episodeNumber' | 'name'> &
+    Partial<Pick<EpisodeDetails, 'airDate' | 'overview' | 'stillPath'>>;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="upstream-season-episode">
+      <div className="upstream-season-episode-copy">
+        <div className="upstream-season-episode-heading">
+          <h3 className="upstream-season-episode-title">
+            {episode.episodeNumber} - {episode.name}
+          </h3>
+          {episode.airDate && (
+            // Reserve room for one full date while letting relative badges wrap.
+            <div>
+              <AirDateBadge airDate={episode.airDate} />
+            </div>
+          )}
+        </div>
+        {episode.overview && <p>{episode.overview}</p>}
+        {children}
+      </div>
+      {episode.stillPath && (
+        <div className="upstream-season-episode-image">
+          <CachedImage
+            type="tmdb"
+            className="upstream-season-still"
+            src={episode.stillPath}
+            alt=""
+            fill
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+const Season = ({ seasonNumber, tvId }: SeasonProps) => {
+  const intl = useIntl();
+  const { data, error } = useSeasonDetails(tvId, seasonNumber);
 
   if (!data && !error) {
     return <LoadingSpinner />;
@@ -39,37 +86,9 @@ const Season = ({ seasonNumber, tvId }: SeasonProps) => {
         data.episodes
           .slice()
           .reverse()
-          .map((episode) => {
-            return (
-              <div
-                className="upstream-season-episode"
-                key={`season-${seasonNumber}-episode-${episode.episodeNumber}`}
-              >
-                <div className="upstream-season-episode-copy">
-                  <div className="upstream-season-episode-heading">
-                    <h3 className="upstream-season-episode-title">
-                      {episode.episodeNumber} - {episode.name}
-                    </h3>
-                    {episode.airDate && (
-                      <AirDateBadge airDate={episode.airDate} />
-                    )}
-                  </div>
-                  {episode.overview && <p>{episode.overview}</p>}
-                </div>
-                {episode.stillPath && (
-                  <div className="upstream-season-episode-image">
-                    <CachedImage
-                      type="tmdb"
-                      className="upstream-season-still"
-                      src={episode.stillPath}
-                      alt=""
-                      fill
-                    />
-                  </div>
-                )}
-              </div>
-            );
-          })
+          .map((episode) => (
+            <SeasonEpisode key={episode.episodeNumber} episode={episode} />
+          ))
       )}
     </div>
   );

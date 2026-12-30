@@ -6,6 +6,30 @@ import {
 } from '@headlessui/react';
 import { ChevronDownIcon } from '@heroicons/react/24/outline';
 import type { TvDetails } from '@server/models/Tv';
+import type { ReactNode } from 'react';
+
+export function SeasonDisclosure({
+  name,
+  count,
+  children,
+}: {
+  name: string;
+  count: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <Disclosure as="section" className="upstream-season">
+      <DisclosureButton className="upstream-season-toggle">
+        <span>{name}</span>
+        <span className="upstream-season-count">{count}</span>
+        <ChevronDownIcon aria-hidden="true" />
+      </DisclosureButton>
+      <DisclosurePanel className="upstream-season-panel">
+        {children}
+      </DisclosurePanel>
+    </Disclosure>
+  );
+}
 
 /** Upstream's expand-to-read season flow; playback selection stays in its native tool. */
 export default function UpstreamSeasons({
@@ -20,18 +44,13 @@ export default function UpstreamSeasons({
       {seasons
         .filter((season) => season.episodeCount > 0)
         .map((season) => (
-          <Disclosure as="section" key={season.id} className="upstream-season">
-            <DisclosureButton className="upstream-season-toggle">
-              <span>{season.name}</span>
-              <span className="upstream-season-count">
-                {season.episodeCount}
-              </span>
-              <ChevronDownIcon aria-hidden="true" />
-            </DisclosureButton>
-            <DisclosurePanel className="upstream-season-panel">
-              <Season tvId={tvId} seasonNumber={season.seasonNumber} />
-            </DisclosurePanel>
-          </Disclosure>
+          <SeasonDisclosure
+            key={season.id}
+            name={season.name}
+            count={season.episodeCount}
+          >
+            <Season tvId={tvId} seasonNumber={season.seasonNumber} />
+          </SeasonDisclosure>
         ))}
     </div>
   );
