@@ -103,16 +103,27 @@ async function readShelf(page, provider, overrides) {
   )
     throw new Error('Review shelf selectors.');
   let shelf = page.locator('css=' + selectors.shelf).filter({ visible: true });
-  if (!overrides?.shelf && !(await shelf.count())) {
+  if (!overrides?.shelf) {
     const heading = page.getByRole('heading', {
       name: /^(continue watching|continuar a ver|continuar a assistir)$/i,
     });
-    shelf = page
+    const named = page
       .locator('section, [role="region"]')
       .filter({ has: heading, visible: true });
+    await shelf
+      .or(named)
+      .first()
+      .waitFor({ state: 'visible', timeout: 4000 })
+      .catch(() => {});
+    if (!(await shelf.count())) shelf = named;
   }
-  if ((await shelf.count()) !== 1) return [];
   const cards = shelf.locator('css=' + selectors.row).filter({ visible: true });
+  if (!overrides?.shelf && !(await shelf.count())) return [];
+  await cards
+    .first()
+    .waitFor({ state: 'visible', timeout: 4000 })
+    .catch(() => {});
+  if ((await shelf.count()) !== 1) return [];
   return cards.evaluateAll((elements, s) => {
     function one(element, selector) {
       const nodes = Array.from(element.querySelectorAll(selector)).filter((n) =>

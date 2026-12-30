@@ -85,21 +85,20 @@ Use a desktop with an active graphical session. A check can see activity from an
 pnpm exec playwright install chromium
 ```
 
-Save the following as `$config` with mode 600. Replace the server origin, placeholder selector and viewer name.
+Save the following as `$config` with mode 600. Replace the server origin and viewer name.
 
 ```json
 {
   "provider": "netflix",
   "seerrngUrl": "https://watch.example.test:15061",
   "stateDir": "state",
-  "profileSelector": "[data-example='active-profile-name']",
   "expectedProfile": "My profile",
   "intervalMinutes": 60,
   "dateOrder": "DMY"
 }
 ```
 
-- `profileSelector` must select exactly one **visible active profile** label on that page, including after a reload without opening menus. Its trimmed, case-sensitive text must equal `expectedProfile`. Use a CSS selector for the active label, never a selector that finds a particular name in the list of profiles. If only an avatar is visible or names are ambiguous, leave synchronization disabled.
+- The reader first tries explicit current-profile labels. If that fails, set `profileSelector` to a CSS selector for exactly one **visible active profile** label that remains visible on reload without opening any menus. Its trimmed, case-sensitive text or profile image alt text must equal `expectedProfile`. Never use a selector that finds a particular name in a list of profiles. If the viewer cannot be confirmed, leave synchronization disabled.
 - Use an empty, dedicated `stateDir` for each combination of provider, account, profile and SeerrNG user. Chromium stores its signed-in session there. Keep it private and never point the runner at your normal browser profile.
 - Optional `dateOrder` is `DMY` or `MDY` for ambiguous dates. Optional `selectors` and `mappings` are described in [provider options](providers.md). Only use trusted local settings.
 

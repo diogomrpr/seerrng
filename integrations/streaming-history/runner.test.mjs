@@ -101,7 +101,7 @@ async function fixtures(t, overrides = {}) {
         waitFor: async () => {},
         isVisible: async () => f.visible,
         count: async () => f.count,
-        innerText: async () => {
+        evaluate: async () => {
           f.checks++;
           return f.viewer;
         },

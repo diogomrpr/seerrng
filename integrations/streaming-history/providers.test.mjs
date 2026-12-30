@@ -2,6 +2,7 @@ import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { readActivity, urls } from './providers.mjs';
+import { verifyViewer } from './runner.mjs';
 
 let browser;
 before(async () => {
@@ -129,4 +130,27 @@ test('Disney shelf accepts a measured percentage with no invented seconds and re
     '<section><h2>Watchlist</h2>' + row(1, 15) + '</section>'
   );
   assert.deepEqual(await readActivity(page, 'disney'), []);
+});
+
+test('checks the active profile before reading with no manual selector and rejects chooser labels', async (t) => {
+  const page = await fixture(
+    t,
+    'netflix',
+    '<header><div data-uia="active-profile-name">Example</div></header>'
+  );
+  const config = { provider: 'netflix', expectedProfile: 'Example' };
+  const verify = () => verifyViewer(page, config, urls.netflix);
+  const route = await verify();
+  await page.setContent(
+    '<header><div data-testid="active-profile"><img width="80" height="80" alt="Example"></div></header>'
+  );
+  assert.equal(await verify(), route);
+  await page.setContent(
+    '<header><div data-testid="active-profile-name">Someone else</div><p>Example</p></header>'
+  );
+  await assert.rejects(verify(), /active profile/);
+  await page.setContent(
+    '<div role="listbox"><div data-testid="active-profile-name">Example</div></div>'
+  );
+  await assert.rejects(verify(), /active profile/);
 });

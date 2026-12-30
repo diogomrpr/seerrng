@@ -41,8 +41,7 @@ const options = z
         !c.profileSelector &&
         !c.expectedProfile &&
         !c.selectors
-      : !!c.profileSelector &&
-        !!c.expectedProfile &&
+      : !!c.expectedProfile &&
         !c.exportProfile &&
         !c.columns &&
         c.singleProfile === undefined
@@ -314,7 +313,17 @@ async function interaction() {
   }
 }
 
-async function verifyViewer(page, cfg, url) {
+// Only look at dedicated current-profile controls. A matching name on a
+// profile chooser, in a title or in arbitrary page text is not sufficient.
+const currentProfileLabels = [
+  '[data-testid="active-profile-name"]',
+  '[data-testid="current-profile-name"]',
+  '[data-uia="active-profile-name"]',
+  '[data-automation-id="active-profile-name"]',
+  'header [data-testid="active-profile"] img[alt]',
+  'header [data-testid="current-profile"] img[alt]',
+].join(', ');
+export async function verifyViewer(page, cfg, url) {
   const mismatch =
     'Cannot verify the active profile. Review the visible profile selector and run --connect.';
   function route() {
@@ -341,13 +350,26 @@ async function verifyViewer(page, cfg, url) {
   }
   try {
     const expectedRoute = route();
-    const label = page.locator('css=' + cfg.profileSelector);
+    const label = page.locator(
+      'css=' + (cfg.profileSelector ?? currentProfileLabels)
+    );
     await label.waitFor({ state: 'visible', timeout: 12000 });
+    check((await label.count()) === 1 && (await label.isVisible()), mismatch);
+    const text = await label.evaluate((element) => {
+      if (
+        !element.checkVisibility({
+          opacityProperty: true,
+          visibilityProperty: true,
+        }) ||
+        element.closest(
+          '[role="listbox"],[role="menu"],[role="option"],[aria-hidden="true"]'
+        )
+      )
+        return '';
+      return element.tagName === 'IMG' ? element.alt : element.innerText;
+    });
     check(
-      (await label.count()) === 1 &&
-        (await label.isVisible()) &&
-        (await label.innerText({ timeout: 3000 })).trim().normalize() ===
-          cfg.expectedProfile.normalize() &&
+      text.trim().normalize() === cfg.expectedProfile.normalize() &&
         route() === expectedRoute,
       mismatch
     );
