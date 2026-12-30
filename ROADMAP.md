@@ -23,8 +23,9 @@ The upstream remote is fetch-only. Keep small topic commits and review database 
 
 - Stopped the MacBook Pro previews on 15055, 15056, 15057 and 15059. Kept their data. The local review links below require restarting the corresponding previews.
 - Installed `v3.72.81-tracking.1` on the Mac mini in `~/docker/seerrng-tracking-test`. Verified the release Compose checksum and built the pinned commit for ARM64. The dedicated volume `seerrng-tracking-test_test-data` persists `/app/config`. All 15 existing containers kept their states and restart counts.
-- Open [setup](http://127.0.0.1:15060/setup) in a browser **on the Mac mini**. The service listens only on loopback. Setup returned 200, readiness returned 204 and status reported base version `3.72.81` and commit `7a124f19e`. No account was configured. After setup, select **Open full SeerrNG** and go to **My Tracking**.
-- The initial Next.js build exhausted the default Node heap. The Mini's local `compose.build-memory.yaml` sets `NODE_OPTIONS=--max-old-space-size=5120` for `pnpm build:next` only. Keep both Compose files for rebuilds. The published asset and runtime settings are unchanged.
+- For home network access, the Mini's local `compose.lan.yaml` publishes port 15060 on its private IPv4 address. Use `http://<mini-lan-ip>:15060/setup` from the same network. If the address changes, update the override and reapply the command below. The release asset still defaults to loopback.
+- Verified from the MacBook Pro over the LAN. Setup returned 200, readiness returned 204 and status reported base version `3.72.81` and commit `7a124f19e`. No account was configured during deployment. After setup, select **Open full SeerrNG** and go to **My Tracking**.
+- The initial Next.js build exhausted the default Node heap. The Mini's local `compose.build-memory.yaml` sets `NODE_OPTIONS=--max-old-space-size=5120` for `pnpm build:next` only. Keep all three Compose files for rebuilds.
 
 To start the existing image again on the Mini without downloading or rebuilding it, run
 
@@ -32,7 +33,7 @@ To start the existing image again on the Mini without downloading or rebuilding 
 cd ~/docker/seerrng-tracking-test
 SEERRNG_TEST_PORT=15060 /usr/local/bin/docker --context orbstack compose \
   -p seerrng-tracking-test -f compose.tracking.yaml -f compose.build-memory.yaml \
-  up -d --no-build --pull never --wait --wait-timeout 200 seerrng
+  -f compose.lan.yaml up -d --no-build --pull never --wait --wait-timeout 200 seerrng
 ```
 
 ## Milestone 1 — local review
