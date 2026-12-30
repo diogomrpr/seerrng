@@ -10,18 +10,34 @@ The upstream remote is fetch-only. Keep small topic commits and review database 
 - Forked snapetech-org/seerrng at `45aaed9e2` (3.72.81).
 - macOS ARM64, isolated Node 24.24.0 and pnpm 10.24.0. Frozen install and untouched production build passed, including Lumen, Next.js and the server.
 - 206 original SQLite migrations. Setup and status responded on 127.0.0.1 port 15055, TMDB application authentication succeeded. No existing server configuration or media credentials imported.
-- Docker daemon unavailable. Use the existing multi-platform Dockerfile and persistent config mount for future container validation.
+- The MacBook Pro had no running Docker daemon during the baseline. The Mac mini deployment below uses OrbStack.
 
 ## Fork prerelease · 30 December 2026
 
 - Published [v3.72.81-tracking.1](https://github.com/diogomrpr/seerrng/releases/tag/v3.72.81-tracking.1) from `7a124f19e` on `origin/feature/streaming-tracking` after review. The branch and annotated tag resolve to that commit. The fork's main branch remains at `45aaed9e2`. No upstream writes. Keep future releases on the personal fork and review changes before pushing.
 - The Apple Silicon archive adds the verified Node 24.24.0 runtime and license, a loopback launcher and the prerelease version and commit metadata to the clean production build. The source keeps the upstream package version. The archive is unsigned. Public downloads and all four GitHub asset digests were verified. Local copies and build evidence are under ignored `artifacts/releases/v3.72.81-tracking.1/`.
 - Run `sh start.sh` inside the extracted folder. The fresh install uses port 15060 and `~/Library/Application Support/SeerrNG Tracking Test`. It opens Lumen setup. After sign-in, choose **Open full SeerrNG** or visit `/seerrng` for the integrated title pages. The original preview on 15059 still uses separate data. Use different browser profiles to avoid sharing login cookies.
-- A disposable installation applied all 207 SQLite migrations, reported the tagged version and commit, returned readiness 204, opened setup in Chrome and rejected unauthenticated tracking reads. The test process was stopped. The Docker Compose asset builds the same commit using an isolated volume. Compose configuration passed validation. A live Docker build, real account sign-in and Plex import remain unverified.
+- A disposable installation applied all 207 SQLite migrations, reported the tagged version and commit, returned readiness 204, opened setup in Chrome and rejected unauthenticated tracking reads. The test process was stopped. The Docker Compose asset builds the same commit using an isolated volume. Compose configuration passed validation. The ARM64 Docker build was verified on the Mac mini below. Real account sign-in and Plex import remain unverified.
+
+## OrbStack on the Mac mini · 30 December 2026
+
+- Stopped the MacBook Pro previews on 15055, 15056, 15057 and 15059. Kept their data. The local review links below require restarting the corresponding previews.
+- Installed `v3.72.81-tracking.1` on the Mac mini in `~/docker/seerrng-tracking-test`. Verified the release Compose checksum and built the pinned commit for ARM64. The dedicated volume `seerrng-tracking-test_test-data` persists `/app/config`. All 15 existing containers kept their states and restart counts.
+- Open [setup](http://127.0.0.1:15060/setup) in a browser **on the Mac mini**. The service listens only on loopback. Setup returned 200, readiness returned 204 and status reported base version `3.72.81` and commit `7a124f19e`. No account was configured. After setup, select **Open full SeerrNG** and go to **My Tracking**.
+- The initial Next.js build exhausted the default Node heap. The Mini's local `compose.build-memory.yaml` sets `NODE_OPTIONS=--max-old-space-size=5120` for `pnpm build:next` only. Keep both Compose files for rebuilds. The published asset and runtime settings are unchanged.
+
+To start the existing image again on the Mini without downloading or rebuilding it, run
+
+```sh
+cd ~/docker/seerrng-tracking-test
+SEERRNG_TEST_PORT=15060 /usr/local/bin/docker --context orbstack compose \
+  -p seerrng-tracking-test -f compose.tracking.yaml -f compose.build-memory.yaml \
+  up -d --no-build --pull never --wait --wait-timeout 200 seerrng
+```
 
 ## Milestone 1 — local review
 
-Open [My Tracking](http://127.0.0.1:15059/tracking), [Interstellar](http://127.0.0.1:15059/movie/157336) or [Bad Monkey](http://127.0.0.1:15059/tv/130853) on this Mac. Compare with the [previous title page](http://127.0.0.1:15057/tv/130853). The previews started with the same examples and save changes independently. See the [usage and API guide](docs/using-seerr/personal-tracking.md), [OpenAPI](seerr-api.yml) and [local API explorer](http://127.0.0.1:15059/api-docs). Use a separate config directory for any live deployment.
+After starting the local previews, open [My Tracking](http://127.0.0.1:15059/tracking), [Interstellar](http://127.0.0.1:15059/movie/157336) or [Bad Monkey](http://127.0.0.1:15059/tv/130853) on this Mac. Compare with the [previous title page](http://127.0.0.1:15057/tv/130853). The previews started with the same examples and save changes independently. See the [usage and API guide](docs/using-seerr/personal-tracking.md), [OpenAPI](seerr-api.yml) and [local API explorer](http://127.0.0.1:15059/api-docs). Use a separate config directory for any live deployment.
 
 | Area | Implemented and tested | Limits and next step |
 | --- | --- | --- |
@@ -91,7 +107,7 @@ The following interface reviews describe earlier builds. The title pages superse
 
 The previews use compiled production builds to exercise real migrations. The original settings, SQLite files, logs and randomly generated local login are under ignored `artifacts/tracking`. Read `artifacts/tracking/login.json` privately. Never copy credentials into examples, logs or commits. The demo has no linked Plex server and no download services. The preview owner has provider IDs 8, 337, 119 and 350 saved in the existing profile. The application defaults to Europe/Lisbon for tracking. The previews use the full native frontend. The optional preview switch is off in normal deployments.
 
-Check listeners with `lsof -nP -iTCP:15055 -iTCP:15056 -iTCP:15057 -iTCP:15059 -sTCP:LISTEN`. Port 15055 uses the repository build from before the season review. Automatic approval review blocked interrupting it. Leave it running and keep its active build files intact. Port 15056 uses an isolated compiled copy in ignored `artifacts/season-preview/app`, with a separate SQLite snapshot, settings, cache and logs in `artifacts/season-preview/config`. If 15056 is inactive, run `./artifacts/season-preview/start.sh` from the repository root to restart that snapshot.
+Check listeners with `lsof -nP -iTCP:15055 -iTCP:15056 -iTCP:15057 -iTCP:15059 -sTCP:LISTEN`. Port 15055 uses the repository build from before the season review. Port 15056 uses an isolated compiled copy in ignored `artifacts/season-preview/app`, with a separate SQLite snapshot, settings, cache and logs in `artifacts/season-preview/config`. If 15056 is inactive, run `./artifacts/season-preview/start.sh` from the repository root to restart that snapshot.
 
 Port 15059 serves the integrated title pages from `artifacts/inline-preview/app` and a private copy under `artifacts/inline-preview/config`. If inactive, run `./artifacts/inline-preview/start.sh` from the repository root.
 
@@ -112,7 +128,7 @@ For a restart of a current build only the last command is needed. A fresh clone 
 ### Initial milestone verification before the interface review
 
 - Upgraded the isolated original production SQLite database. Tested schema creation, constraints, user deletion and rollback on in-memory SQLite. Also ran two up/down cycles through TypeORM with embedded PostgreSQL 19 (PGlite). This does not cover a networked PostgreSQL deployment.
-- Production build, translation checks and 73 UI contract checks passed. The focused run passed 185 tests across 18 suites. Separate upstream streaming request admission checks passed seven cases. Full upstream test matrix and Docker/ARM64 container runtime remain unverified.
+- Production build, translation checks and 73 UI contract checks passed. The focused run passed 185 tests across 18 suites. Separate upstream streaming request admission checks passed seven cases. The full upstream test matrix remains unverified. See the OrbStack deployment above for the later ARM64 runtime check.
 - Three preview stars, real metadata and offers, four sample observations on first pull and zero repeated. Tested local login, marking and undoing, next episode, saving and reloading a movie position, adding and removing another star, calendar ranges, history and settings. Watchlist and history survived a restart.
 - Chromium baseline and candidate at 1440 × 900 and 390 × 844 on `/profile/watchlist` and `/lumen/watchlist`. New `/tracking` checked at the same sizes and with an iPhone 13 WebKit browser profile. Expanded episode and progress controls passed width checks at 320, 375, 390, 428, 768, 1024, 1260 and 1440 pixels after reducing nested padding. Baseline lists were empty. Candidate lists were populated. Screenshots, logs and local-only test drivers are in ignored `artifacts/`. Other themes, installed PWA mode and live accounts were outside the browser checks.
 - Repeat the core automated checks using `pnpm exec vitest run server/lib/tracking/ server/routes/tracking.test.ts server/migration/personalTracking.test.ts server/lib/streamingRequestPolicy.test.ts src/components/Tracking/`. On macOS keep the canonical temporary directory above to avoid the test path guard rejecting a symlink.
