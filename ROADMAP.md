@@ -7,10 +7,17 @@ The upstream remote is fetch-only. Keep small topic commits and review database 
 
 ## Baseline verified on 30 December 2026
 
-- Forked snapetech-org/seerrng at `45aaed9e2` (3.72.81). No new changes published.
+- Forked snapetech-org/seerrng at `45aaed9e2` (3.72.81).
 - macOS ARM64, isolated Node 24.24.0 and pnpm 10.24.0. Frozen install and untouched production build passed, including Lumen, Next.js and the server.
 - 206 original SQLite migrations. Setup and status responded on 127.0.0.1 port 15055, TMDB application authentication succeeded. No existing server configuration or media credentials imported.
 - Docker daemon unavailable. Use the existing multi-platform Dockerfile and persistent config mount for future container validation.
+
+## Fork prerelease · 30 December 2026
+
+- Published [v3.72.81-tracking.1](https://github.com/diogomrpr/seerrng/releases/tag/v3.72.81-tracking.1) from `7a124f19e` on `origin/feature/streaming-tracking` after review. The branch and annotated tag resolve to that commit. The fork's main branch remains at `45aaed9e2`. No upstream writes. Keep future releases on the personal fork and review changes before pushing.
+- The Apple Silicon archive adds the verified Node 24.24.0 runtime and license, a loopback launcher and the prerelease version and commit metadata to the clean production build. The source keeps the upstream package version. The archive is unsigned. Public downloads and all four GitHub asset digests were verified. Local copies and build evidence are under ignored `artifacts/releases/v3.72.81-tracking.1/`.
+- Run `sh start.sh` inside the extracted folder. The fresh install uses port 15060 and `~/Library/Application Support/SeerrNG Tracking Test`. It opens Lumen setup. After sign-in, choose **Open full SeerrNG** or visit `/seerrng` for the integrated title pages. The original preview on 15059 still uses separate data. Use different browser profiles to avoid sharing login cookies.
+- A disposable installation applied all 207 SQLite migrations, reported the tagged version and commit, returned readiness 204, opened setup in Chrome and rejected unauthenticated tracking reads. The test process was stopped. The Docker Compose asset builds the same commit using an isolated volume. Compose configuration passed validation. A live Docker build, real account sign-in and Plex import remain unverified.
 
 ## Milestone 1 — local review
 
