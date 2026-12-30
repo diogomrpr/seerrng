@@ -1,5 +1,5 @@
 import JellyfinAPI, { type JellyfinLibraryItem } from '@server/api/jellyfin';
-import PlexAPI from '@server/api/plexapi';
+import PlexAPI, { type PlexMetadata } from '@server/api/plexapi';
 import PlexTvAPI from '@server/api/plextv';
 import { MediaStatus, MediaType } from '@server/constants/media';
 import { MediaServerType } from '@server/constants/server';
@@ -343,6 +343,18 @@ const plexProviderIdentity = (guids: string[]): ProviderIdentity => {
   return ids;
 };
 
+export const matchesPlexIdentity = (
+  media: Media,
+  item: Pick<PlexMetadata, 'guid' | 'Guid'>
+): boolean =>
+  matchesProviderIdentity(
+    media,
+    plexProviderIdentity([
+      item.guid,
+      ...(item.Guid ?? []).map((guid) => guid.id),
+    ])
+  );
+
 const verifyNativeItemAccess = async (
   context: MediaServerAccessContext,
   media: Media,
@@ -370,13 +382,7 @@ const verifyNativeItemAccess = async (
     if (
       item.ratingKey !== nativeId ||
       item.type !== expectedType ||
-      !matchesProviderIdentity(
-        media,
-        plexProviderIdentity([
-          item.guid,
-          ...(item.Guid ?? []).map((guid) => guid.id),
-        ])
-      )
+      !matchesPlexIdentity(media, item)
     ) {
       return unavailable;
     }

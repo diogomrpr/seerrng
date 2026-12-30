@@ -67,6 +67,7 @@ export interface PlexMetadata {
   librarySectionID?: string;
   ratingKey: string;
   parentRatingKey?: string;
+  grandparentRatingKey?: string;
   guid: string;
   type: 'movie' | 'show' | 'season' | 'episode' | 'artist' | 'album' | 'track';
   title: string;
@@ -83,6 +84,9 @@ export interface PlexMetadata {
   leafCount: number;
   viewedLeafCount: number;
   viewCount: number;
+  viewOffset?: number;
+  duration?: number;
+  lastViewedAt?: number;
   addedAt: number;
   updatedAt: number;
   Media: Media[];
@@ -389,6 +393,7 @@ export const sanitizePlexMetadata = (
       ? String(value.librarySectionID)
       : undefined,
     parentRatingKey: item.parentRatingKey,
+    grandparentRatingKey: item.grandparentRatingKey,
     guid: item.guid,
     type: item.type,
     title: item.title,
@@ -417,6 +422,9 @@ export const sanitizePlexMetadata = (
     leafCount: plexInteger(value.leafCount),
     viewedLeafCount: plexInteger(value.viewedLeafCount),
     viewCount: plexInteger(value.viewCount),
+    viewOffset: item.viewOffset,
+    duration: plexInteger(value.duration),
+    lastViewedAt: plexInteger(value.lastViewedAt) || undefined,
     addedAt: item.addedAt,
     updatedAt: item.updatedAt,
     Media: item.Media,
