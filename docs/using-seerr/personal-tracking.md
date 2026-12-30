@@ -4,17 +4,17 @@ Choose **My Tracking** in the left sidebar, just below **Series**. On a phone, u
 
 ## Start tracking
 
-1. Search for a movie or series and star it. The existing watchlist supplies the titles. Adding a star does not submit a movie or TV request.
-2. Hover over the poster, tap it once, or focus it and press **Enter** to reveal its controls. Use the **checkmark** at the top right to mark the movie or displayed episode watched. When a later episode has a resume point, the checkmark applies to **Now Watching**. **Next Episode** shows the first gap in regular TMDB order.
-3. Choose **… More Options** and expand a season. Each season shows how many episodes you’ve watched out of the total. Opening or closing a season leaves your history unchanged. You can mark an aired episode watched or complete a fully aired season. Specials are excluded.
+1. Open a movie or series from search, Discover or My Tracking. Its existing details page includes **My Tracking**. You can mark it watched, rate it or save it as a favourite without first adding a watchlist star. Opening a title leaves your records unchanged.
+2. For a movie, choose **Mark Watched**. For a series, use the displayed episode action or expand a season. Its count shows watched episodes out of the total. Mark an individual aired episode or complete a fully aired season. Specials are excluded. Expanding a season leaves your history unchanged.
+3. On the dashboard, hover over a poster, tap once or press **Enter** to reveal its controls. Select the title to go to its details page. The **checkmark** at the top right marks the movie or displayed episode watched. When a later episode has a resume point, the checkmark applies to **Now Watching**. **Next Episode** shows the first gap in regular TMDB order.
 4. **Continue Watching** shows the next episode and any saved resume position. The app records the date when you mark something watched. There is no time to enter. Available Plex positions appear automatically after a sync. They are read-only and do not seek an external player.
 5. Use **Mark Unwatched** to undo a completion or **Log Rewatch** to add another play. A returning show can be caught up without being complete. Automatic completion requires an ended or canceled show with a full watched inventory.
 
-In **SeerrOrig**, expand a season to see the episode titles, air dates and available stills and summaries. The list starts at episode one. Use the buttons below an episode or **Mark Season Watched** at the top. If artwork or summaries fail to load, the tracking list and actions remain available.
+In **SeerrOrig**, expand a season in the existing **Seasons** section. Episodes appear newest first with their air dates, available stills and summaries. Use the buttons below an episode or **Mark Season Watched** at the top. If artwork or summaries fail to load, the tracking list and actions remain available.
 
 In **SeerrNGJ** and **PersiusNG**, use the arrow to open a season and its circle to mark a fully aired season watched. Tap an episode’s circle, number or title to toggle its watched state. The circular arrow logs a rewatch. The plus and minus buttons expand or collapse all seasons.
 
-**More Options** also shows regional offers, your rating and your favourite and watchlist controls. Removing a star stops calendar updates while maintaining previous local activity.
+Expand **Last Watched** to see the most recent 50 dated plays for this title and their sources. The total includes earlier plays. A Plex flag without a date can indicate watched status without a dated play. The title page also shows regional offers and your own rating and favourite. A watchlist star follows releases on your calendar. Removing the star preserves your activity. Personal tracking actions never submit requests or change playback selections.
 
 Choose the clock beside **Personal Calendar** to see your 50 most recent dated completions. Statistics count currently completed movies and episodes and all dated, non-undone plays within the loaded titles. The dashboard loads up to 100 titles and 60 regular seasons per title. A warning indicates an incomplete catalog. Refresh after a provider outage. Dated history is independently available through the API.
 
@@ -40,8 +40,9 @@ See `/api-docs` and [the OpenAPI contract](../../seerr-api.yml). All routes use 
 | --- | --- |
 | POST /watchlist | Send mediaType and tmdbId. The existing star and unstar API remains authoritative. |
 | GET /tracking | Read the dashboard, recent history, offers, statistics, next episodes, preferences and upcoming dates. |
+| GET /tracking/{mediaType}/{tmdbId} | Read one accessible movie or TV series, including its episodes, offers, local date, time zone, total plays and recent history. Use `movie` or `tv`. This read does not create records. |
 | GET /tracking/history | Read up to 100 dated plays in insertion order, newest first. Pass the returned next value as before until null. Protected viewers still require fresh rating evidence. |
-| PUT /tracking/state | Update a movie or series, a season, or an episode. Only owned watchlist or previously tracked titles qualify. For a rewatch set rewatch to true and use one UUID requestId per play, retained on retries. |
+| PUT /tracking/state | Update an accessible movie or series, a season, or an episode. Watchlist membership is independent. For a rewatch set rewatch to true and use one UUID requestId per play, retained on retries. |
 | PUT /tracking/settings | Send timeZone and/or plexIntervalHours. Zero disables polling. |
 | POST /tracking/plex | Request a pull. Inspect imported, skipped and fixture. A concurrent sync returns 409. |
 

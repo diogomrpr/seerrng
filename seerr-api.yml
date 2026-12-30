@@ -114,7 +114,8 @@ components:
         tmdbId: { type: integer }
         title: { type: string }
         posterPath: { type: string }
-        status: { type: string, enum: [planned, watching, paused, dropped, watched] }
+        status:
+          { type: string, enum: [planned, watching, paused, dropped, watched] }
         positionSeconds: { type: integer }
         durationSeconds: { type: integer }
         inWatchlist: { type: boolean }
@@ -20784,14 +20785,19 @@ paths:
                 tmdbId: { type: integer, minimum: 1, maximum: 1000000000 }
                 season: { type: integer, minimum: 1, maximum: 10000 }
                 episode: { type: integer, minimum: 1, maximum: 10000 }
-                status: { type: string, enum: [planned, watching, paused, dropped, watched] }
+                status:
+                  {
+                    type: string,
+                    enum: [planned, watching, paused, dropped, watched],
+                  }
                 positionSeconds: { type: integer, minimum: 0, maximum: 604800 }
                 durationSeconds: { type: integer, minimum: 1, maximum: 604800 }
                 occurredAt: { type: string, format: date-time }
                 rewatch: { type: boolean }
                 requestId: { type: string, format: uuid }
                 favourite: { type: boolean }
-                rating: { type: integer, minimum: 1, maximum: 10, nullable: true }
+                rating:
+                  { type: integer, minimum: 1, maximum: 10, nullable: true }
       responses:
         '200':
           description: Number of state changes accepted
@@ -20818,7 +20824,8 @@ paths:
               additionalProperties: false
               minProperties: 1
               properties:
-                timeZone: { type: string, maxLength: 64, example: Europe/Lisbon }
+                timeZone:
+                  { type: string, maxLength: 64, example: Europe/Lisbon }
                 plexIntervalHours: { type: integer, enum: [0, 1, 6, 12, 24] }
       responses:
         '204':
