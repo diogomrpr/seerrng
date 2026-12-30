@@ -1,3 +1,6 @@
+import { InteractionContext } from '@app/context/InteractionContext';
+import type * as UserModule from '@app/hooks/useUser';
+import type * as HeadlessUI from '@headlessui/react';
 import type {
   TrackingDashboard,
   TrackingEpisode,
@@ -15,36 +18,59 @@ import { calendarBounds } from './PersonalCalendar';
 vi.mock('axios', () => ({
   default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
 }));
-vi.mock('next/link', () => ({
-  default: ({ children, href }: { children: ReactNode; href: string }) => (
-    <a href={href}>{children}</a>
-  ),
+vi.mock('next/router', () => ({ useRouter: () => ({}) }));
+vi.mock('@app/components/Common/CachedImage', () => ({ default: () => null }));
+vi.mock('@app/components/Association/AssociationBadge', () => ({
+  default: () => null,
 }));
-vi.mock('@app/components/TitleCard', () => ({
-  default: Object.assign(() => null, { Placeholder: () => null }),
+vi.mock('@app/components/TitleCard/PosterRatingPopover', () => ({
+  default: () => null,
+}));
+vi.mock('@headlessui/react', async (importOriginal) => ({
+  ...(await importOriginal<typeof HeadlessUI>()),
+  Transition: ({ children, show }: { children: ReactNode; show: boolean }) =>
+    show ? children : null,
 }));
 vi.mock('@app/components/Common/Modal', () => ({
   default: ({
     title,
     children,
+    okText,
+    onOk,
+    okDisabled,
     cancelText,
     onCancel,
   }: {
     title: string;
     children: ReactNode;
+    okText: string;
+    onOk: () => void;
+    okDisabled: boolean;
     cancelText: string;
     onCancel: () => void;
   }) => (
     <div role="dialog" aria-label={title}>
       {children}
-      <button type="button" onClick={onCancel}>
-        {cancelText}
-      </button>
+      <footer>
+        <button type="button" onClick={onOk} disabled={okDisabled}>
+          {okText}
+        </button>
+        <button type="button" onClick={onCancel}>
+          {cancelText}
+        </button>
+      </footer>
     </div>
   ),
 }));
-vi.mock('@app/hooks/useUser', () => ({
-  useUser: () => ({ user: { id: 42 } }),
+vi.mock('@app/hooks/useUser', async (importOriginal) => ({
+  ...(await importOriginal<typeof UserModule>()),
+  useUser: () => ({
+    hasPermission: () => false,
+    user: {
+      id: 42,
+      settings: { cardTextVisibility: { tv: 'hover', movie: 'always' } },
+    },
+  }),
 }));
 const notify = vi.hoisted(() => vi.fn());
 vi.mock('@app/hooks/useToasts', () => ({
@@ -75,6 +101,7 @@ const fixture = (): TrackingDashboard => ({
   items: [
     {
       ...series,
+      posterPath: '/poster.jpg',
       status: 'planned',
       positionSeconds: 0,
       durationSeconds: 0,
@@ -108,6 +135,7 @@ beforeEach(() => {
   });
   for (const name of [
     'window',
+    'self',
     'document',
     'Element',
     'HTMLElement',
@@ -130,12 +158,14 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-const render = () =>
+const render = (isTouch = false) =>
   act(async () => {
     root.render(
       <IntlProvider locale="en">
         <SWRConfig value={{ provider: () => new Map() }}>
-          <Tracking />
+          <InteractionContext.Provider value={{ isTouch }}>
+            <Tracking />
+          </InteractionContext.Provider>
         </SWRConfig>
       </IntlProvider>
     );
@@ -151,6 +181,15 @@ const click = (name: string) =>
     expect(action, name).toBeDefined();
     action!.click();
   });
+const frame = (title: string) =>
+  document.querySelector<HTMLElement>(
+    `[data-poster-region="frame"][aria-label="${title}"]`
+  )!;
+const reveal = (title: string) => act(async () => frame(title).click());
+const openOptions = async (title: string = series.title) => {
+  await reveal(title);
+  await click('More Options');
+};
 const expectReadOnlyProgress = () => {
   expect(button('Edit Progress')).toBeUndefined();
   expect(button('Save Progress')).toBeUndefined();
@@ -171,6 +210,90 @@ const expectCompletion = (target: object) => {
 };
 
 describe('Personal tracking', () => {
+  it('reveals actions inside a single poster, keeping playback visible when the poster closes', async () => {
+    data.items.push({
+      ...data.items[0],
+      ...movie,
+      episodes: [],
+      nextEpisode: undefined,
+    });
+    await render();
+    const mark = 'Mark S1E1 Watched · North Star';
+    const poster = frame(series.title);
+    const card = poster.closest('article')!;
+    expect(poster.tabIndex).toBe(0);
+    expect(card.textContent).not.toContain(series.title);
+    expect(frame(movie.title).querySelector('a')?.textContent).toBe(
+      movie.title
+    );
+    expect(button('More Options')).toBeUndefined();
+    expect(button(mark)).toBeUndefined();
+    expect(card.querySelector('button')).toBeNull();
+    await act(async () => {
+      poster.dispatchEvent(
+        new dom.window.KeyboardEvent('keydown', { bubbles: true, key: 'Enter' })
+      );
+    });
+    const link = poster.querySelector('[data-poster-region="detail-link"]');
+    expect(link?.getAttribute('href')).toBe('/tv/17');
+    expect(link?.getAttribute('data-poster-has-action')).toBe('true');
+    expect(link?.getAttribute('data-poster-detail')).toBe('compact');
+    const watchlist = poster.querySelectorAll(
+      '[data-poster-region="watchlist-slot"] button'
+    );
+    expect(watchlist).toHaveLength(1);
+    expect(
+      watchlist[0].closest('[data-poster-region="control-row"]')
+    ).not.toBeNull();
+    expect(button('More Options')?.getAttribute('aria-haspopup')).toBe(
+      'dialog'
+    );
+    expect(axios.post).not.toHaveBeenCalled();
+    expect(axios.delete).not.toHaveBeenCalled();
+    expect(card.querySelector('[data-poster-region="actions"] button')).toBe(
+      button('More Options')
+    );
+    expect(
+      card.querySelector('[data-poster-region="watched-slot"] button')
+    ).toBe(button(mark));
+    expect(button('Mark Watched · The Island')).toBeUndefined();
+    await act(async () => {
+      poster.dispatchEvent(
+        new dom.window.MouseEvent('mouseout', { bubbles: true })
+      );
+    });
+    expect(button(mark)).toBeUndefined();
+    expect(button('More Options')).toBeUndefined();
+    expect(card.textContent).toContain('Next Episode · S1E1');
+    expect(axios.put).not.toHaveBeenCalled();
+  });
+
+  it('uses the first tap on an always-visible title to reveal actions without following the link or changing data', async () => {
+    data.items[0] = {
+      ...data.items[0],
+      ...movie,
+      episodes: [],
+      nextEpisode: undefined,
+    };
+    await render(true);
+    const link = frame(movie.title).querySelector('a')!;
+    expect(link.getAttribute('href')).toBe('/movie/17');
+    expect(button('Mark Watched · The Island')).toBeUndefined();
+    const tap = new dom.window.MouseEvent('click', {
+      bubbles: true,
+      cancelable: true,
+    });
+    await act(async () => {
+      link.dispatchEvent(tap);
+    });
+    expect(tap.defaultPrevented).toBe(true);
+    expect(button('Mark Watched · The Island')).toBeDefined();
+    expect(button('More Options')).toBeDefined();
+    expect(axios.put).not.toHaveBeenCalled();
+    expect(axios.post).not.toHaveBeenCalled();
+    expect(axios.delete).not.toHaveBeenCalled();
+  });
+
   it('uses the existing watchlist for suggestions and distinguishes movies with the same ID as a series', async () => {
     await render();
     expect(
@@ -187,10 +310,13 @@ describe('Personal tracking', () => {
 
   it('updates membership from More Options without changing watch history', async () => {
     await render();
-    await click('More Options');
+    await openOptions();
     expect(
       document.querySelector('[role="dialog"]')?.getAttribute('aria-label')
     ).toBe(series.title);
+    expect(button('Remove From Watchlist')?.closest('footer')).toBe(
+      button('Close')?.closest('footer')
+    );
     data = { ...data, items: [{ ...data.items[0], inWatchlist: false }] };
     await click('Remove From Watchlist');
     expect(axios.delete).toHaveBeenCalledWith(
@@ -204,7 +330,7 @@ describe('Personal tracking', () => {
   it('marks a single episode once and refreshes the next episode without offering bulk completion for future releases', async () => {
     await render();
     expect(document.body.textContent).toContain('Next Episode · S1E1');
-    await click('More Options');
+    await openOptions();
     expect(document.querySelector('select[name="season"]')).not.toBeNull();
     expect(button('Mark Season Watched')).toBeUndefined();
     expect(button('Mark Watched · North Star · S1E2')).toBeUndefined();
@@ -245,7 +371,7 @@ describe('Personal tracking', () => {
     expect(slider?.textContent).toContain('Continue Watching');
     expect(slider?.textContent).toContain('Resume at 12:03');
     expectReadOnlyProgress();
-    await click('More Options');
+    await openOptions();
     expect(document.querySelector('select[name="season"]')).not.toBeNull();
     expect(document.querySelector('[role="dialog"]')?.textContent).toContain(
       'Resume at 12:03'
@@ -263,7 +389,7 @@ describe('Personal tracking', () => {
       { ...second, season: 2 },
     ];
     await render();
-    await click('More Options');
+    await openOptions();
     const picker = document.querySelector<HTMLSelectElement>(
       'select[name="season"]'
     )!;
@@ -282,7 +408,7 @@ describe('Personal tracking', () => {
   it('completes an aired season in one request without episode coordinates or playback fields', async () => {
     data.today = '2026-04-09';
     await render();
-    await click('More Options');
+    await openOptions();
     expect(document.querySelector('select[name="season"]')).not.toBeNull();
     await click('Mark Season Watched');
     expectCompletion({ mediaType: 'tv', tmdbId: 17, season: 1 });
@@ -292,7 +418,7 @@ describe('Personal tracking', () => {
     data.items[0].episodes = [{ ...first, watched: true }, second];
     data.items[0].nextEpisode = undefined;
     await render();
-    await click('More Options');
+    await openOptions();
     expect(document.querySelector('select[name="season"]')).not.toBeNull();
     expectReadOnlyProgress();
     await click('Log Rewatch');
@@ -321,7 +447,7 @@ describe('Personal tracking', () => {
     expect(document.body.textContent).toContain('Resume at 13:30');
     expect(document.querySelector('select[name="season"]')).toBeNull();
     expectReadOnlyProgress();
-    await click('More Options');
+    await openOptions(movie.title);
     expectReadOnlyProgress();
     await click('Close');
     await click('Mark Watched · The Island');
@@ -335,6 +461,7 @@ describe('Personal tracking', () => {
     expect(document.body.textContent).toContain('Next Episode · S1E1');
     expect(document.body.textContent).toContain('Now Watching · S1E2');
     expect(document.body.textContent).toContain('Resume at 7:36');
+    await reveal(series.title);
     await click('Mark S1E2 Watched · North Star');
     expectCompletion({ mediaType: 'tv', tmdbId: 17, season: 1, episode: 2 });
   });
@@ -343,6 +470,7 @@ describe('Personal tracking', () => {
     data.items[0].resumeEpisode = { ...first, positionSeconds: 451 };
     vi.mocked(axios.put).mockRejectedValueOnce(new Error('offline'));
     await render();
+    await reveal(series.title);
     await click('Mark S1E1 Watched · North Star');
     expect(notify).toHaveBeenCalledWith(expect.any(String), {
       appearance: 'error',
@@ -360,7 +488,7 @@ describe('Personal tracking', () => {
       data: { imported: 2, skipped: 1, fixture: true },
     });
     await render();
-    await click('More Options');
+    await openOptions();
     expect(document.body.textContent).toContain(
       'Streaming availability unknown in PT'
     );
@@ -411,7 +539,7 @@ describe('Personal tracking', () => {
     ];
     data.items[0].link = 'javascript:alert(1)';
     await render();
-    await click('More Options');
+    await openOptions();
     for (const text of [
       'Included Netflix',
       'Rent Prime',

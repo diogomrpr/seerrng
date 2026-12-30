@@ -54,7 +54,14 @@ import axios from 'axios';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Fragment,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { useIntl } from 'react-intl';
 import useSWR, { mutate } from 'swr';
 
@@ -70,6 +77,10 @@ interface TitleCardProps {
   summary?: string;
   year?: string;
   captionMeta?: string;
+  /** Optional actions for shelves without a request button. */
+  posterActions?: { primary: ReactNode; quick?: ReactNode };
+  /** Keep extra caption content inside the rating popover's anchor. */
+  children?: ReactNode;
   title: string;
   titleWeight?: 'regular';
   /** Development visual prototype only; never uses persisted membership. */
@@ -149,6 +160,8 @@ const TitleCard = ({
   summary,
   year,
   captionMeta,
+  posterActions,
+  children,
   title,
   titleWeight = 'regular',
   watchlistPreview = false,
@@ -808,7 +821,13 @@ const TitleCard = ({
     currentStatus !== MediaStatus.DELETED;
   const showTextOverlay =
     (!persius && showText) || !posterImage || showDetail || showRequestModal;
-  const showFullDetailOverlay = !posterImage || showDetail || showRequestModal;
+  const revealedActions =
+    showDetail && !requestable && currentStatus !== MediaStatus.BLOCKLISTED
+      ? posterActions
+      : undefined;
+  // Action shelves use the compact title to leave room for their controls.
+  const showFullDetailOverlay =
+    !revealedActions && (!posterImage || showDetail || showRequestModal);
   const requestLabel =
     isBook && preferredBookFormat
       ? intl.formatMessage(messages.requestBookFormat, {
@@ -875,6 +894,54 @@ const TitleCard = ({
   if (currentStatus === MediaStatus.BLOCKLISTED && !canManageBlocklist) {
     return null;
   }
+
+  // Use the vacant second slot on action posters to keep the watchlist
+  // control clear of the title on narrow shelves. Never displace a status.
+  const inlineWatchlist = revealedActions && !secondaryStatusBadge;
+  const watchlistControl = showDetail &&
+    currentStatus !== MediaStatus.BLOCKLISTED &&
+    canUseWatchlistActions &&
+    !watchlistPreview &&
+    user?.userType !== UserType.PLEX && (
+      <div data-poster-region="watchlist-slot">
+        <Tooltip
+          content={
+            toggleWatchlist
+              ? addWatchlistDescription
+              : removeWatchlistDescription
+          }
+        >
+          {toggleWatchlist ? (
+            <Button
+              aria-busy={isUpdating}
+              aria-label={addWatchlistDescription}
+              buttonType={'ghost'}
+              className="poster-control poster-control-icon"
+              buttonSize={'sm'}
+              disabled={isUpdating}
+              iconOnly
+              onClick={onClickWatchlistBtn}
+              onKeyDown={(event) => event.stopPropagation()}
+            >
+              <StarIcon data-icon-tone="accent" />
+            </Button>
+          ) : (
+            <Button
+              aria-busy={isUpdating}
+              aria-label={removeWatchlistDescription}
+              className="poster-control poster-control-icon"
+              buttonSize={'sm'}
+              disabled={isUpdating}
+              iconOnly
+              onClick={onClickDeleteWatchlistBtn}
+              onKeyDown={(event) => event.stopPropagation()}
+            >
+              <MinusCircleIcon />
+            </Button>
+          )}
+        </Tooltip>
+      </div>
+    );
 
   const watchedControl = watchedStatus && watchedStatus.watchedCount > 0 && (
     <div data-poster-region="watched-slot">
@@ -1048,6 +1115,7 @@ const TitleCard = ({
           }
         }}
         onMouseLeave={hideDetails}
+        aria-label={posterActions ? title : undefined}
         onClick={(event) => {
           if (
             event.target instanceof Element &&
@@ -1100,19 +1168,25 @@ const TitleCard = ({
                     />
                   )}
                 </div>
-                <div data-poster-region="status-slot">
-                  {primaryStatusBadge && (
-                    <StatusBadgeMini
-                      status={primaryStatusBadge.status}
-                      quality={primaryStatusBadge.quality}
-                      inProgress={primaryStatusBadge.inProgress}
-                      viewerHasRequestedCopy={
-                        primaryStatusBadge.viewerHasRequestedCopy
-                      }
-                      shrink
-                    />
-                  )}
-                </div>
+                {!primaryStatusBadge && revealedActions?.quick ? (
+                  <div data-poster-region="watched-slot">
+                    {revealedActions.quick}
+                  </div>
+                ) : (
+                  <div data-poster-region="status-slot">
+                    {primaryStatusBadge && (
+                      <StatusBadgeMini
+                        status={primaryStatusBadge.status}
+                        quality={primaryStatusBadge.quality}
+                        inProgress={primaryStatusBadge.inProgress}
+                        viewerHasRequestedCopy={
+                          primaryStatusBadge.viewerHasRequestedCopy
+                        }
+                        shrink
+                      />
+                    )}
+                  </div>
+                )}
               </div>
               <div data-poster-region="control-row">
                 {watchlistPreview ? (
@@ -1155,19 +1229,23 @@ const TitleCard = ({
                 ) : (
                   associationControls
                 )}
-                <div data-poster-region="status-slot">
-                  {secondaryStatusBadge && (
-                    <StatusBadgeMini
-                      status={secondaryStatusBadge.status}
-                      quality={secondaryStatusBadge.quality}
-                      inProgress={secondaryStatusBadge.inProgress}
-                      viewerHasRequestedCopy={
-                        secondaryStatusBadge.viewerHasRequestedCopy
-                      }
-                      shrink
-                    />
-                  )}
-                </div>
+                {inlineWatchlist ? (
+                  watchlistControl
+                ) : (
+                  <div data-poster-region="status-slot">
+                    {secondaryStatusBadge && (
+                      <StatusBadgeMini
+                        status={secondaryStatusBadge.status}
+                        quality={secondaryStatusBadge.quality}
+                        inProgress={secondaryStatusBadge.inProgress}
+                        viewerHasRequestedCopy={
+                          secondaryStatusBadge.viewerHasRequestedCopy
+                        }
+                        shrink
+                      />
+                    )}
+                  </div>
+                )}
               </div>
               {watchlistPreview && (
                 <div data-poster-region="control-row">
@@ -1186,54 +1264,13 @@ const TitleCard = ({
                 watchedControl
               )}
             </div>
-            {showDetail && currentStatus !== MediaStatus.BLOCKLISTED && (
-              <div data-poster-region="hover-actions">
-                <div>
-                  {canUseWatchlistActions &&
-                    !watchlistPreview &&
-                    user?.userType !== UserType.PLEX && (
-                      <div data-poster-region="watchlist-slot">
-                        <Tooltip
-                          content={
-                            toggleWatchlist
-                              ? addWatchlistDescription
-                              : removeWatchlistDescription
-                          }
-                        >
-                          {toggleWatchlist ? (
-                            <Button
-                              aria-busy={isUpdating}
-                              aria-label={addWatchlistDescription}
-                              buttonType={'ghost'}
-                              className="poster-control poster-control-icon"
-                              buttonSize={'sm'}
-                              disabled={isUpdating}
-                              iconOnly
-                              onClick={onClickWatchlistBtn}
-                              onKeyDown={(event) => event.stopPropagation()}
-                            >
-                              <StarIcon data-icon-tone="accent" />
-                            </Button>
-                          ) : (
-                            <Button
-                              aria-busy={isUpdating}
-                              aria-label={removeWatchlistDescription}
-                              className="poster-control poster-control-icon"
-                              buttonSize={'sm'}
-                              disabled={isUpdating}
-                              iconOnly
-                              onClick={onClickDeleteWatchlistBtn}
-                              onKeyDown={(event) => event.stopPropagation()}
-                            >
-                              <MinusCircleIcon />
-                            </Button>
-                          )}
-                        </Tooltip>
-                      </div>
-                    )}
+            {!inlineWatchlist &&
+              showDetail &&
+              currentStatus !== MediaStatus.BLOCKLISTED && (
+                <div data-poster-region="hover-actions">
+                  <div>{watchlistControl}</div>
                 </div>
-              </div>
-            )}
+              )}
           </div>
           <Transition
             as={Fragment}
@@ -1265,17 +1302,22 @@ const TitleCard = ({
                 href={detailHrefWithDiscoverContext}
                 as={detailAsWithDiscoverContext}
                 prefetch={false}
-                onClick={onOpen}
-                data-poster-region="detail-link"
-                data-poster-detail={showFullDetailOverlay ? 'full' : 'compact'}
-                data-poster-has-action={
-                  showFullDetailOverlay &&
-                  Boolean(
-                    canShowRequestButton ||
-                    sportarrRequestState ||
-                    magazineRequestState
-                  )
+                onClick={
+                  // The first tap on an always-visible title reveals the actions.
+                  posterActions && isTouch && !showDetail
+                    ? (event) => event.preventDefault()
+                    : onOpen
                 }
+                data-poster-region="detail-link"
+                title={posterActions ? title : undefined}
+                data-poster-detail={showFullDetailOverlay ? 'full' : 'compact'}
+                data-poster-has-action={Boolean(
+                  revealedActions?.primary ||
+                  (showFullDetailOverlay &&
+                    (canShowRequestButton ||
+                      sportarrRequestState ||
+                      magazineRequestState))
+                )}
               >
                 <div data-poster-region="copy-anchor">
                   <div data-poster-region="copy">
@@ -1347,7 +1389,9 @@ const TitleCard = ({
                     <ArrowDownTrayIcon />
                     <span>{requestLabel}</span>
                   </Button>
-                ) : null}
+                ) : (
+                  revealedActions?.primary
+                )}
               </div>
             </div>
           </Transition>
@@ -1372,6 +1416,7 @@ const TitleCard = ({
           )}
         </div>
       )}
+      {children}
       {!persius &&
         showDetail &&
         (mediaType === 'movie' ||

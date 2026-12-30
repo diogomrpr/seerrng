@@ -4,6 +4,7 @@ import PageErrorMessage from '@app/components/Common/PageErrorMessage';
 import PageTitle from '@app/components/Common/PageTitle';
 import { getFilterToggleButtonClass } from '@app/components/Discover/FilterPanel/CompactFilterSelect';
 import Slider from '@app/components/Slider';
+import useCardTextVisibility from '@app/hooks/useCardTextVisibility';
 import useToasts from '@app/hooks/useToasts';
 import { useUser } from '@app/hooks/useUser';
 import globalMessages from '@app/i18n/globalMessages';
@@ -31,12 +32,14 @@ import TrackingEntry from './TrackingEntry';
 const titleKey = ({ mediaType, tmdbId }: TrackingTitle) =>
   mediaType + '-' + tmdbId;
 const endpoint = '/api/v1/tracking';
-const views = ['overview', 'watchlist', 'calendar'] as const;
-const secondaryViews = [
+const views = [
+  { view: 'overview', label: messages.overview },
+  { view: 'watchlist', label: messages.watchlist },
+  { view: 'calendar', label: messages.calendar },
   { view: 'history', icon: ClockIcon, label: messages.history },
   { view: 'settings', icon: Cog6ToothIcon, label: globalMessages.settings },
 ] as const;
-type View = (typeof views)[number] | (typeof secondaryViews)[number]['view'];
+type View = (typeof views)[number]['view'];
 type Suggestion = TrackingDashboard['fixtures'][number];
 
 export default function Tracking() {
@@ -53,6 +56,7 @@ export default function Tracking() {
 function Dashboard({ userId, linked }: { userId?: number; linked: boolean }) {
   const intl = useIntl();
   const { addToast } = useToasts();
+  const { visibility } = useCardTextVisibility();
   const [view, setView] = useState<View>('overview');
   const [detail, setDetail] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -73,25 +77,7 @@ function Dashboard({ userId, linked }: { userId?: number; linked: boolean }) {
       <PageTitle title={title} />
       <div className="page-title-row">
         <h1 className="page-title">{title}</h1>
-        {data && userId && !isValidating && !busy ? (
-          <div className="app-filter-row">
-            {secondaryViews.map(({ view: value, icon: Icon, label }) => (
-              <Button
-                key={value}
-                iconOnly
-                title={intl.formatMessage(label)}
-                aria-label={intl.formatMessage(label)}
-                aria-pressed={value === view}
-                buttonType={value === view ? 'primary' : 'default'}
-                onClick={() => setView(value)}
-              >
-                <Icon aria-hidden="true" />
-              </Button>
-            ))}
-          </div>
-        ) : (
-          <PageStatus active={busy || isValidating || !userId} />
-        )}
+        <PageStatus active={busy || isValidating || !userId} />
       </div>
       {error && (
         <PageErrorMessage
@@ -184,6 +170,7 @@ function Dashboard({ userId, linked }: { userId?: number; linked: boolean }) {
     <TrackingCard
       key={titleKey(item)}
       item={item}
+      showText={visibility[item.mediaType] === 'always'}
       today={data.today}
       busy={busy}
       onUpdate={save}
@@ -222,20 +209,31 @@ function Dashboard({ userId, linked }: { userId?: number; linked: boolean }) {
   return (
     <>
       {header}
-      <div className="card-stack">
-        <div className="app-filter-row">
-          {views.map((value) => (
-            <button
-              key={value}
-              type="button"
-              className={getFilterToggleButtonClass(view === value)}
-              aria-pressed={value === view}
-              onClick={() => setView(value)}
-            >
-              {intl.formatMessage(messages[value])}
-            </button>
-          ))}
-        </div>
+      <div className={myTitles ? undefined : 'card-stack'}>
+        <nav className="app-filter-row" aria-label={title}>
+          {views.map((entry) => {
+            const active = view === entry.view;
+            const label = intl.formatMessage(entry.label);
+            const Icon = 'icon' in entry ? entry.icon : undefined;
+            return (
+              <button
+                key={entry.view}
+                type="button"
+                className={`${getFilterToggleButtonClass(active)} app-control-shadow-exempt app-filter-segment-focus`}
+                title={Icon ? label : undefined}
+                aria-label={Icon ? label : undefined}
+                aria-pressed={active}
+                onClick={() => setView(entry.view)}
+              >
+                {Icon ? (
+                  <Icon className="app-action-icon" aria-hidden="true" />
+                ) : (
+                  label
+                )}
+              </button>
+            );
+          })}
+        </nav>
         {selected && detail && (
           <TrackingDetails
             key={detail}

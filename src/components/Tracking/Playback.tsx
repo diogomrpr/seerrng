@@ -1,12 +1,13 @@
 import Badge from '@app/components/Common/Badge';
 import Button from '@app/components/Common/Button';
 import ThreeItemScroll from '@app/components/Common/ThreeItemScroll';
+import Tooltip from '@app/components/Common/Tooltip';
 import { ArrowUturnLeftIcon, CheckIcon } from '@heroicons/react/24/outline';
 import type {
   TrackingTitle,
   TrackingUpdate,
 } from '@server/interfaces/api/tracking';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useIntl } from 'react-intl';
 import messages from './messages';
 
@@ -28,6 +29,7 @@ const timestamp = (seconds: number) =>
 
 export function Episodes({ item, today, save }: PlaybackProps) {
   const intl = useIntl();
+  const seasonId = useId();
   const [season, setSeason] = useState(
     () =>
       item.resumeEpisode?.season ??
@@ -40,33 +42,37 @@ export function Episodes({ item, today, save }: PlaybackProps) {
   );
   return (
     <section className="card-stack">
-      <div className="app-filter-row">
-        <label className="card-table-heading">
+      <div>
+        <label className="card-table-heading" htmlFor={seasonId}>
           {intl.formatMessage(messages.episodes)}
-          <select
-            name="season"
-            value={season}
-            onChange={(event) => setSeason(Number(event.target.value))}
-          >
-            {[...new Set(item.episodes.map((entry) => entry.season))].map(
-              (number) => (
-                <option key={number} value={number}>
-                  {intl.formatMessage(messages.season, { season: number })}
-                </option>
-              )
-            )}
-          </select>
         </label>
-        {aired && episodes.some((entry) => !entry.watched) && (
-          <Button
-            buttonType="success"
-            buttonSize="sm"
-            onClick={() => save({ season, status: 'watched' })}
-          >
-            <CheckIcon aria-hidden="true" />
-            {intl.formatMessage(messages.markSeason)}
-          </Button>
-        )}
+        <div className="app-action-row" data-action-placement="leading">
+          <div>
+            <select
+              id={seasonId}
+              name="season"
+              value={season}
+              onChange={(event) => setSeason(Number(event.target.value))}
+            >
+              {[...new Set(item.episodes.map((entry) => entry.season))].map(
+                (number) => (
+                  <option key={number} value={number}>
+                    {intl.formatMessage(messages.season, { season: number })}
+                  </option>
+                )
+              )}
+            </select>
+          </div>
+          {aired && episodes.some((entry) => !entry.watched) && (
+            <Button
+              buttonType="success"
+              onClick={() => save({ season, status: 'watched' })}
+            >
+              <CheckIcon aria-hidden="true" />
+              {intl.formatMessage(messages.markSeason)}
+            </Button>
+          )}
+        </div>
       </div>
       <ThreeItemScroll
         key={season}
@@ -147,7 +153,12 @@ export function Episodes({ item, today, save }: PlaybackProps) {
   );
 }
 
-export function WatchedAction({ item, today, save }: PlaybackProps) {
+export function WatchedAction({
+  item,
+  today,
+  save,
+  busy,
+}: PlaybackProps & { busy: boolean }) {
   const intl = useIntl();
   const current = item.resumeEpisode ?? item.nextEpisode;
   if (item.mediaType === 'tv' && (!current?.airDate || current.airDate > today))
@@ -165,22 +176,27 @@ export function WatchedAction({ item, today, save }: PlaybackProps) {
         watched ? messages.markUnwatched : messages.markWatched
       );
   return (
-    <Button
-      buttonSize="sm"
-      buttonType={watched ? 'default' : 'success'}
-      iconOnly
-      title={action}
-      aria-label={`${action} · ${item.title}`}
-      onClick={() =>
-        save({ ...coordinate, status: watched ? 'planned' : 'watched' })
-      }
-    >
-      {watched ? (
-        <ArrowUturnLeftIcon aria-hidden="true" />
-      ) : (
-        <CheckIcon aria-hidden="true" />
-      )}
-    </Button>
+    <Tooltip content={action}>
+      <Button
+        buttonSize="sm"
+        className="poster-control poster-control-icon"
+        buttonType={watched ? 'default' : 'success'}
+        iconOnly
+        disabled={busy}
+        aria-label={`${action} · ${item.title}`}
+        onKeyDown={(event) => event.stopPropagation()}
+        onClick={(event) => {
+          event.stopPropagation();
+          save({ ...coordinate, status: watched ? 'planned' : 'watched' });
+        }}
+      >
+        {watched ? (
+          <ArrowUturnLeftIcon aria-hidden="true" />
+        ) : (
+          <CheckIcon aria-hidden="true" />
+        )}
+      </Button>
+    </Tooltip>
   );
 }
 
@@ -193,7 +209,7 @@ export default function Playback({ item }: { item: TrackingTitle }) {
     resume &&
     (resume.season !== next?.season || resume.episode !== next?.episode);
   return (
-    <>
+    <div className="card-spacing-before">
       {different && (
         <p className="card-table-value" data-wrap="true" title={resume.name}>
           {intl.formatMessage(messages.now, {
@@ -238,6 +254,6 @@ export default function Playback({ item }: { item: TrackingTitle }) {
           {intl.formatMessage(messages[item.status])}
         </Badge>
       )}
-    </>
+    </div>
   );
 }
