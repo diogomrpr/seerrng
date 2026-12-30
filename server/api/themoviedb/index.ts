@@ -39,6 +39,7 @@ import type {
   TmdbUpcomingMoviesResponse,
   TmdbWatchProviderDetails,
   TmdbWatchProviderRegion,
+  TmdbWatchProviders,
 } from './interfaces';
 
 export const MAX_TMDB_PAGE_RESULTS = 100;
@@ -169,14 +170,24 @@ const sanitizeTmdbVideo = (value: Record<string, unknown>) => {
   };
 };
 
-const sanitizeTmdbWatchProviderDetails = (value: Record<string, unknown>) => ({
-  display_priority: Number.isSafeInteger(value.display_priority)
-    ? (value.display_priority as number)
-    : undefined,
-  logo_path: boundedTmdbString(value.logo_path, 2000) || undefined,
-  provider_id: integerTmdbNumber(value.provider_id),
-  provider_name: boundedTmdbString(value.provider_name, 1000),
-});
+const sanitizeTmdbWatchOffers = (value: unknown): TmdbWatchProviderDetails[] =>
+  boundedTmdbRecords(value, MAX_TMDB_WATCH_PROVIDERS_PER_TYPE).flatMap(
+    (offer) => {
+      const id = integerTmdbNumber(offer.provider_id);
+      const name = boundedTmdbString(offer.provider_name, 1000).trim();
+      if (id <= 0 || !name) return [];
+      return [
+        {
+          display_priority: Number.isSafeInteger(offer.display_priority)
+            ? (offer.display_priority as number)
+            : undefined,
+          logo_path: boundedTmdbString(offer.logo_path, 2000) || undefined,
+          provider_id: id,
+          provider_name: name,
+        },
+      ];
+    }
+  );
 
 const sanitizeTmdbEpisode = (value: unknown) => {
   if (!isRecord(value)) return undefined;
@@ -197,12 +208,12 @@ const sanitizeTmdbEpisode = (value: unknown) => {
 
 const sanitizeTmdbWatchProviders = (
   value: unknown
-): Record<string, unknown> => {
+): { results: Record<string, TmdbWatchProviders> } => {
   if (!isRecord(value) || !isRecord(value.results)) {
     return { results: {} };
   }
 
-  const results: Record<string, unknown> = {};
+  const results: Record<string, TmdbWatchProviders> = {};
   for (const [region, rawProvider] of Object.entries(value.results).slice(
     0,
     MAX_TMDB_WATCH_PROVIDER_REGIONS
@@ -210,16 +221,18 @@ const sanitizeTmdbWatchProviders = (
     if (!isRecord(rawProvider)) {
       continue;
     }
+    const flatrate = sanitizeTmdbWatchOffers(rawProvider.flatrate);
     results[region.slice(0, 16)] = {
       link: boundedTmdbString(rawProvider.link, 2000),
-      buy: boundedTmdbRecords(
-        rawProvider.buy,
-        MAX_TMDB_WATCH_PROVIDERS_PER_TYPE
-      ).map(sanitizeTmdbWatchProviderDetails),
-      flatrate: boundedTmdbRecords(
-        rawProvider.flatrate,
-        MAX_TMDB_WATCH_PROVIDERS_PER_TYPE
-      ).map(sanitizeTmdbWatchProviderDetails),
+      buy: sanitizeTmdbWatchOffers(rawProvider.buy),
+      rent: sanitizeTmdbWatchOffers(rawProvider.rent),
+      flatrate,
+      // Discarded or truncated entries could include the viewer's subscription.
+      flatrateComplete:
+        rawProvider.flatrateComplete !== false &&
+        flatrate.length > 0 &&
+        Array.isArray(rawProvider.flatrate) &&
+        flatrate.length === rawProvider.flatrate.length,
     };
   }
 

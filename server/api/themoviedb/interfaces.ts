@@ -485,7 +485,10 @@ export interface TmdbNetwork {
 export interface TmdbWatchProviders {
   link?: string;
   buy?: TmdbWatchProviderDetails[];
+  rent?: TmdbWatchProviderDetails[];
   flatrate?: TmdbWatchProviderDetails[];
+  /** True when a nonempty subscription list survived validation without loss. */
+  flatrateComplete?: boolean;
 }
 
 export interface TmdbWatchProviderDetails {

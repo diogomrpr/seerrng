@@ -91,16 +91,28 @@ export const evaluateStreamingRequestPolicy = ({
   }
 
   const regionalAvailability = media['watch/providers']?.results?.[region];
-  if (!regionalAvailability) {
+  const offers = regionalAvailability?.flatrate;
+  if (!Array.isArray(offers) || offers.length === 0) {
     return undefined;
   }
 
-  const matchedProviders = (regionalAvailability.flatrate ?? []).filter(
-    (provider) => subscriptions.has(provider.provider_id)
+  const validOffers = offers.filter(
+    (offer) =>
+      Number.isSafeInteger(offer?.provider_id) &&
+      offer.provider_id > 0 &&
+      typeof offer.provider_name === 'string' &&
+      offer.provider_name.trim()
   );
-  const isAvailable = matchedProviders.length > 0;
+  const matchedProviders = validOffers.filter((provider) =>
+    subscriptions.has(provider.provider_id)
+  );
+  // A partial response can prove a match, but never rule one out.
   const conditionMatches =
-    policy.condition === 'available' ? isAvailable : !isAvailable;
+    policy.condition === 'available'
+      ? matchedProviders.length > 0
+      : regionalAvailability?.flatrateComplete === true &&
+        validOffers.length === offers.length &&
+        matchedProviders.length === 0;
 
   return conditionMatches
     ? {
