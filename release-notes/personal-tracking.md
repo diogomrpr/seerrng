@@ -6,4 +6,4 @@ action: none
 breaking: false
 ---
 
-My Tracking adds personal movie and episode progress, Continue Watching, watchlist release dates and regional streaming offers. An experimental read-only Plex import is available to linked users. Missing subscription data no longer qualifies as confirmed unavailability for request rules.
+Open My Tracking from the sidebar to mark movies, episodes or fully aired seasons watched. See the next episode, read-only resume positions, watchlist releases and regional offers. Linked users can try the experimental Plex import in My Tracking settings. Missing subscription data no longer counts as confirmed unavailability for request rules.

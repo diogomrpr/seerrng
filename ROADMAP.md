@@ -18,12 +18,21 @@ Open [My Tracking](http://127.0.0.1:15055/tracking) on this Mac. See the [usage 
 
 | Area | Implemented and tested | Limits and next step |
 | --- | --- | --- |
-| Local records | Per-user movie and episode state, dated history, manual season marking, rewatch, undo, ratings, favourites, statistics and resume offsets. Local watchlist stars are shared with the existing UI. | The UI displays 50 recent plays. Use the paged history endpoint for older entries. Add richer stats and date editing. |
-| Continue Watching | First gap in aired regular episodes, separate resume selection, automatic completion of ended shows with complete inventories, manual pause/drop. | Resume positions are informational. No external player control. Specials and non-TMDB orders need explicit mapping. |
+| Local records | Per-user movie and episode state, dated history, marking fully aired seasons watched, rewatch, undo, ratings, favourites and statistics. Local watchlist stars are shared with the existing UI. | The UI displays 50 recent plays. Use the paged history endpoint for older entries. Add richer stats. |
+| Continue Watching | First gap in regular episodes, separate resume selection, automatic completion of ended shows with complete inventories. Read-only playback positions and progress bars. | Manual viewing actions only record or correct completions. Preserve existing positions and API support for sync clients. No external player control. Specials and non-TMDB orders need explicit mapping. |
 | Plex | Read-only initial and repeat snapshot pulls, viewer-specific token and server checks, exact media matching, manual sync, optional periodic polling, retry and deduplication. No new credential copies. | Fixture tests only. A matching scanned library entry is required. TV libraries must explicitly use TMDB episode order. A flag without a date sets state without inventing a play. Full historical plays, webhook triggers and outbound sync are pending. |
 | Calendar | Agenda, week and month ranges for watchlist episodes and regional theatrical and digital dates. Current subscription filtering. Configurable zones and PT region. | TMDB-backed. No Radarr or Sonarr needed. No standalone season cards, subscription feed, reminders or verified streaming premieres yet. |
 | Availability | Live PT offers and TMDB links, separate included, rental and purchase labels. Reject incomplete evidence in the existing unavailability policy. | No direct provider links, departure detection, automatic requests from local video stars or availability notices. No consumer account sync is claimed. |
 | Clients | Full PWA dashboard, PT-PT and English controls and embedded Lumen link. Desktop Chromium and mobile WebKit checks. | No physical iPhone test. The loopback instance is only reachable on the Mac. Use HTTPS on a separately configured host for a future device and push-notification test. |
+
+### My Tracking interface review · 30 December 2026
+
+- The main sidebar places My Tracking after Series. In the native preview it is the fourth bottom shortcut on mobile. Requests is still in the mobile menu. Embedded Lumen has its own sidebar shortcut subject to the existing access checks. Standalone Lumen stays separate.
+- The overview uses SeerrNG's existing `Slider`, `TitleCard`, poster grid and action buttons. Use the checkmark for a movie or the current episode. Open **… More Options** for the scrollable episode list, season completion, offers, rating, favourite and watchlist. Sync and preview controls are under the gear. History and calendar share a portrait list layout. No new stylesheet or utility classes.
+- The web UI no longer accepts timestamps, playback positions or runtimes, or offers a manual playback status selector. It shows a date for manual completions. Existing stored positions, states and client API fields remain compatible. Plex can supply offsets when present. Its local preview uses samples. No live consumer streaming account sync has been verified.
+- Compared `ff4a55e11` with `29c27dea3` and `fe4af0950` together using the same PT profile. Inspect ignored `artifacts/tracking-review/{before,after}/` for screenshots at 1440 × 900 and 390 × 844. Checked `/tracking` overview and episodes, `/profile/watchlist` and `/discover/tv` in SeerrOrig, SeerrNGJ and PersiusNG. Also checked calendar, history and settings on the preview theme. Live discovery rankings can vary. The earlier fork comparison in `artifacts/comparison` predates these changes.
+- On the production build, Chrome passed 12 viewport widths from 320 to 1440 pixels. Mobile WebKit passed the iPhone 13 profile. Tested navigation, scrolling, season changes, future episodes, read-only offsets and offers. Verified keyboard focus and Escape in all three themes. On a disposable SQLite copy, marked and undid an episode, completed a season and movie, and verified the next episode and persisted results after reload. The requests contained no time or duration fields.
+- Passed production build, i18n, type checks, lint with existing warnings, 73 style tests, 51 tracking and policy tests, 7 dialog focus tests, 11 navigation and theme checks, 4 poster checks and 20 Lumen browser cases. Changed source passed formatting. The repository-wide check still reports 17 untouched files in `artifacts/tracking-review/formats.log`. Focused browser coverage excludes the full hosted Playwright and Cypress suites, installed PWA mode, physical devices and live Plex.
 
 ### Resume development on this Mac
 
@@ -41,7 +50,7 @@ pnpm build
 
 For a restart of a current build only the last command is needed. A fresh clone needs the Node and pnpm versions above and standard first-run setup. The personal profile and its login are deliberately absent from Git. Keep hot-reload SQLite on another directory because the development data source uses schema synchronization.
 
-### Verification record
+### Initial milestone verification before the interface review
 
 - Upgraded the isolated original production SQLite database. Tested schema creation, constraints, user deletion and rollback on in-memory SQLite. Also ran two up/down cycles through TypeORM with embedded PostgreSQL 19 (PGlite). This does not cover a networked PostgreSQL deployment.
 - Production build, translation checks and 73 UI contract checks passed. The focused run passed 185 tests across 18 suites. Separate upstream streaming request admission checks passed seven cases. Full upstream test matrix and Docker/ARM64 container runtime remain unverified.

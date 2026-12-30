@@ -1,14 +1,16 @@
 # My Tracking
 
-Open **More → My Tracking** in the full web app, or use the link on the embedded Lumen watchlist. The page lives at `/tracking`. In Portuguese, look for **O meu progresso**. Access follows the signed-in viewer's movie and TV categories and content restrictions. Administrators can still restrict non-admin users to Lumen.
+Choose **My Tracking** in the left sidebar, just below **Series**. On a phone, use the play icon in the bottom bar. The page lives at `/tracking`. In Portuguese, look for **O meu progresso**. Embedded Lumen also links to the page from its sidebar and watchlist. Access follows the signed-in viewer's movie and TV categories and content restrictions. Administrators can still restrict non-admin users to Lumen.
 
 ## Start tracking
 
-1. Search for a movie or series and star it. The existing local watchlist supplies the titles. This action does not submit a movie or TV request.
-2. Select **Mark Watched** on a movie, or open **Episodes** and choose a season. A quick action completes the displayed episode. Season completion marks only dated episodes already aired in your time zone. Specials and unaired episodes are excluded.
-3. **Edit Progress** takes a position and runtime in minutes and seconds. Use **Continue Watching** to see where you stopped. This saves the position for reference. It does not seek a streaming app to that point.
-4. **Next Episode** shows the first unwatched aired episode in regular TMDB order. A later in-progress episode remains available to resume separately. A returning show can be caught up without being complete. Automatic completion requires an ended or canceled show with a full watched inventory.
-5. Under **More Options**, pause or drop a title, mark a favourite or choose a rating from 1 to 10. **Log Rewatch** adds a play. **Mark Unwatched** corrects the latest completion. Removing a star stops calendar updates while maintaining previous local activity.
+1. Search for a movie or series and star it. The existing watchlist supplies the titles. Adding a star does not submit a movie or TV request.
+2. Tap the **checkmark** under a poster to mark a movie or the displayed episode watched. When a later episode has a resume point, the checkmark applies to **Now Watching**. **Next Episode** shows the first gap in regular TMDB order.
+3. For a different episode, open **… More Options** and choose a season under **Episodes**. You can mark any aired episode watched. **Mark Season Watched** appears when every listed episode has aired in your time zone and at least one remains unwatched. Specials are excluded.
+4. **Continue Watching** shows the next episode and any saved resume position. The app records the date when you mark something watched. There is no time to enter. Available Plex positions appear automatically after a sync. They are read-only and do not seek an external player.
+5. Use **Mark Unwatched** to undo a completion or **Log Rewatch** to add another play. A returning show can be caught up without being complete. Automatic completion requires an ended or canceled show with a full watched inventory.
+
+**More Options** also shows regional offers, your rating and your favourite and watchlist controls. Removing a star stops calendar updates while maintaining previous local activity.
 
 Recent History shows the latest 50 dated completions. Statistics count currently completed movies and episodes and all dated, non-undone plays within the loaded titles. The dashboard loads up to 100 titles and 60 regular seasons per title. A warning indicates an incomplete catalog. Refresh after a provider outage. Dated history is independently available through the API.
 
@@ -20,7 +22,7 @@ The calendar uses watchlisted titles and TMDB. No Radarr or Sonarr setup is requ
 
 ## Plex preview and real connections
 
-**Import from Plex** in the isolated preview uses sample activity only. Add Only Murders in the Building, Interstellar or Bad Monkey to try it. The other example titles have no simulated plays. A second pull should import zero unchanged records. The preview flag only takes effect on an explicitly loopback-bound server for local user 1 without a linked Plex identity or configured Plex machine ID.
+Open the gear in **My Tracking** and choose **Sync From Plex**. The isolated preview uses sample activity only. Add Only Murders in the Building, Interstellar or Bad Monkey to try it. The other example titles have no simulated plays. A second pull should import zero unchanged records. The preview flag only takes effect on an explicitly loopback-bound server for local user 1 without a linked Plex identity or configured Plex machine ID.
 
 The real adapter is experimental and tested with fixtures. On a separate normal instance, configure Plex and a library scan, link the viewer and use **Sync From Plex**. Enable polling in My Tracking settings if desired. Intervals are manual only, 1, 6, 12 or 24 hours. The existing Plex Watchlist timer checks which users are due. A failure retries after five minutes, doubling up to six hours. Manual sync does not require polling. Reconnect a revoked account through existing Plex settings.
 
@@ -39,13 +41,13 @@ See `/api-docs` and [the OpenAPI contract](../../seerr-api.yml). All routes use 
 | PUT /tracking/settings | Send timeZone and/or plexIntervalHours. Zero disables polling. |
 | POST /tracking/plex | Request a pull. Inspect imported, skipped and fixture. A concurrent sync returns 409. |
 
-For a position on the second episode, send the following JSON to the state endpoint.
+To mark the second episode watched, send this JSON to the state endpoint.
 
 ```json
-{"mediaType":"tv","tmdbId":107113,"season":1,"episode":2,"status":"watching","positionSeconds":622,"durationSeconds":2100}
+{"mediaType":"tv","tmdbId":107113,"season":1,"episode":2,"status":"watched"}
 ```
 
-For manual completion, send the same title coordinates with status `watched` and omit both playback fields. Supply an optional past `occurredAt` for a known viewing date. Keep the date distinct from the current correction time. A season-wide update omits episode. A title-level rating or favourite omits both season and episode. Invalid, foreign or unavailable selections fail without changing history.
+Manual actions in the web app omit `positionSeconds`, `durationSeconds` and `occurredAt`. The API retains these fields for existing clients and integrations with playback data. For a full season omit `episode`. For a movie, rating or favourite omit both `season` and `episode`. Invalid, foreign or unavailable selections fail without changing history.
 
 ## Sources and attribution
 
