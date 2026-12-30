@@ -1,14 +1,17 @@
-import { MediaType } from '@server/constants/media';
+import { MediaStatus, MediaType } from '@server/constants/media';
 import { getRepository } from '@server/datasource';
+import { Blocklist } from '@server/entity/Blocklist';
+import Media from '@server/entity/Media';
 import {
   TrackingPlay,
   TrackingPreferences,
-  type TrackingState,
+  TrackingState,
 } from '@server/entity/Tracking';
 import type { User } from '@server/entity/User';
 import { Watchlist } from '@server/entity/Watchlist';
 import type {
   TrackingDashboard,
+  TrackingDetailsResponse,
   TrackingId,
   TrackingTitle,
   TrackingUpdate,
@@ -18,6 +21,10 @@ import {
   mayAccessVideo,
 } from '@server/lib/mediaAccess';
 import { getSettings } from '@server/lib/settings';
+import {
+  getUserVideoMaturityPolicy,
+  hasVideoMaturityLimit,
+} from '@server/lib/videoMaturityPolicy';
 import { mapWithConcurrency } from '@server/utils/concurrency';
 import { In, LessThan } from 'typeorm';
 import { fetchTitle, localDay, offers, type CatalogTitle } from './catalog';
@@ -40,6 +47,31 @@ function regionFor(user: User) {
     getSettings().main.streamingRegion ||
     'PT'
   ).toUpperCase();
+}
+
+// Batch the local checks once per page. A blocklist entry can outlive
+// its media placeholder, and older libraries can have just a blocked status.
+async function trackingAccess(userId: number, titles: TrackingId[]) {
+  const where = {
+    tmdbId: In(titles.map((title) => title.tmdbId)),
+    mediaType: In([MediaType.MOVIE, MediaType.TV]),
+  };
+  const select = { tmdbId: true, mediaType: true };
+  const [policy, blocklist, media] = await Promise.all([
+    getUserVideoMaturityPolicy(userId),
+    getRepository(Blocklist).find({ where, select, loadEagerRelations: false }),
+    getRepository(Media).find({
+      where: { ...where, status: MediaStatus.BLOCKLISTED },
+      select,
+      loadEagerRelations: false,
+    }),
+  ]);
+  const blocked = new Set<string>();
+  for (const { mediaType, tmdbId } of [...blocklist, ...media]) {
+    if (mediaType === MediaType.MOVIE || mediaType === MediaType.TV)
+      blocked.add(titleKey({ mediaType, tmdbId }));
+  }
+  return { policy, blocked };
 }
 
 export async function trackedTitles(user: User) {
@@ -161,57 +193,19 @@ export function projectTitle(
   };
 }
 
-export async function dashboard(user: User): Promise<TrackingDashboard> {
-  const prefs = await trackingPreferences(user.id);
-  const today = localDay(prefs.timeZone);
-  const region = regionFor(user);
-  const subscriptions = user.settings?.streamingSubscriptionProviderIds ?? [];
-  const titles = await trackedTitles(user);
-  titles.sort((a, b) => lastActivity(b.states) - lastActivity(a.states));
-  let partial = titles.length > 100;
-  const calendar: TrackingDashboard['calendar'] = [];
-  const rows = await mapWithConcurrency(
-    titles.slice(0, 100),
-    4,
-    async (item) => {
-      try {
-        const meta = await fetchTitle(user, item, region);
-        if (!meta) return;
-        if (meta.incomplete) partial = true;
-        const title = projectTitle(
-          meta,
-          item.states,
-          item.inWatchlist,
-          today,
-          subscriptions
-        );
-        if (item.inWatchlist && title.status !== 'dropped') {
-          calendar.push(...meta.releases.filter((date) => date.date >= today));
-        }
-        return title;
-      } catch {
-        partial = true;
-        return;
-      }
-    }
-  );
-  const items = rows.filter((item): item is TrackingTitle => !!item);
+async function recentPlays(
+  userId: number,
+  items: (TrackingId & { title: string })[]
+) {
   const visible = new Map(items.map((item) => [titleKey(item), item.title]));
-  calendar.sort(
-    (a, b) =>
-      a.date.localeCompare(b.date) ||
-      a.title.localeCompare(b.title) ||
-      (a.episode ?? 0) - (b.episode ?? 0)
-  );
-  const playRepo = getRepository(TrackingPlay);
   const where = items.map(({ tmdbId, mediaType }) => ({
-    userId: user.id,
+    userId,
     mediaType,
     tmdbId,
     undone: false,
   }));
   const [recent, plays] = where.length
-    ? await playRepo.findAndCount({
+    ? await getRepository(TrackingPlay).findAndCount({
         where,
         order: { occurredAt: 'DESC', id: 'DESC' },
         take: 50,
@@ -226,6 +220,92 @@ export async function dashboard(user: User): Promise<TrackingDashboard> {
     occurredAt: play.occurredAt.toISOString(),
     source: play.source,
   }));
+  return { history, plays };
+}
+
+// Opening a detail page must not create tracking state or require a watchlist
+// entry. Authorize the title before reading the viewer's personal records.
+export async function trackingDetails(
+  user: User,
+  id: TrackingId
+): Promise<TrackingDetailsResponse | undefined> {
+  const region = regionFor(user);
+  const { policy, blocked } = await trackingAccess(user.id, [id]);
+  if (blocked.has(titleKey(id))) return;
+  const catalog = await fetchTitle(user, id, region, { policy });
+  if (!catalog) return;
+  const { mediaType, tmdbId } = id;
+  const [prefs, states, inWatchlist, recent] = await Promise.all([
+    trackingPreferences(user.id),
+    getRepository(TrackingState).findBy({ userId: user.id, tmdbId, mediaType }),
+    getRepository(Watchlist).exists({
+      where: {
+        requestedBy: { id: user.id },
+        tmdbId,
+        mediaType: mediaType === 'movie' ? MediaType.MOVIE : MediaType.TV,
+      },
+      loadEagerRelations: false,
+    }),
+    recentPlays(user.id, [catalog]),
+  ]);
+  const today = localDay(prefs.timeZone);
+  return {
+    item: projectTitle(
+      catalog,
+      states,
+      inWatchlist,
+      today,
+      user.settings?.streamingSubscriptionProviderIds ?? []
+    ),
+    today,
+    timeZone: prefs.timeZone,
+    region,
+    partial: catalog.incomplete,
+    ...recent,
+  };
+}
+
+export async function dashboard(user: User): Promise<TrackingDashboard> {
+  const prefs = await trackingPreferences(user.id);
+  const today = localDay(prefs.timeZone);
+  const region = regionFor(user);
+  const subscriptions = user.settings?.streamingSubscriptionProviderIds ?? [];
+  const titles = await trackedTitles(user);
+  titles.sort((a, b) => lastActivity(b.states) - lastActivity(a.states));
+  let partial = titles.length > 100;
+  const calendar: TrackingDashboard['calendar'] = [];
+  const page = titles.slice(0, 100);
+  const { policy, blocked } = await trackingAccess(user.id, page);
+  const rows = await mapWithConcurrency(page, 4, async (item) => {
+    try {
+      if (blocked.has(titleKey(item))) return;
+      const meta = await fetchTitle(user, item, region, { policy });
+      if (!meta) return;
+      if (meta.incomplete) partial = true;
+      const title = projectTitle(
+        meta,
+        item.states,
+        item.inWatchlist,
+        today,
+        subscriptions
+      );
+      if (item.inWatchlist && title.status !== 'dropped') {
+        calendar.push(...meta.releases.filter((date) => date.date >= today));
+      }
+      return title;
+    } catch {
+      partial = true;
+      return;
+    }
+  });
+  const items = rows.filter((item): item is TrackingTitle => !!item);
+  calendar.sort(
+    (a, b) =>
+      a.date.localeCompare(b.date) ||
+      a.title.localeCompare(b.title) ||
+      (a.episode ?? 0) - (b.episode ?? 0)
+  );
+  const { history, plays } = await recentPlays(user.id, items);
   const stats = {
     movies: items.filter(
       (i) => i.mediaType === 'movie' && i.status === 'watched'
@@ -252,19 +332,13 @@ export async function dashboard(user: User): Promise<TrackingDashboard> {
 export class TrackingInputError extends Error {}
 
 export async function updateTracking(user: User, update: TrackingUpdate) {
-  if (
-    !(await trackedTitles(user)).some(
-      (item) => titleKey(item) === titleKey(update)
-    )
-  )
-    throw new TrackingInputError();
-  const catalog = await fetchTitle(
-    user,
-    update,
-    regionFor(user),
-    update.season,
-    !!update.season
-  );
+  const { policy, blocked } = await trackingAccess(user.id, [update]);
+  if (blocked.has(titleKey(update))) throw new TrackingInputError();
+  const catalog = await fetchTitle(user, update, regionFor(user), {
+    onlySeason: update.season,
+    includeEpisodes: !!update.season,
+    policy,
+  });
   if (!catalog) throw new TrackingInputError();
   if (!update.season)
     return recordObservations(user.id, [{ ...update, source: 'manual' }]);
@@ -277,6 +351,14 @@ export async function updateTracking(user: User, update: TrackingUpdate) {
       e.airDate <= today
   );
   if (!selected.length || (!update.episode && catalog.incomplete))
+    throw new TrackingInputError();
+  // Never turn a full-season completion into a partial write for aired rows.
+  if (
+    !update.episode &&
+    update.status === 'watched' &&
+    (selected.length !== catalog.episodes.length ||
+      selected.some((row, i) => row.episode !== i + 1))
+  )
     throw new TrackingInputError();
   return recordObservations(
     user.id,
@@ -299,13 +381,21 @@ export async function playHistory(user: User, before?: number) {
     take: pageSize + 1,
   });
   const page = rows.slice(0, pageSize);
-  const visible = await mapWithConcurrency(page, 4, (row) =>
-    mayAccessVideo(
-      user,
-      row.mediaType === 'movie' ? MediaType.MOVIE : MediaType.TV,
-      row.tmdbId
-    )
-  );
+  const { policy, blocked } = await trackingAccess(user.id, page);
+  const visible = await mapWithConcurrency(page, 4, async (row) => {
+    if (blocked.has(titleKey(row))) return false;
+    const type = row.mediaType === 'movie' ? MediaType.MOVIE : MediaType.TV;
+    if (!hasVideoMaturityLimit(policy, type))
+      return mayAccessVideo(user, type, row.tmdbId);
+    try {
+      return !!(await fetchTitle(user, row, regionFor(user), {
+        includeEpisodes: false,
+        policy,
+      }));
+    } catch {
+      return false;
+    }
+  });
   return {
     items: page.flatMap((row, index) =>
       visible[index]

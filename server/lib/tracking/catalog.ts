@@ -16,6 +16,10 @@ import {
   isMediaTypeEnabledForUser,
   mayAccessVideo,
 } from '@server/lib/mediaAccess';
+import {
+  isVideoAllowedByMaturityPolicy,
+  type UserVideoMaturityPolicy,
+} from '@server/lib/videoMaturityPolicy';
 import { mapWithConcurrency } from '@server/utils/concurrency';
 
 export const localDay = (timeZone: string, now = new Date()) =>
@@ -185,8 +189,15 @@ export async function fetchTitle(
   user: User,
   id: TrackingId,
   region: string,
-  onlySeason?: number,
-  includeEpisodes = true
+  {
+    onlySeason,
+    includeEpisodes = true,
+    policy,
+  }: {
+    onlySeason?: number;
+    includeEpisodes?: boolean;
+    policy?: UserVideoMaturityPolicy;
+  } = {}
 ): Promise<CatalogTitle | undefined> {
   if (!isMediaTypeEnabledForUser(user, id.mediaType)) return;
   const tmdb = new TheMovieDb();
@@ -198,6 +209,7 @@ export async function fetchTitle(
   if (
     details.id !== id.tmdbId ||
     ('adult' in details && details.adult) ||
+    (policy && !isVideoAllowedByMaturityPolicy(details, type, policy)) ||
     !(await mayAccessVideo(user, type, id.tmdbId, details))
   )
     return;

@@ -80,3 +80,13 @@ export interface TrackingDashboard {
     source: string;
   })[];
 }
+
+export interface TrackingDetailsResponse {
+  item: TrackingTitle;
+  today: string;
+  timeZone: string;
+  region: string;
+  partial: boolean;
+  history: TrackingDashboard['history'];
+  plays: number;
+}

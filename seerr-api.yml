@@ -107,6 +107,64 @@ components:
         watched: { type: boolean }
         positionSeconds: { type: integer }
         durationSeconds: { type: integer }
+    TrackingTitle:
+      type: object
+      properties:
+        mediaType: { type: string, enum: [movie, tv] }
+        tmdbId: { type: integer }
+        title: { type: string }
+        posterPath: { type: string }
+        status: { type: string, enum: [planned, watching, paused, dropped, watched] }
+        positionSeconds: { type: integer }
+        durationSeconds: { type: integer }
+        inWatchlist: { type: boolean }
+        rating: { type: integer }
+        favourite: { type: boolean }
+        continueWatching: { type: boolean }
+        nextEpisode:
+          $ref: '#/components/schemas/TrackingEpisode'
+        resumeEpisode:
+          $ref: '#/components/schemas/TrackingEpisode'
+        episodes:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrackingEpisode'
+        providers:
+          type: array
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              kind: { type: string, enum: [subscription, rent, buy] }
+              subscribed: { type: boolean }
+        availabilityKnown: { type: boolean }
+        link: { type: string }
+    TrackingHistoryEntry:
+      type: object
+      properties:
+        mediaType: { type: string }
+        tmdbId: { type: integer }
+        title: { type: string }
+        season: { type: integer }
+        episode: { type: integer }
+        occurredAt: { type: string, format: date-time }
+        source: { type: string }
+    TrackingDetailsResponse:
+      type: object
+      required: [item, today, timeZone, region, partial, history, plays]
+      properties:
+        item:
+          $ref: '#/components/schemas/TrackingTitle'
+        today: { type: string, format: date }
+        timeZone: { type: string }
+        region: { type: string }
+        partial: { type: boolean }
+        history:
+          type: array
+          maxItems: 50
+          items:
+            $ref: '#/components/schemas/TrackingHistoryEntry'
+        plays: { type: integer, minimum: 0 }
     TrackingDashboard:
       type: object
       properties:
@@ -134,15 +192,7 @@ components:
         history:
           type: array
           items:
-            type: object
-            properties:
-              mediaType: { type: string }
-              tmdbId: { type: integer }
-              title: { type: string }
-              season: { type: integer }
-              episode: { type: integer }
-              occurredAt: { type: string, format: date-time }
-              source: { type: string }
+            $ref: '#/components/schemas/TrackingHistoryEntry'
         calendar:
           type: array
           items:
@@ -159,37 +209,7 @@ components:
         items:
           type: array
           items:
-            type: object
-            properties:
-              mediaType: { type: string, enum: [movie, tv] }
-              tmdbId: { type: integer }
-              title: { type: string }
-              posterPath: { type: string }
-              status: { type: string, enum: [planned, watching, paused, dropped, watched] }
-              positionSeconds: { type: integer }
-              durationSeconds: { type: integer }
-              inWatchlist: { type: boolean }
-              rating: { type: integer }
-              favourite: { type: boolean }
-              continueWatching: { type: boolean }
-              nextEpisode:
-                $ref: '#/components/schemas/TrackingEpisode'
-              resumeEpisode:
-                $ref: '#/components/schemas/TrackingEpisode'
-              episodes:
-                type: array
-                items:
-                  $ref: '#/components/schemas/TrackingEpisode'
-              providers:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    name: { type: string }
-                    kind: { type: string, enum: [subscription, rent, buy] }
-                    subscribed: { type: boolean }
-              availabilityKnown: { type: boolean }
-              link: { type: string }
+            $ref: '#/components/schemas/TrackingTitle'
     InterfaceThemeId:
       type: string
       maxLength: 48
@@ -20717,10 +20737,39 @@ paths:
                         source: { type: string }
         '400':
           $ref: '#/components/responses/ErrorResponse'
+  /tracking/{mediaType}/{tmdbId}:
+    get:
+      summary: Read personal tracking for a movie or series
+      description: Returns the viewer's current state and up to 50 dated plays, newest first. The plays count includes all dated plays except those undone. A partial response indicates incomplete episode metadata. Reading a title does not start tracking it or add it to the watchlist.
+      tags: [tracking]
+      parameters:
+        - in: path
+          name: mediaType
+          required: true
+          schema: { type: string, enum: [movie, tv] }
+        - in: path
+          name: tmdbId
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 1000000000 }
+      responses:
+        '200':
+          description: The authenticated viewer's title details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrackingDetailsResponse'
+        '400':
+          $ref: '#/components/responses/ErrorResponse'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+        '404':
+          $ref: '#/components/responses/ErrorResponse'
+        '503':
+          $ref: '#/components/responses/ErrorResponse'
   /tracking/state:
     put:
       summary: Update a tracked title, season or episode
-      description: Add the title via /watchlist first. For a season, omit episode to mark regular aired episodes. A new requestId is required for each rewatch. Reuse it on retries. Status planned on a watched movie or episode corrects the last completion.
+      description: Updates an accessible title without changing watchlist membership. Omit episode to complete a season only when all regular episodes are known, contiguous and aired. A new requestId is required for each rewatch. Reuse it on retries. Status planned on a watched movie or episode corrects the last completion.
       tags: [tracking]
       requestBody:
         required: true

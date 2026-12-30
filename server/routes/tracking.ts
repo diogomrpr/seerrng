@@ -1,6 +1,7 @@
 import {
   dashboard,
   playHistory,
+  trackingDetails,
   TrackingInputError,
   updateTracking,
 } from '@server/lib/tracking/dashboard';
@@ -13,6 +14,7 @@ import {
   syncPlex,
 } from '@server/lib/tracking/sync';
 import { UserMutationActorUnauthorizedError } from '@server/lib/userSecurityMutation';
+import { parsePositiveRouteId } from '@server/utils/routeId';
 import { Router, type ErrorRequestHandler } from 'express';
 import rateLimit from 'express-rate-limit';
 
@@ -76,6 +78,17 @@ router.get('/history', async (req, res) => {
   if (before !== undefined && (!Number.isSafeInteger(before) || before < 1))
     throw new TrackingInputError();
   res.json(await playHistory(req.user!, before));
+});
+router.get('/:mediaType/:tmdbId', async (req, res) => {
+  const { mediaType } = req.params;
+  const tmdbId = parsePositiveRouteId(req.params.tmdbId, 1_000_000_000);
+  if ((mediaType !== 'movie' && mediaType !== 'tv') || !tmdbId)
+    return res
+      .status(400)
+      .json({ message: 'Missing or invalid media identifier' });
+  const details = await trackingDetails(req.user!, { mediaType, tmdbId });
+  if (!details) return res.status(404).json({ message: 'Media not found.' });
+  res.json(details);
 });
 router.use(handleError);
 export default router;
