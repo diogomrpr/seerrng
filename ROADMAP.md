@@ -41,6 +41,14 @@ SEERRNG_TEST_PORT=15060 /usr/local/bin/docker --context orbstack compose \
   up -d --no-deps --no-build --pull never --wait --wait-timeout 200 seerrng
 ```
 
+## Media services on the Mac mini · 30 December 2026
+
+- Completed setup on the isolated HTTPS instance. The Plex server identity matched the existing deployment and the owner's account could enumerate both selected libraries. Enabled the same movie and TV libraries. No users or browser sessions were copied.
+- Configured one default Radarr and one default Sonarr via SeerrNG's settings API. The new project uses the existing published ports because the containers are on separate Docker networks. Both connection tests passed before saving and again after reading back the saved settings. Kept the original quality profiles, root folders and search preferences. No content requests or test downloads were made.
+- The existing Radarr and Sonarr installations already manage indexers through Jackett and downloads through qBittorrent. Bazarr has both services enabled. No direct download client credentials were added to SeerrNG. A connection test does not verify end-to-end acquisition.
+- One full Plex metadata scan completed across both libraries. One movie lacked a usable TMDB identifier. Search for `Failed to process Plex media` in the administrator logs and check the Plex match before rescanning. A recent scan's `lastScan` timestamp alone does not establish full coverage. The TV library explicitly uses `tmdbAiring`, so the TV episode order in SeerrNG was set to TMDB without changing Plex.
+- The MacBook confirmed `initialized=true`, no pending restart and HTTPS readiness 204. The main URL opened the app and an unauthenticated visit to `/tracking` led to sign-in. Personal Plex watch history import remains separate from the library scan.
+
 ## Milestone 1 — local review
 
 After starting the local previews, open [My Tracking](http://127.0.0.1:15059/tracking), [Interstellar](http://127.0.0.1:15059/movie/157336) or [Bad Monkey](http://127.0.0.1:15059/tv/130853) on this Mac. Compare with the [previous title page](http://127.0.0.1:15057/tv/130853). The previews started with the same examples and save changes independently. See the [usage and API guide](docs/using-seerr/personal-tracking.md), [OpenAPI](seerr-api.yml) and [local API explorer](http://127.0.0.1:15059/api-docs). Use a separate config directory for any live deployment.
