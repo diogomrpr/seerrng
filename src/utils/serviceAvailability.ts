@@ -155,6 +155,12 @@ export const isOptionalCatalogPathEnabled = (
 ): boolean => {
   // Navigation can select a format without changing the catalog's availability.
   const path = href.split(/[?#]/, 1)[0];
+  if (path === '/tracking') {
+    return (
+      isConfiguredMediaCategoryEnabled('movie', availability) ||
+      isConfiguredMediaCategoryEnabled('tv', availability)
+    );
+  }
   if (path === '/swipe' || path.startsWith('/swipe/')) {
     return availability.swipeEnabled !== false;
   }

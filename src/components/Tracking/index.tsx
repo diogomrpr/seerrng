@@ -1,0 +1,433 @@
+import Button from '@app/components/Common/Button';
+import { PageStatus } from '@app/components/Common/LoadingSpinner';
+import PageErrorMessage from '@app/components/Common/PageErrorMessage';
+import PageTitle from '@app/components/Common/PageTitle';
+import { getFilterToggleButtonClass } from '@app/components/Discover/FilterPanel/CompactFilterSelect';
+import useToasts from '@app/hooks/useToasts';
+import { useUser } from '@app/hooks/useUser';
+import globalMessages from '@app/i18n/globalMessages';
+import { createBrowserActionId } from '@app/utils/browserActionId';
+import {
+  ArrowPathIcon,
+  ClockIcon,
+  Cog6ToothIcon,
+} from '@heroicons/react/24/outline';
+import type {
+  TrackingDashboard,
+  TrackingTitle,
+  TrackingUpdate,
+} from '@server/interfaces/api/tracking';
+import axios from 'axios';
+import Link from 'next/link';
+import { useRef, useState } from 'react';
+import { useIntl } from 'react-intl';
+import useSWR from 'swr';
+import messages from './messages';
+import PersonalCalendar from './PersonalCalendar';
+import TrackingCard from './TrackingCard';
+
+const endpoint = '/api/v1/tracking';
+const views = ['overview', 'watchlist', 'calendar'] as const;
+const secondaryViews = [
+  { view: 'history', icon: ClockIcon, label: messages.history },
+  { view: 'settings', icon: Cog6ToothIcon, label: globalMessages.settings },
+] as const;
+type View = (typeof views)[number] | (typeof secondaryViews)[number]['view'];
+type Suggestion = TrackingDashboard['fixtures'][number];
+
+export default function Tracking() {
+  const { user } = useUser();
+  return (
+    <Dashboard
+      key={user?.id}
+      userId={user?.id}
+      linked={Boolean(user?.plexId)}
+    />
+  );
+}
+
+function Dashboard({ userId, linked }: { userId?: number; linked: boolean }) {
+  const intl = useIntl();
+  const { addToast } = useToasts();
+  const [view, setView] = useState<View>('overview');
+  const [busy, setBusy] = useState(false);
+  const writing = useRef(false);
+  const { data, error, mutate, isValidating } = useSWR<TrackingDashboard>(
+    userId ? [endpoint, userId] : null,
+    async () => (await axios.get<TrackingDashboard>(endpoint)).data,
+    { revalidateOnMount: true, revalidateOnFocus: true }
+  );
+  const title = intl.formatMessage(messages.title);
+  const refresh = {
+    onClick: () => mutate(),
+    tooltip: intl.formatMessage(messages.retry),
+    busy: isValidating || busy,
+  };
+  const header = (
+    <>
+      <PageTitle title={title} />
+      <div className="page-title-row">
+        <h1 className="page-title">{title}</h1>
+        {data && !busy && !isValidating && userId ? (
+          <div className="app-filter-row">
+            {secondaryViews.map(({ view: value, icon: Icon, label }) => (
+              <Button
+                key={value}
+                iconOnly
+                title={intl.formatMessage(label)}
+                aria-pressed={value === view}
+                buttonType={value === view ? 'primary' : 'default'}
+                onClick={() => setView(value)}
+              >
+                <Icon aria-hidden="true" />
+                <span className="visually-hidden">
+                  {intl.formatMessage(label)}
+                </span>
+              </Button>
+            ))}
+          </div>
+        ) : (
+          <PageStatus active={busy || isValidating || !userId} />
+        )}
+      </div>
+      {error && (
+        <PageErrorMessage
+          title={intl.formatMessage(messages.loadError)}
+          retry={refresh}
+        />
+      )}
+      {!error && data?.partial && (
+        <PageErrorMessage
+          severity="warning"
+          title={intl.formatMessage(messages.partial)}
+          retry={refresh}
+        />
+      )}
+    </>
+  );
+  if (!data) return header;
+
+  const preview = data.fixtures.length > 0;
+  const canSync = preview || linked;
+  const suggestions = data.fixtures.filter(
+    (entry) =>
+      !data.items.some(
+        (item) =>
+          item.mediaType === entry.mediaType &&
+          item.tmdbId === entry.tmdbId &&
+          item.inWatchlist
+      )
+  );
+  const write = async (
+    action: () => Promise<unknown>,
+    failure = messages.saveError
+  ) => {
+    if (writing.current || !userId) return;
+    writing.current = true;
+    setBusy(true);
+    try {
+      await action();
+    } catch {
+      addToast(intl.formatMessage(failure), { appearance: 'error' });
+    } finally {
+      // Refresh even after a lost response. Never replay a mutation on retry.
+      try {
+        await mutate();
+      } finally {
+        writing.current = false;
+        setBusy(false);
+      }
+    }
+  };
+  const sync = () =>
+    write(async () => {
+      const { data: result } = await axios.post<{
+        imported: number;
+        skipped: number;
+        fixture: boolean;
+      }>(endpoint + '/plex');
+      addToast(
+        intl.formatMessage(
+          result.fixture ? messages.sampleResult : messages.syncResult,
+          {
+            imported: result.imported,
+            skipped: result.skipped,
+          }
+        ),
+        { appearance: 'success' }
+      );
+    }, messages.syncFailed);
+  const save = (update: TrackingUpdate) =>
+    write(() =>
+      axios.put(endpoint + '/state', {
+        ...update,
+        requestId: createBrowserActionId(),
+      })
+    );
+  const add = ({ mediaType, tmdbId, title }: Suggestion) =>
+    write(() => axios.post('/api/v1/watchlist', { mediaType, tmdbId, title }));
+  const toggle = (item: TrackingTitle) =>
+    item.inWatchlist
+      ? write(() =>
+          axios.delete(
+            `/api/v1/watchlist/${item.tmdbId}?mediaType=${item.mediaType}`
+          )
+        )
+      : add(item);
+
+  const shelf = (name: string, items: TrackingTitle[], empty?: string) => {
+    if (!items.length && !empty) return null;
+    return (
+      <section aria-label={name}>
+        <div className="slider-header">
+          <h2 className="page-heading">{name}</h2>
+        </div>
+        {items.length > 0 ? (
+          <ul className="cards-horizontal">
+            {items.map((item) => (
+              <li key={`${item.mediaType}-${item.tmdbId}`}>
+                <TrackingCard
+                  item={item}
+                  today={data.today}
+                  region={data.region}
+                  busy={busy}
+                  onUpdate={save}
+                  onWatchlistChange={toggle}
+                />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="card-subheading">{empty}</p>
+        )}
+      </section>
+    );
+  };
+  const formatInstant = (value: string) =>
+    intl.formatDate(value, {
+      timeZone: data.timeZone,
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    });
+  const myTitles = view === 'overview' || view === 'watchlist';
+  return (
+    <>
+      {header}
+      <div className="card-stack">
+        <div className="app-filter-row">
+          {views.map((value) => (
+            <button
+              key={value}
+              type="button"
+              className={getFilterToggleButtonClass(view === value)}
+              aria-pressed={value === view}
+              onClick={() => setView(value)}
+            >
+              {intl.formatMessage(messages[value])}
+            </button>
+          ))}
+          {canSync && (
+            <Button
+              buttonType="primary"
+              disabled={busy}
+              onClick={() => void sync()}
+            >
+              <ArrowPathIcon aria-hidden="true" />
+              {intl.formatMessage(messages.sync)}
+            </Button>
+          )}
+        </div>
+        {preview && (
+          <p className="card-subheading">{intl.formatMessage(messages.demo)}</p>
+        )}
+        {data.plexError && (
+          <PageErrorMessage title={intl.formatMessage(messages.syncFailed)} />
+        )}
+        {myTitles && (
+          <>
+            {view === 'overview' &&
+              shelf(
+                intl.formatMessage(messages.continueWatching),
+                data.items.filter((item) => item.continueWatching),
+                intl.formatMessage(messages.start)
+              )}
+            {shelf(
+              intl.formatMessage(messages.watchlist),
+              data.items.filter(
+                (item) =>
+                  item.inWatchlist &&
+                  (view === 'watchlist' || !item.continueWatching)
+              ),
+              view === 'watchlist' || !data.items.length
+                ? intl.formatMessage(messages.addHint)
+                : undefined
+            )}
+            {view === 'overview' &&
+              shelf(
+                intl.formatMessage(messages.otherTitles),
+                data.items.filter(
+                  (item) => !item.inWatchlist && !item.continueWatching
+                )
+              )}
+            {suggestions.length > 0 && (
+              <div className="app-action-row" data-action-placement="leading">
+                {suggestions.map((item) => (
+                  <Button
+                    key={`${item.mediaType}-${item.tmdbId}`}
+                    disabled={busy}
+                    onClick={() => void add(item)}
+                  >
+                    {intl.formatMessage(messages.addTitle, {
+                      title: item.title,
+                    })}
+                  </Button>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+        {view === 'calendar' && <PersonalCalendar data={data} />}
+        {view === 'history' && (
+          <section className="card-stack">
+            <h2 className="page-heading">
+              {intl.formatMessage(messages.history)}
+            </h2>
+            <p className="card-subheading">
+              {intl.formatMessage(messages.stats, data.stats)}
+            </p>
+            {!data.history.length && (
+              <p className="card-body-text">
+                {intl.formatMessage(messages.noHistory)}
+              </p>
+            )}
+            <ol className="card-list">
+              {data.history.map(
+                ({
+                  title,
+                  mediaType,
+                  tmdbId,
+                  season,
+                  episode,
+                  occurredAt,
+                  source,
+                }) => (
+                  <li
+                    key={[
+                      mediaType,
+                      tmdbId,
+                      season,
+                      episode,
+                      occurredAt,
+                      source,
+                    ].join('-')}
+                    className="app-card-sub card-layout refreshed-inset-surface"
+                  >
+                    <h3 className="card-title catalog-item-title">
+                      <Link href={`/${mediaType}/${tmdbId}`} prefetch={false}>
+                        {title}
+                      </Link>
+                      {episode &&
+                        intl.formatMessage(messages.episode, {
+                          season,
+                          episode,
+                        })}
+                    </h3>
+                    <p className="card-subheading">
+                      <time dateTime={occurredAt}>
+                        {formatInstant(occurredAt)}
+                      </time>{' '}
+                      ·{' '}
+                      {source === 'manual'
+                        ? intl.formatMessage(messages.manualEntry)
+                        : source === 'fixture'
+                          ? intl.formatMessage(messages.fixture)
+                          : intl.formatMessage(messages.plexEntry)}
+                    </p>
+                  </li>
+                )
+              )}
+            </ol>
+          </section>
+        )}
+        {view === 'settings' && (
+          <form
+            className="app-card-main card-layout refreshed-card-surface card-stack"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const values = new FormData(event.currentTarget);
+              void write(async () => {
+                await axios.put(endpoint + '/settings', {
+                  timeZone: String(values.get('timeZone')).trim(),
+                  ...(!preview &&
+                    linked && {
+                      plexIntervalHours: Number(values.get('interval')),
+                    }),
+                });
+                addToast(intl.formatMessage(messages.settingsSaved), {
+                  appearance: 'success',
+                });
+              });
+            }}
+          >
+            <h2 className="page-heading">
+              {intl.formatMessage(globalMessages.settings)}
+            </h2>
+            <p className="card-subheading">
+              <Link href="/profile/settings">
+                {intl.formatMessage(messages.region)} · {data.region}
+              </Link>
+            </p>
+            {data.plexLastSync && (
+              <p className="card-subheading">
+                {intl.formatMessage(messages.lastSync, {
+                  date: formatInstant(data.plexLastSync),
+                })}
+              </p>
+            )}
+            <fieldset
+              disabled={busy}
+              className="app-action-row"
+              data-action-placement="leading"
+            >
+              <label className="card-table-heading">
+                {intl.formatMessage(messages.zone)}
+                <input
+                  type="text"
+                  name="timeZone"
+                  required
+                  defaultValue={data.timeZone}
+                />
+              </label>
+              {canSync ? (
+                <label className="card-table-heading">
+                  {intl.formatMessage(messages.schedule)}
+                  <select
+                    name="interval"
+                    disabled={preview}
+                    defaultValue={preview ? 0 : data.plexIntervalHours}
+                  >
+                    <option value="0">
+                      {intl.formatMessage(messages.manual)}
+                    </option>
+                    {[1, 6, 12, 24].map((hours) => (
+                      <option key={hours} value={hours}>
+                        {intl.formatMessage(messages.hours, { hours })}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : (
+                <Link href="/profile/settings/linked-accounts">
+                  {intl.formatMessage(messages.linkPlex)}
+                </Link>
+              )}
+              <Button type="submit" buttonType="primary">
+                {intl.formatMessage(globalMessages.save)}
+              </Button>
+            </fieldset>
+          </form>
+        )}
+      </div>
+    </>
+  );
+}

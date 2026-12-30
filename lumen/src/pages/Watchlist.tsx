@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api, artUrl, bookArt, tmdbImg } from '../api';
-import { useAuth } from '../auth';
+import { isAdministrator, useAuth } from '../auth';
 import { Cover } from '../components/cards';
 import { CategorySettingsNote, ServiceNote } from '../components/extra';
 import { useToast } from '../components/toast';
+import { embedded } from '../deployment';
 import {
   createDiscoverNavigationContextId,
   storeDiscoverNavigationContext,
@@ -12,7 +13,7 @@ import {
 } from '../discoverNavigation';
 import { friendlyError } from '../errors';
 import { musicAccess, useExtras } from '../extras';
-import { useApi } from '../hooks';
+import { useApi, usePublicSettings } from '../hooks';
 import { useLumenLocale } from '../i18n';
 
 const MEDIA_LABELS = {
@@ -408,7 +409,8 @@ export default function Watchlist({
   discover?: boolean;
   targetUserId?: number;
 }) {
-  const { user } = useAuth();
+  const { user, previewing } = useAuth();
+  const publicSettings = usePublicSettings();
   const extras = useExtras();
   const { t } = useLumenLocale();
   const [params, setParams] = useSearchParams();
@@ -492,6 +494,16 @@ export default function Watchlist({
                 ? t('lumen.watchlist.personalTitle', 'Personal Watchlist')
                 : t('lumen.watchlist.discoverTitle', 'Discover Watchlist')}
             </Link>
+            {embedded &&
+              !previewing &&
+              publicSettings &&
+              (!publicSettings.lockLumenForNonAdmins ||
+                isAdministrator(user.permissions)) &&
+              (mediaTypes.includes('movie') || mediaTypes.includes('tv')) && (
+                <a className="chip" href="/tracking">
+                  {t('components.Layout.Sidebar.tracking', 'My Tracking')}
+                </a>
+              )}
           </div>
         )}
       </header>

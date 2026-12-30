@@ -157,6 +157,7 @@ export const messages = {
   'components.Layout.Sidebar.requests': 'Pedidos',
   'components.Layout.Sidebar.share': 'Partilhar e identificar',
   'components.Layout.Sidebar.swipe': 'Deslizar',
+  'components.Layout.Sidebar.tracking': 'O meu progresso',
   'components.Layout.Sidebar.users': 'Utilizadores',
   'components.Layout.Sidebar.watchSessions': 'Sessões de visualização',
   'components.Layout.Sidebar.you': 'Você',

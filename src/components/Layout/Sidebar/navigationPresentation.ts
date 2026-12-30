@@ -14,7 +14,7 @@ export const getPersiusNavigationSections = (
     'audiobooks',
     'book-recommendations',
   ];
-  const personal = ['requests', 'swipe', 'share', 'calendar'];
+  const personal = ['tracking', 'requests', 'swipe', 'share', 'calendar'];
   const categorySections = sections.filter(
     ({ id }) => id === 'music' || id === 'games'
   );

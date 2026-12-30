@@ -144,6 +144,7 @@ export const messages = {
   'components.Layout.Sidebar.requests': 'Requests',
   'components.Layout.Sidebar.share': 'Share & Identify',
   'components.Layout.Sidebar.swipe': 'Swipe',
+  'components.Layout.Sidebar.tracking': 'My Tracking',
   'components.Layout.Sidebar.users': 'User List',
   'components.Layout.Sidebar.watchSessions': 'Watch Sessions',
   'components.Layout.Sidebar.you': 'You',

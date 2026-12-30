@@ -10,6 +10,22 @@ import {
 } from './serviceAvailability';
 
 describe('isOptionalCatalogPathEnabled', () => {
+  it('shows personal tracking when either video category is enabled', () => {
+    for (const movie of [false, true]) {
+      for (const tv of [false, true]) {
+        strictEqual(
+          isOptionalCatalogPathEnabled('/tracking', {
+            musicEnabled: false,
+            booksEnabled: false,
+            comicsEnabled: false,
+            enabledMediaCategories: { movie, tv },
+          }),
+          movie || tv
+        );
+      }
+    }
+  });
+
   it('hides optional catalogs without a configured backend service', () => {
     const availability = {
       musicEnabled: false,

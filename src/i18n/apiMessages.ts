@@ -572,6 +572,7 @@ export const apiMessages: Record<
   m245d99a2838389d6ed7e: 'Sportarr events are unavailable. Try again shortly.',
   m24600236fd939910d8d7:
     'No usable edition is available from the connected book service. Check the requested edition and the service catalog or acquisition sources, then retry when they are ready.',
+  m246653eb74c6972057ce: 'Tracking data is temporarily unavailable.',
   m246b582278c64345450e:
     'Import an IMDb CSV export containing valid title IDs.',
   m2470a32ffcdd76a64511: 'DroppedNeedle is not configured.',
@@ -870,6 +871,7 @@ export const apiMessages: Record<
   m3846221d066e0ac832ef: 'Notification outbox is full.',
   m38574aa303eb7c273ff8:
     'Book series metadata is unavailable. Please try again later.',
+  m38711477cc87c6108705: 'Sign in again before updating tracking.',
   m387eb085563e76c053b4:
     'Selected Bookshelf server is not configured for ebook.',
   m388e8f6e07b16e5f870d: 'Book ID is invalid.',
@@ -1373,6 +1375,7 @@ export const apiMessages: Record<
     'The selected theme install target is not a directory.',
   m5609abb585f6b2cfe4c4: 'Effort must be low, medium, or high.',
   m560c1e7c20548f869fdd: 'Sign in again before viewing the calendar.',
+  m561617bcca00e5f6d901: 'The configured Plex server could not be verified.',
   m5629e77b46791f556f28: 'Invalid Retrom address.',
   m565339bc4d33d72817b5: 'OK',
   m56758a5c48b52b63f268:
@@ -1470,6 +1473,7 @@ export const apiMessages: Record<
   m5be591bd25de1ced51ac: 'tls.mode must be a string.',
   m5c0fd1f24491513a434c:
     'The selected Bookshelf server is configured for ebook requests, not ebook requests.',
+  m5c49b876036e58a1ebec: 'Plex playback metadata could not be read.',
   m5c4b5b56b8aeab89bc10: 'Password must be at least 8 characters long.',
   m5c629e90500e4f6c506b: 'Failed to initiate quick connect.',
   m5c746affbfb955a248d1: 'invalid pack',
@@ -1714,6 +1718,7 @@ export const apiMessages: Record<
   m6aa6fb57c2c4a79212f9: 'Aurral could not be reached.',
   m6aa8fe20079cdf029def: 'Artist image not found.',
   m6aceffd846c45a8caa79: 'Notification outbox payload exceeds maximum size.',
+  m6ad662ecce4b68803f30: 'Invalid tracking update.',
   m6ae9e8d54f09a1739ee9: 'is4k must be a boolean.',
   m6aee69fefffa7c22da31: 'The AI provider rejected the API key.',
   m6afaedd86549c9395ef4: 'Whisparr does not support a 4K service type.',
@@ -2063,6 +2068,7 @@ export const apiMessages: Record<
     'Choose Grimmory or BookOrbit as the preferred reader service.',
   m7ffa450bc0706b9f052c:
     '[Readarr] Failed to retrieve pending Chaptarr import {value0}: {value1}',
+  m8009cb210e38749c514a: 'Configure Plex before syncing playback.',
   m8011d5f2181c0713e07e: 'Hardcover could not validate this token.',
   m801ae6656689eaf8c14b: 'The Swipe card is invalid.',
   m80236da9278bec5358ff: 'Affected seasons must not contain duplicates.',
@@ -2246,6 +2252,7 @@ export const apiMessages: Record<
   m8bf4f260e2d8ebd2fa8e: 'Sportarr league poster not found.',
   m8c03fe30a39259404ea1: 'Streaming slider provider id is invalid.',
   m8c083c07f04152e9c643: 'Audiobookshelf returned an invalid download queue.',
+  m8c0bdc91eb4edb076aa7: 'Plex configuration changed during sync.',
   m8c1f7e5fca21f8c819d5:
     'Set the SeerrNG application URL before connecting Spotify.',
   m8c45d56a622eddb64e77: 'externalUrl must be a valid HTTP URL.',
@@ -2444,6 +2451,7 @@ export const apiMessages: Record<
   m9aa12d6ba1cebc834ab3: 'Provided URL is not a Jellyfin avatar.',
   m9aaeccff556dc5565ac2:
     'Configure and enable IPTV Tunerr before connecting Sportarr.',
+  m9abcdb61c9f3ff57bc54: 'Link a Plex account before syncing playback.',
   m9abda65fa34833c567cb: 'endpoint must be an HTTPS URL.',
   m9ad1da2343e221f39600: 'Hardcover GraphQL returned no data',
   m9af211329b2fc82e5efe: 'account',
@@ -2490,6 +2498,7 @@ export const apiMessages: Record<
   m9da63f521210ba42de57: 'Unable to retrieve upcoming movies.',
   m9da8bdab3d45842884b6: 'Quick Connect is not available during initial setup.',
   m9db188145c7889149b72: 'Invalid catalog item identifier.',
+  m9db9f99ecd4f4c30b2e3: 'Conflicting tracking operation.',
   m9dba63d6719b73363e64: 'Author ID is invalid.',
   m9dde9abf51225196e993:
     'Only an active approved request download can be failed.',
@@ -2707,6 +2716,7 @@ export const apiMessages: Record<
   maa53878694287153b659: 'Invalid log read limit.',
   maa5bb704d4076935c1b3: 'Collection status could not be verified.',
   maa82785965f41146fadf: 'Each season mapping must contain two season numbers.',
+  maa8d473bc133ec2f28c7: 'Unable to synchronize Plex playback.',
   maa9be0129434e993ae55:
     'lumenPreferences.bookLibrarySource must be auto, audiobookshelf, or a configured book service ID.',
   maaa6c089e3a66d9a53b2: '[MusicBrainz] Failed to search albums: {value0}',

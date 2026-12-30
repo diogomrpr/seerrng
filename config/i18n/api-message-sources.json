@@ -484,7 +484,7 @@
       "callsites": [
         {
           "path": "server/api/plexapi.ts",
-          "line": 1032,
+          "line": 1040,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Plex returned invalid metadata'",
@@ -608,7 +608,7 @@
         },
         {
           "path": "server/api/plexapi.ts",
-          "line": 845,
+          "line": 853,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Invalid collection member.'",
@@ -779,7 +779,7 @@
       "callsites": [
         {
           "path": "server/routes/index.ts",
-          "line": 1019,
+          "line": 1021,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Unable to retrieve watch provider regions.'",
@@ -2138,7 +2138,7 @@
         },
         {
           "path": "server/routes/index.ts",
-          "line": 142,
+          "line": 143,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Not found.'",
@@ -2146,7 +2146,7 @@
         },
         {
           "path": "server/routes/index.ts",
-          "line": 149,
+          "line": 150,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Not found.'",
@@ -3567,7 +3567,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 981,
+          "line": 994,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'TMDB did not confirm application authentication.'",
@@ -4730,7 +4730,7 @@
       "callsites": [
         {
           "path": "server/routes/index.ts",
-          "line": 827,
+          "line": 829,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Unable to retrieve studio.'",
@@ -5407,7 +5407,7 @@
       "callsites": [
         {
           "path": "server/routes/index.ts",
-          "line": 338,
+          "line": 339,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Transport bootstrap is only available before setup is complete or to an authenticated administrator.'",
@@ -5523,7 +5523,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 2325,
+          "line": 2338,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Invalid TMDB network response'",
@@ -5850,7 +5850,7 @@
       "callsites": [
         {
           "path": "server/api/plexapi.ts",
-          "line": 699,
+          "line": 707,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Album lookup exceeded its limit.'",
@@ -6034,7 +6034,7 @@
         },
         {
           "path": "server/api/plexapi.ts",
-          "line": 795,
+          "line": 803,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Invalid collection members.'",
@@ -6858,7 +6858,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 1872,
+          "line": 1885,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to fetch discover TV: ${e.message}`",
@@ -7074,7 +7074,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 2314,
+          "line": 2327,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to fetch movie studio: ${e.message}`",
@@ -7766,7 +7766,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 2251,
+          "line": 2264,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to fetch countries: ${e.message}`",
@@ -8332,7 +8332,7 @@
       "callsites": [
         {
           "path": "server/api/plexapi.ts",
-          "line": 648,
+          "line": 656,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Ambiguous provider-ID lookup.'",
@@ -9034,7 +9034,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 1550,
+          "line": 1563,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to fetch discover movies: ${e.message}`",
@@ -9048,7 +9048,7 @@
         },
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 1578,
+          "line": 1591,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to fetch discover movies: ${e.message}`",
@@ -9062,7 +9062,7 @@
         },
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 1768,
+          "line": 1781,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to fetch discover movies: ${e.message}`",
@@ -9548,7 +9548,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 1441,
+          "line": 1454,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to fetch TV show details: ${e.message}`",
@@ -9562,7 +9562,7 @@
         },
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 1522,
+          "line": 1535,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to fetch TV show details: ${e.message}`",
@@ -10939,6 +10939,25 @@
       ]
     },
     {
+      "key": "m246653eb74c6972057ce",
+      "id": "utils.ApiMessage.m246653eb74c6972057ce",
+      "source": "Tracking data is temporarily unavailable.",
+      "defaultMessage": "Tracking data is temporarily unavailable.",
+      "sourceHash": "246653eb74c6972057ce24648e8cce473378812b9ce538b30f7144546b58cb05",
+      "parts": ["Tracking data is temporarily unavailable."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/routes/tracking.ts",
+          "line": 70,
+          "kind": "authored-message-field",
+          "field": "message",
+          "expression": "'Tracking data is temporarily unavailable.'",
+          "captured": []
+        }
+      ]
+    },
+    {
       "key": "m246b582278c64345450e",
       "id": "utils.ApiMessage.m246b582278c64345450e",
       "source": "Import an IMDb CSV export containing valid title IDs.",
@@ -11172,7 +11191,7 @@
       "callsites": [
         {
           "path": "server/api/plexapi.ts",
-          "line": 1106,
+          "line": 1114,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'A Plex server and at least one media item are required.'",
@@ -11728,7 +11747,7 @@
         },
         {
           "path": "server/routes/index.ts",
-          "line": 982,
+          "line": 984,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Keyword not found.'",
@@ -11940,7 +11959,7 @@
         },
         {
           "path": "server/routes/index.ts",
-          "line": 590,
+          "line": 591,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Access denied.'",
@@ -13198,7 +13217,7 @@
       "callsites": [
         {
           "path": "server/api/plexapi.ts",
-          "line": 614,
+          "line": 622,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Invalid Plex lookup seed.'",
@@ -13844,7 +13863,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 1945,
+          "line": 1958,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'TMDB list ID must be a positive decimal ID'",
@@ -14890,7 +14909,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 2387,
+          "line": 2400,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to fetch movie genres: ${e.message}`",
@@ -15772,7 +15791,7 @@
       "callsites": [
         {
           "path": "server/routes/index.ts",
-          "line": 800,
+          "line": 802,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Unable to retrieve languages.'",
@@ -16521,7 +16540,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 2438,
+          "line": 2451,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to fetch TV genres: ${e.message}`",
@@ -16620,7 +16639,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 2098,
+          "line": 2111,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`No movie or show returned from API for ID ${imdbId}`",
@@ -17386,6 +17405,25 @@
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Book series metadata is unavailable. Please try again later.'",
+          "captured": []
+        }
+      ]
+    },
+    {
+      "key": "m38711477cc87c6108705",
+      "id": "utils.ApiMessage.m38711477cc87c6108705",
+      "source": "Sign in again before updating tracking.",
+      "defaultMessage": "Sign in again before updating tracking.",
+      "sourceHash": "38711477cc87c61087055bdbac96de5c21a540f065126f769847ae8b8e41e29c",
+      "parts": ["Sign in again before updating tracking."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/routes/tracking.ts",
+          "line": 59,
+          "kind": "authored-message-field",
+          "field": "message",
+          "expression": "'Sign in again before updating tracking.'",
           "captured": []
         }
       ]
@@ -18245,7 +18283,7 @@
       "callsites": [
         {
           "path": "server/routes/index.ts",
-          "line": 1048,
+          "line": 1050,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Unable to retrieve movie watch providers.'",
@@ -20439,7 +20477,7 @@
       "callsites": [
         {
           "path": "server/api/plexapi.ts",
-          "line": 1068,
+          "line": 1076,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Plex episode inventory is incomplete'",
@@ -21277,7 +21315,7 @@
       "callsites": [
         {
           "path": "server/api/plexapi.ts",
-          "line": 138,
+          "line": 142,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Plex returned incomplete library metadata.'",
@@ -21844,7 +21882,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 2130,
+          "line": 2143,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`No show returned from API for ID ${tvdbId}`",
@@ -22041,7 +22079,7 @@
       "callsites": [
         {
           "path": "server/routes/index.ts",
-          "line": 780,
+          "line": 782,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Unable to retrieve regions.'",
@@ -22262,7 +22300,7 @@
       "callsites": [
         {
           "path": "server/api/plexapi.ts",
-          "line": 133,
+          "line": 137,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Plex returned an invalid library response.'",
@@ -22714,7 +22752,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 1955,
+          "line": 1968,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to fetch list ${listId}: ${e.message}`",
@@ -23606,7 +23644,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 1929,
+          "line": 1942,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to fetch all trending: ${e.message}`",
@@ -23620,7 +23658,7 @@
         },
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 1983,
+          "line": 1996,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to fetch all trending: ${e.message}`",
@@ -23634,7 +23672,7 @@
         },
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 2011,
+          "line": 2024,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to fetch all trending: ${e.message}`",
@@ -24315,7 +24353,7 @@
       "callsites": [
         {
           "path": "server/api/plexapi.ts",
-          "line": 1230,
+          "line": 1238,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Plex did not create the replacement playlist.'",
@@ -24625,7 +24663,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 1268,
+          "line": 1281,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to fetch person combined credits: ${e.message}`",
@@ -25019,7 +25057,7 @@
       "callsites": [
         {
           "path": "server/api/plexapi.ts",
-          "line": 512,
+          "line": 520,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Plex returned an invalid library entry.'",
@@ -25027,7 +25065,7 @@
         },
         {
           "path": "server/api/plexapi.ts",
-          "line": 517,
+          "line": 525,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Plex returned an invalid library entry.'",
@@ -25728,7 +25766,7 @@
       "callsites": [
         {
           "path": "server/routes/index.ts",
-          "line": 344,
+          "line": 345,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "`Transport is controlled by environment variables: ${configured.environmentOverrides.join(', ')}.`",
@@ -25875,7 +25913,7 @@
       "callsites": [
         {
           "path": "server/routes/index.ts",
-          "line": 1096,
+          "line": 1098,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Unable to retrieve movie certifications.'",
@@ -26059,7 +26097,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 1900,
+          "line": 1913,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to fetch upcoming movies: ${e.message}`",
@@ -26425,7 +26463,7 @@
         },
         {
           "path": "server/api/plexapi.ts",
-          "line": 790,
+          "line": 798,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Collection removal was not confirmed.'",
@@ -26653,6 +26691,25 @@
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Sign in again before viewing the calendar.'",
+          "captured": []
+        }
+      ]
+    },
+    {
+      "key": "m561617bcca00e5f6d901",
+      "id": "utils.ApiMessage.m561617bcca00e5f6d901",
+      "source": "The configured Plex server could not be verified.",
+      "defaultMessage": "The configured Plex server could not be verified.",
+      "sourceHash": "561617bcca00e5f6d901522d2a617d58098322c5687e62d992c51528b8f2d1d1",
+      "parts": ["The configured Plex server could not be verified."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/lib/tracking/plex.ts",
+          "line": 206,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "'The configured Plex server could not be verified.'",
           "captured": []
         }
       ]
@@ -27412,7 +27469,7 @@
       "callsites": [
         {
           "path": "server/routes/index.ts",
-          "line": 882,
+          "line": 884,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Unable to retrieve movie genres.'",
@@ -28323,7 +28380,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 2505,
+          "line": 2518,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to fetch keyword: ${e.message}`",
@@ -28348,7 +28405,7 @@
       "callsites": [
         {
           "path": "server/api/plexapi.ts",
-          "line": 495,
+          "line": 503,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Plex returned an invalid library list.'",
@@ -28436,6 +28493,25 @@
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`The selected Bookshelf server is configured for ${selectedReadarrServiceType} requests, not ${requestedFormat} requests.`",
+          "captured": []
+        }
+      ]
+    },
+    {
+      "key": "m5c49b876036e58a1ebec",
+      "id": "utils.ApiMessage.m5c49b876036e58a1ebec",
+      "source": "Plex playback metadata could not be read.",
+      "defaultMessage": "Plex playback metadata could not be read.",
+      "sourceHash": "5c49b876036e58a1ebecc06300289e2b20a1eda7f63bb3cb03b22bcbd35b149a",
+      "parts": ["Plex playback metadata could not be read."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/lib/tracking/plex.ts",
+          "line": 240,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "'Plex playback metadata could not be read.'",
           "captured": []
         }
       ]
@@ -29423,7 +29499,7 @@
         },
         {
           "path": "server/routes/index.ts",
-          "line": 840,
+          "line": 842,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Network not found.'",
@@ -29581,7 +29657,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 2300,
+          "line": 2313,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Invalid TMDB studio response'",
@@ -30429,7 +30505,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 2695,
+          "line": 2708,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to fetch TV watch providers: ${e.message}`",
@@ -30700,7 +30776,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 1244,
+          "line": 1257,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to fetch person details: ${e.message}`",
@@ -30800,7 +30876,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 2194,
+          "line": 2207,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'TMDB returned an invalid collection response.'",
@@ -31028,7 +31104,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 1636,
+          "line": 1649,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to fetch TV recommendations: ${e.message}`",
@@ -31126,7 +31202,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 1339,
+          "line": 1352,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to fetch movie details: ${e.message}`",
@@ -31317,7 +31393,7 @@
       "callsites": [
         {
           "path": "server/lib/streamingRequestPolicy.ts",
-          "line": 127,
+          "line": 139,
           "kind": "authored-message-variable",
           "field": "fallbackMessage",
           "expression": "policy.condition === 'available'\n      ? 'This title is available through a streaming service you selected in {region}.'\n      : 'This title is not available through the streaming services you selected in {region}.'",
@@ -32840,7 +32916,7 @@
       "callsites": [
         {
           "path": "server/routes/index.ts",
-          "line": 908,
+          "line": 910,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Unable to retrieve series genres.'",
@@ -32901,6 +32977,25 @@
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Notification outbox payload exceeds maximum size.'",
+          "captured": []
+        }
+      ]
+    },
+    {
+      "key": "m6ad662ecce4b68803f30",
+      "id": "utils.ApiMessage.m6ad662ecce4b68803f30",
+      "source": "Invalid tracking update.",
+      "defaultMessage": "Invalid tracking update.",
+      "sourceHash": "6ad662ecce4b68803f307c5d4b46f2856a6d2b037bda4a05c83332fcab816898",
+      "parts": ["Invalid tracking update."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/routes/tracking.ts",
+          "line": 55,
+          "kind": "authored-message-field",
+          "field": "message",
+          "expression": "'Invalid tracking update.'",
           "captured": []
         }
       ]
@@ -34807,7 +34902,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 1661,
+          "line": 1674,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to fetch TV similar: ${e.message}`",
@@ -34832,7 +34927,7 @@
       "callsites": [
         {
           "path": "server/routes/index.ts",
-          "line": 598,
+          "line": 599,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Unable to retrieve Pushover sounds.'",
@@ -35253,7 +35348,7 @@
       "callsites": [
         {
           "path": "server/api/plexapi.ts",
-          "line": 121,
+          "line": 125,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Plex returned invalid collection metadata.'",
@@ -39446,6 +39541,25 @@
       ]
     },
     {
+      "key": "m8009cb210e38749c514a",
+      "id": "utils.ApiMessage.m8009cb210e38749c514a",
+      "source": "Configure Plex before syncing playback.",
+      "defaultMessage": "Configure Plex before syncing playback.",
+      "sourceHash": "8009cb210e38749c514a07d9fb66e13614bf0e2f7ed234836b14855fb6c05580",
+      "parts": ["Configure Plex before syncing playback."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/lib/tracking/plex.ts",
+          "line": 186,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "'Configure Plex before syncing playback.'",
+          "captured": []
+        }
+      ]
+    },
+    {
       "key": "m8011d5f2181c0713e07e",
       "id": "utils.ApiMessage.m8011d5f2181c0713e07e",
       "source": "Hardcover could not validate this token.",
@@ -40005,7 +40119,7 @@
       "callsites": [
         {
           "path": "server/job/schedule.ts",
-          "line": 134,
+          "line": 135,
           "kind": "authored-message-field",
           "field": "errorMessage",
           "expression": "error instanceof Error\n            ? error.message\n            : 'Unknown scheduled job error'",
@@ -40116,7 +40230,7 @@
         },
         {
           "path": "server/routes/index.ts",
-          "line": 350,
+          "line": 351,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Request body must be an object.'",
@@ -40352,7 +40466,7 @@
       "callsites": [
         {
           "path": "server/routes/index.ts",
-          "line": 855,
+          "line": 857,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Unable to retrieve network.'",
@@ -42158,7 +42272,7 @@
       "callsites": [
         {
           "path": "server/api/plexapi.ts",
-          "line": 641,
+          "line": 649,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Invalid provider-ID lookup.'",
@@ -42674,6 +42788,25 @@
       ]
     },
     {
+      "key": "m8c0bdc91eb4edb076aa7",
+      "id": "utils.ApiMessage.m8c0bdc91eb4edb076aa7",
+      "source": "Plex configuration changed during sync.",
+      "defaultMessage": "Plex configuration changed during sync.",
+      "sourceHash": "8c0bdc91eb4edb076aa710b4966e5f46c97003b39525de8e616aa9f15e2256fe",
+      "parts": ["Plex configuration changed during sync."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/lib/tracking/plex.ts",
+          "line": 193,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "'Plex configuration changed during sync.'",
+          "captured": []
+        }
+      ]
+    },
+    {
       "key": "m8c1f7e5fca21f8c819d5",
       "id": "utils.ApiMessage.m8c1f7e5fca21f8c819d5",
       "source": "Set the SeerrNG application URL before connecting Spotify.",
@@ -42787,7 +42920,7 @@
       "callsites": [
         {
           "path": "server/api/plexapi.ts",
-          "line": 488,
+          "line": 496,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Plex returned an invalid library container.'",
@@ -43233,7 +43366,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 2559,
+          "line": 2572,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to search companies: ${e.message}`",
@@ -43713,7 +43846,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 2647,
+          "line": 2660,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to fetch movie watch providers: ${e.message}`",
@@ -44912,7 +45045,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 2065,
+          "line": 2078,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to find by external ID: ${e.message}`",
@@ -45333,7 +45466,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 1464,
+          "line": 1477,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to fetch TV show scan details: ${e.message}`",
@@ -46011,7 +46144,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 492,
+          "line": 505,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Invalid TMDB TV response'",
@@ -46198,6 +46331,25 @@
           "kind": "authored-message-field",
           "field": "error",
           "expression": "'Configure and enable IPTV Tunerr before connecting Sportarr.'",
+          "captured": []
+        }
+      ]
+    },
+    {
+      "key": "m9abcdb61c9f3ff57bc54",
+      "id": "utils.ApiMessage.m9abcdb61c9f3ff57bc54",
+      "source": "Link a Plex account before syncing playback.",
+      "defaultMessage": "Link a Plex account before syncing playback.",
+      "sourceHash": "9abcdb61c9f3ff57bc54708f48b2342e46880c133a6f8fe7d5e214c86835ed2a",
+      "parts": ["Link a Plex account before syncing playback."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/lib/tracking/plex.ts",
+          "line": 189,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "'Link a Plex account before syncing playback.'",
           "captured": []
         }
       ]
@@ -46438,7 +46590,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 2599,
+          "line": 2612,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to fetch available watch regions: ${e.message}`",
@@ -47027,6 +47179,25 @@
       ]
     },
     {
+      "key": "m9db9f99ecd4f4c30b2e3",
+      "id": "utils.ApiMessage.m9db9f99ecd4f4c30b2e3",
+      "source": "Conflicting tracking operation.",
+      "defaultMessage": "Conflicting tracking operation.",
+      "sourceHash": "9db9f99ecd4f4c30b2e3dfd82cf57b9fe75dd31b15ded8e8c3202e1f44156019",
+      "parts": ["Conflicting tracking operation."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/routes/tracking.ts",
+          "line": 62,
+          "kind": "authored-message-field",
+          "field": "message",
+          "expression": "'Conflicting tracking operation.'",
+          "captured": []
+        }
+      ]
+    },
+    {
       "key": "m9dba63d6719b73363e64",
       "id": "utils.ApiMessage.m9dba63d6719b73363e64",
       "source": "Author ID is invalid.",
@@ -47532,7 +47703,7 @@
       "callsites": [
         {
           "path": "server/routes/index.ts",
-          "line": 159,
+          "line": 160,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'You do not have permission to access adult media.'",
@@ -48152,7 +48323,7 @@
       "callsites": [
         {
           "path": "server/api/plexapi.ts",
-          "line": 665,
+          "line": 673,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Plex movie lookup exceeded its limit.'",
@@ -49147,7 +49318,7 @@
       "callsites": [
         {
           "path": "server/api/plexapi.ts",
-          "line": 783,
+          "line": 791,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Collection identity changed.'",
@@ -49390,7 +49561,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 312,
+          "line": 325,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Invalid TMDB person response'",
@@ -50322,7 +50493,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 691,
+          "line": 704,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Invalid TMDB list response'",
@@ -50696,7 +50867,7 @@
       "callsites": [
         {
           "path": "server/api/plexapi.ts",
-          "line": 655,
+          "line": 663,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Unverified Plex identity.'",
@@ -50914,6 +51085,25 @@
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Each season mapping must contain two season numbers.'",
+          "captured": []
+        }
+      ]
+    },
+    {
+      "key": "maa8d473bc133ec2f28c7",
+      "id": "utils.ApiMessage.maa8d473bc133ec2f28c7",
+      "source": "Unable to synchronize Plex playback.",
+      "defaultMessage": "Unable to synchronize Plex playback.",
+      "sourceHash": "aa8d473bc133ec2f28c7a6cfcb6edba84c8fdee4d59cb7adbddabad11a62b90e",
+      "parts": ["Unable to synchronize Plex playback."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/routes/tracking.ts",
+          "line": 66,
+          "kind": "authored-message-field",
+          "field": "message",
+          "expression": "'Unable to synchronize Plex playback.'",
           "captured": []
         }
       ]
@@ -51637,7 +51827,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 1491,
+          "line": 1504,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'TMDB returned an invalid season response.'",
@@ -53137,7 +53327,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 2472,
+          "line": 2485,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to fetch TV certifications: ${e.message}`",
@@ -53181,7 +53371,7 @@
       "callsites": [
         {
           "path": "server/routes/index.ts",
-          "line": 998,
+          "line": 1000,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Unable to retrieve keyword data.'",
@@ -54273,7 +54463,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 2532,
+          "line": 2545,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to search keyword: ${e.message}`",
@@ -54444,7 +54634,7 @@
       "callsites": [
         {
           "path": "server/api/plexapi.ts",
-          "line": 772,
+          "line": 780,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Plex collection lookup exceeded its limit.'",
@@ -55273,7 +55463,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 2217,
+          "line": 2230,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to fetch collection: ${e.message}`",
@@ -55961,7 +56151,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 384,
+          "line": 397,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Invalid TMDB movie response'",
@@ -56205,7 +56395,7 @@
       "callsites": [
         {
           "path": "server/api/plexapi.ts",
-          "line": 1147,
+          "line": 1155,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'A playlist name, Plex server, and at least one media item are required.'",
@@ -56321,7 +56511,7 @@
       "callsites": [
         {
           "path": "server/routes/index.ts",
-          "line": 1116,
+          "line": 1118,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Unable to retrieve TV certifications.'",
@@ -57669,7 +57859,7 @@
       "callsites": [
         {
           "path": "server/api/plexapi.ts",
-          "line": 850,
+          "line": 858,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Plex collection membership exceeded its limit.'",
@@ -58457,7 +58647,7 @@
       "callsites": [
         {
           "path": "server/api/plexapi.ts",
-          "line": 1007,
+          "line": 1015,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Invalid Plex season identity'",
@@ -58682,7 +58872,7 @@
       "callsites": [
         {
           "path": "server/routes/index.ts",
-          "line": 972,
+          "line": 974,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Unable to retrieve backdrops.'",
@@ -61331,7 +61521,7 @@
       "callsites": [
         {
           "path": "server/api/plexapi.ts",
-          "line": 1127,
+          "line": 1135,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Plex did not create a playable queue.'",
@@ -61741,7 +61931,7 @@
         },
         {
           "path": "server/routes/index.ts",
-          "line": 812,
+          "line": 814,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Studio not found.'",
@@ -63701,7 +63891,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 2336,
+          "line": 2349,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to fetch TV network: ${e.message}`",
@@ -63905,7 +64095,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 1607,
+          "line": 1620,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to fetch movies by keyword: ${e.message}`",
@@ -64079,7 +64269,7 @@
       "callsites": [
         {
           "path": "server/routes/index.ts",
-          "line": 1074,
+          "line": 1076,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Unable to retrieve tv watch providers.'",
@@ -66347,7 +66537,7 @@
       "callsites": [
         {
           "path": "server/api/plexapi.ts",
-          "line": 737,
+          "line": 745,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Plex did not identify the collection.'",
@@ -66434,7 +66624,7 @@
       "callsites": [
         {
           "path": "server/lib/streamingRequestPolicy.ts",
-          "line": 127,
+          "line": 139,
           "kind": "authored-message-variable",
           "field": "fallbackMessage",
           "expression": "policy.condition === 'available'\n      ? 'This title is available through a streaming service you selected in {region}.'\n      : 'This title is not available through the streaming services you selected in {region}.'",
@@ -67331,7 +67521,7 @@
       "callsites": [
         {
           "path": "server/api/plexapi.ts",
-          "line": 504,
+          "line": 512,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Plex returned an invalid library count.'",
@@ -68066,7 +68256,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 2101,
+          "line": 2114,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to find media using external IMDb ID: ${e.message}`",
@@ -69375,7 +69565,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 2287,
+          "line": 2300,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to fetch langauges: ${e.message}`",
@@ -69598,7 +69788,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 2150,
+          "line": 2163,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to get TV show using the external TVDB ID: ${e.message}`",
@@ -69612,7 +69802,7 @@
         },
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 2170,
+          "line": 2183,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to get TV show using the external TVDB ID: ${e.message}`",
@@ -72806,7 +72996,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 2045,
+          "line": 2058,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Invalid external media ID'",
@@ -72957,7 +73147,7 @@
         },
         {
           "path": "server/routes/index.ts",
-          "line": 568,
+          "line": 569,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'User not found.'",
@@ -75177,7 +75367,7 @@
       "callsites": [
         {
           "path": "server/api/themoviedb/index.ts",
-          "line": 2455,
+          "line": 2468,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "`[TMDB] Failed to fetch movie certifications: ${e}`",
@@ -76171,7 +76361,7 @@
         },
         {
           "path": "server/routes/index.ts",
-          "line": 554,
+          "line": 555,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Invalid user ID.'",
@@ -79096,7 +79286,7 @@
     },
     {
       "path": "server/api/plexapi.ts",
-      "line": 474,
+      "line": 482,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "{\n      MediaContainer: {\n        machineIdentifier: boundedPlexText(\n          mediaContainer.machineIdentifier,\n          128\n        ),\n        friendlyName: boundedPlexText(mediaContainer.friendlyName, 512),\n      },\n    }",
@@ -79105,7 +79295,7 @@
     },
     {
       "path": "server/api/plexapi.ts",
-      "line": 925,
+      "line": 933,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "e.message",
@@ -79114,7 +79304,7 @@
     },
     {
       "path": "server/api/plexapi.ts",
-      "line": 929,
+      "line": 937,
       "kind": "app-error-candidate",
       "field": "message",
       "expression": "502",
@@ -79123,7 +79313,7 @@
     },
     {
       "path": "server/api/plexapi.ts",
-      "line": 932,
+      "line": 940,
       "kind": "app-error-candidate",
       "field": "message",
       "expression": "e.response.status",
@@ -80104,7 +80294,7 @@
     },
     {
       "path": "server/api/themoviedb/index.ts",
-      "line": 60,
+      "line": 61,
       "kind": "authored-message-variable",
       "field": "isTmdbCollectionSearchPageSummary",
       "expression": "(\n  value: unknown\n): value is TmdbCollectionSearchPageSummary =>\n  isRecord(value) &&\n  Number.isSafeInteger(value.total_pages) &&\n  (value.total_pages as number) > 0 &&\n  Number.isSafeInteger(value.total_results) &&\n  (value.total_results as number) >= 0",
@@ -80113,7 +80303,7 @@
     },
     {
       "path": "server/api/themoviedb/index.ts",
-      "line": 63,
+      "line": 64,
       "kind": "message-helper-expression",
       "field": "message",
       "expression": "isRecord(value) &&\n  Number.isSafeInteger(value.total_pages) &&\n  (value.total_pages as number) > 0 &&\n  Number.isSafeInteger(value.total_results) &&\n  (value.total_results as number) >= 0",
@@ -80122,7 +80312,7 @@
     },
     {
       "path": "server/api/themoviedb/index.ts",
-      "line": 1056,
+      "line": 1069,
       "kind": "authored-message-variable",
       "field": "knownSummary",
       "expression": "pageCache.get<TmdbCollectionSearchPageSummary>(pageCacheKey)",
@@ -80734,7 +80924,7 @@
     },
     {
       "path": "server/job/schedule.ts",
-      "line": 134,
+      "line": 135,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "error instanceof Error\n            ? error.message\n            : 'Unknown scheduled job error'",
@@ -83533,7 +83723,7 @@
     },
     {
       "path": "server/lib/mediaServerAvailability.ts",
-      "line": 502,
+      "line": 508,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "false",
@@ -83542,7 +83732,7 @@
     },
     {
       "path": "server/lib/mediaServerAvailability.ts",
-      "line": 510,
+      "line": 516,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "true",
@@ -83551,7 +83741,7 @@
     },
     {
       "path": "server/lib/mediaServerAvailability.ts",
-      "line": 531,
+      "line": 537,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "hiddenAvailableSeason",
@@ -83560,7 +83750,7 @@
     },
     {
       "path": "server/lib/mediaServerAvailability.ts",
-      "line": 599,
+      "line": 605,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "false",
@@ -83569,7 +83759,7 @@
     },
     {
       "path": "server/lib/mediaServerAvailability.ts",
-      "line": 606,
+      "line": 612,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "false",
@@ -83578,7 +83768,7 @@
     },
     {
       "path": "server/lib/mediaServerAvailability.ts",
-      "line": 609,
+      "line": 615,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "false",
@@ -83587,7 +83777,7 @@
     },
     {
       "path": "server/lib/mediaServerAvailability.ts",
-      "line": 617,
+      "line": 623,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "true",
@@ -83596,7 +83786,7 @@
     },
     {
       "path": "server/lib/mediaServerAvailability.ts",
-      "line": 639,
+      "line": 645,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "hiddenAvailableSeason",
@@ -87799,7 +87989,7 @@
     },
     {
       "path": "server/lib/streamingRequestPolicy.ts",
-      "line": 116,
+      "line": 128,
       "kind": "authored-message-variable",
       "field": "formatStreamingRequestRejectionMessage",
       "expression": "({\n  policy: rawPolicy,\n  match,\n  title,\n}: {\n  policy?: Partial<StreamingRequestPolicySettings> | null;\n  match: StreamingRequestPolicyMatch;\n  title: string;\n}): string => {\n  const policy = normalizeStreamingRequestPolicy(rawPolicy);\n  const fallbackMessage =\n    policy.condition === 'available'\n      ? 'This title is available through a streaming service you selected in {region}.'\n      : 'This title is not available through the streaming services you selected in {region}.';\n  const template = policy.rejectionMessage.trim() || fallbackMessage;\n  const values: Record<string, string> = {\n    title,\n    providers: match.providerNames.join(', '),\n    region: match.region,\n  };\n\n  return template.replace(\n    /\\{(title|providers|region)\\}/g,\n    (_token, key: string) => values[key]\n  );\n}",
@@ -87808,7 +87998,7 @@
     },
     {
       "path": "server/lib/streamingRequestPolicy.ts",
-      "line": 137,
+      "line": 149,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "template.replace(\n    /\\{(title|providers|region)\\}/g,\n    (_token, key: string) => values[key]\n  )",
@@ -91012,7 +91202,7 @@
     },
     {
       "path": "server/routes/index.ts",
-      "line": 242,
+      "line": 243,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "null",
@@ -91021,7 +91211,7 @@
     },
     {
       "path": "server/routes/index.ts",
-      "line": 246,
+      "line": 247,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "{ updateAvailable: false, commitsBehind: 0 }",
@@ -91030,7 +91220,7 @@
     },
     {
       "path": "server/routes/index.ts",
-      "line": 253,
+      "line": 254,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "{\n    updateAvailable: true,\n    // If the current commit is older than the fetched window, the exact count\n    // is unknown but it is at least the number of relevant commits returned.\n    commitsBehind: commitIndex >= 0 ? commitIndex : relevantCommits.length,\n  }",
@@ -91039,7 +91229,7 @@
     },
     {
       "path": "server/routes/index.ts",
-      "line": 271,
+      "line": 272,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "null",
@@ -91048,7 +91238,7 @@
     },
     {
       "path": "server/routes/index.ts",
-      "line": 280,
+      "line": 281,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "null",
@@ -91057,7 +91247,7 @@
     },
     {
       "path": "server/routes/index.ts",
-      "line": 283,
+      "line": 284,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "stableVersions.some((version) => semver.gt(version, installedVersion))",
@@ -91066,7 +91256,7 @@
     },
     {
       "path": "server/routes/index.ts",
-      "line": 358,
+      "line": 359,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsed.error",
@@ -91075,7 +91265,7 @@
     },
     {
       "path": "server/routes/index.ts",
-      "line": 388,
+      "line": 389,
       "kind": "response-body",
       "field": "body",
       "expression": "caCertificate",
@@ -91084,7 +91274,7 @@
     },
     {
       "path": "server/routes/index.ts",
-      "line": 403,
+      "line": 404,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedCheckUpdate.error",
@@ -91093,7 +91283,7 @@
     },
     {
       "path": "server/routes/index.ts",
-      "line": 581,
+      "line": 582,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "token.error",
@@ -91102,7 +91292,7 @@
     },
     {
       "path": "server/routes/index.ts",
-      "line": 594,
+      "line": 595,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "e.message",
@@ -91111,7 +91301,7 @@
     },
     {
       "path": "server/routes/index.ts",
-      "line": 776,
+      "line": 778,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "e.message",
@@ -91120,7 +91310,7 @@
     },
     {
       "path": "server/routes/index.ts",
-      "line": 796,
+      "line": 798,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "e.message",
@@ -91129,7 +91319,7 @@
     },
     {
       "path": "server/routes/index.ts",
-      "line": 822,
+      "line": 824,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "e.message",
@@ -91138,7 +91328,7 @@
     },
     {
       "path": "server/routes/index.ts",
-      "line": 850,
+      "line": 852,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "e.message",
@@ -91147,7 +91337,7 @@
     },
     {
       "path": "server/routes/index.ts",
-      "line": 865,
+      "line": 867,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedLanguage.error",
@@ -91156,7 +91346,7 @@
     },
     {
       "path": "server/routes/index.ts",
-      "line": 878,
+      "line": 880,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "e.message",
@@ -91165,7 +91355,7 @@
     },
     {
       "path": "server/routes/index.ts",
-      "line": 891,
+      "line": 893,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedLanguage.error",
@@ -91174,7 +91364,7 @@
     },
     {
       "path": "server/routes/index.ts",
-      "line": 904,
+      "line": 906,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "e.message",
@@ -91183,7 +91373,7 @@
     },
     {
       "path": "server/routes/index.ts",
-      "line": 968,
+      "line": 970,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "e.message",
@@ -91192,7 +91382,7 @@
     },
     {
       "path": "server/routes/index.ts",
-      "line": 994,
+      "line": 996,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "e.message",
@@ -91201,7 +91391,7 @@
     },
     {
       "path": "server/routes/index.ts",
-      "line": 1015,
+      "line": 1017,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "e.message",
@@ -91210,7 +91400,7 @@
     },
     {
       "path": "server/routes/index.ts",
-      "line": 1032,
+      "line": 1034,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "watchRegion.error",
@@ -91219,7 +91409,7 @@
     },
     {
       "path": "server/routes/index.ts",
-      "line": 1044,
+      "line": 1046,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "e.message",
@@ -91228,7 +91418,7 @@
     },
     {
       "path": "server/routes/index.ts",
-      "line": 1058,
+      "line": 1060,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "watchRegion.error",
@@ -91237,7 +91427,7 @@
     },
     {
       "path": "server/routes/index.ts",
-      "line": 1070,
+      "line": 1072,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "e.message",
@@ -91246,7 +91436,7 @@
     },
     {
       "path": "server/routes/index.ts",
-      "line": 1092,
+      "line": 1094,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "e.message",
@@ -91255,7 +91445,7 @@
     },
     {
       "path": "server/routes/index.ts",
-      "line": 1112,
+      "line": 1114,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "e.message",
@@ -100223,6 +100413,60 @@
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "error instanceof Error ? error.message : String(error)",
+      "source": "{value0}",
+      "reason": "dynamic/provider/user value"
+    },
+    {
+      "path": "server/routes/tracking.ts",
+      "line": 53,
+      "kind": "authored-message-variable",
+      "field": "handleError",
+      "expression": "(error, _req, _res, next) => {\n  if (error instanceof TrackingInputError)\n    return next({ status: 400, message: 'Invalid tracking update.' });\n  if (error instanceof UserMutationActorUnauthorizedError)\n    return next({\n      status: 403,\n      message: 'Sign in again before updating tracking.',\n    });\n  if (error instanceof TrackingConflict || error instanceof SyncInProgress)\n    return next({ status: 409, message: 'Conflicting tracking operation.' });\n  if (error instanceof SyncFailed)\n    return next({\n      status: 502,\n      message: 'Unable to synchronize Plex playback.',\n    });\n  return next({\n    status: 503,\n    message: 'Tracking data is temporarily unavailable.',\n  });\n}",
+      "source": "{value0}",
+      "reason": "dynamic/provider/user value"
+    },
+    {
+      "path": "server/routes/tracking.ts",
+      "line": 55,
+      "kind": "message-helper-return",
+      "field": "message",
+      "expression": "next({ status: 400, message: 'Invalid tracking update.' })",
+      "source": "{value0}",
+      "reason": "dynamic/provider/user value"
+    },
+    {
+      "path": "server/routes/tracking.ts",
+      "line": 57,
+      "kind": "message-helper-return",
+      "field": "message",
+      "expression": "next({\n      status: 403,\n      message: 'Sign in again before updating tracking.',\n    })",
+      "source": "{value0}",
+      "reason": "dynamic/provider/user value"
+    },
+    {
+      "path": "server/routes/tracking.ts",
+      "line": 62,
+      "kind": "message-helper-return",
+      "field": "message",
+      "expression": "next({ status: 409, message: 'Conflicting tracking operation.' })",
+      "source": "{value0}",
+      "reason": "dynamic/provider/user value"
+    },
+    {
+      "path": "server/routes/tracking.ts",
+      "line": 64,
+      "kind": "message-helper-return",
+      "field": "message",
+      "expression": "next({\n      status: 502,\n      message: 'Unable to synchronize Plex playback.',\n    })",
+      "source": "{value0}",
+      "reason": "dynamic/provider/user value"
+    },
+    {
+      "path": "server/routes/tracking.ts",
+      "line": 68,
+      "kind": "message-helper-return",
+      "field": "message",
+      "expression": "next({\n    status: 503,\n    message: 'Tracking data is temporarily unavailable.',\n  })",
       "source": "{value0}",
       "reason": "dynamic/provider/user value"
     },
