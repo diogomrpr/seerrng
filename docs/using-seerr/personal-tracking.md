@@ -30,6 +30,21 @@ The calendar uses watchlisted titles and TMDB. No Radarr or Sonarr setup is requ
 
 Open **My Tracking → History**. Recent History lists confirmed plays. Streaming Activity shows items that a provider reports as played without confirming completion. A calendar date remains a date. An exact start time appears in your selected time zone. Multiple starts of the same episode can appear on one day. Only a confirmed completion counts as watched.
 
+### Prime Video and HBO Max files
+
+The local development version includes **My Tracking → Settings → Streaming History** at `/tracking#streaming`. You can also choose **Import History** from History. This uses your existing SeerrNG sign-in. It requires no extension, separate program or playback token. The feature is absent from test release 2.
+
+1. Select the service. **Get My Data** opens the provider's site. For [Amazon](https://www.amazon.es/hz/privacy-central/data-requests/preview.html), request Prime Video data and extract the viewing history CSV. For [HBO Max](https://help.hbomax.com/pt-pt/answer/detail/000002542), choose Access in the privacy form and request dated viewing activity by profile. A response may take time. Neither the contents nor the file format are guaranteed.
+2. Choose a UTF-8 CSV with a header, commas between fields, up to 5 MiB and 10,000 data rows. Select a single profile from the file. If no profile is given, confirm **Only My History** only if you know every row is yours. Cancel if the file mixes viewers.
+3. Review the first five entries and the total for your selection. Only after you confirm does the browser send the selected activity to SeerrNG. The file and profile names stay in your browser. The server may query the metadata provider to identify titles. Ambiguous matches are skipped.
+4. Check the result and open **History**. You can stop further batches or reimport a file after an interruption. This preserves existing entries and skips duplicates. Repeat with a fresh file for later activity. No automatic account refresh is enabled.
+
+For Prime Video, an example header is `Title,Playback Start Datetime (UTC),Seconds Viewed,Profile ID`. For HBO Max, SeerrNG accepts `Profile,Title,Date,Season,Episode` or `Perfil,Título,Data,Temporada,Episódio`. This is a suggested layout for dated HBO Max activity. We have no verified HBO Max export schema. Use the series title and the season and episode numbers for TV. Leave both number fields blank for a movie. Prefer YYYY-MM-DD. Numeric dates with slashes are day first.
+
+Elapsed viewing seconds cannot establish a resume position or completion. This import leaves watched flags, your next episode, statistics and streaming preferences unchanged. The provider links and parsers have yet to be verified against a subscriber's Portuguese files.
+
+### Optional external clients
+
 In **Profile → Settings → Client Tokens**, choose **Playback Events Only**. Use one token per source and viewer. Keep it private and revoke it there if needed. The scope lasts up to 90 days. The account must sign in again to issue a replacement. Configuring subscriptions only changes availability labels.
 
 Choose a [history source](../../integrations/streaming-history/providers.md) and follow [the runner instructions](../../integrations/streaming-history/README.md). Netflix and Prime Video have experimental readers for visible account history and supplied CSV exports. Disney+ and Apple TV shelf observations can supply only resume progress. The [optional browser companion](../../integrations/browser-playback/README.md) can report the end of playback observed in that browser. It cannot observe your TV. No provider has been tested with a live account. There is no Home Assistant dependency.
@@ -52,6 +67,7 @@ See `/api-docs` and [the OpenAPI contract](../../seerr-api.yml). All routes use 
 | GET /tracking | Read the dashboard, recent history, offers, statistics, next episodes, preferences and upcoming dates. |
 | GET /tracking/{mediaType}/{tmdbId} | Read one accessible movie or TV series, including its episodes, offers, local date, time zone, total plays and recent history. Use `movie` or `tv`. This read does not create records. |
 | GET /tracking/history | Read up to 100 dated plays in insertion order, newest first. Pass the returned next value as before until null. Protected viewers still require fresh rating evidence. |
+| POST /tracking/import | Signed-in browser only. Supply the CSRF token and X-Tracking-User-Id matching the current session. Send provider `prime` or `hbo` and 1–10 dated records. Inspect recorded, unchanged, unmatched and conflicts. |
 | POST /tracking/events | Send a single observation using a dedicated playback client token. See the [event contract](../streaming-provider-research.md#external-event-api). |
 | GET /tracking/activity | Read up to 100 accessible streaming activity records per page. Pass next as before until null. Retry a failed page before advancing. |
 | PUT /tracking/state | Update an accessible movie or series, a season, or an episode. Watchlist membership is independent. For a rewatch set rewatch to true and use one UUID requestId per play, retained on retries. |

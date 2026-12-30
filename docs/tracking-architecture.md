@@ -37,7 +37,16 @@ The [personal tracking entities](../server/entity/Tracking.ts) have explicit own
 - [AccessOptions](../src/components/MediaDetails/AccessOptions.tsx) combines the page's regional provider metadata with personal offers for the matching title, type and region. It matches provider names within each offer kind. A device preference can change the order of offers, while account subscription data determines inclusion. SeerrOrig uses the existing provider fact. Other themes use Ways to watch. No tracking control writes to a provider, a watchlist or a request.
 - The [sync service](../server/lib/tracking/sync.ts) uses a common snapshot interface for the Plex adapter and the explicitly isolated fixture. It reuses the Plex Watchlist timer as a wake-up source only, with distinct job and viewer leases. No new request is generated. A full initial snapshot and subsequent snapshots use identical reconciliation. There is no provider history cursor yet. Backoff doubles from 5 to 360 minutes for opt-in schedules. Never send provider errors to the client verbatim.
 
-## Prime Video in SeerrNG · requested, pending
+## Native streaming history imports
+
+The local branch adds a signed-in import at `/tracking#streaming` for Prime Video and HBO Max. It reads a file selected by the viewer. Obtaining the export from the provider remains a manual step. No service, extension, playback key, provider session, new table or change to availability preferences is required.
+
+- [The browser parser](../src/utils/streamingImport.ts) checks UTF-8 input, columns and labels before presenting the profiles in the file. The viewer must choose one profile or confirm that a file without a profile column contains only their own history. Profile choices last for this import. The raw file, other columns and profile labels stay in the browser. Closing the page discards the preview.
+- [The import panel](../src/components/Tracking/StreamingImport.tsx) previews up to five entries and counts the entire selection. After confirmation [the client](../src/components/Tracking/importBatches.ts) posts up to ten observations at a time. It retries an explicit 429 once per batch after a bounded Retry-After delay. Cancelling stops further requests. Rows already committed can be replayed safely.
+- [The route](../server/routes/tracking.ts) requires the existing authenticated session and CSRF protections. The preview's viewer ID must match the session and current user on every batch. Neither a client token nor an administrator API key can import. The limit is 30 batches per viewer per minute. Server validation rejects credentials, unknown fields, positions and completion flags.
+- Each row goes through the same metadata resolution, access control, local calendar day calculation and activity ledger as the event API. Conflicting elapsed durations for an existing timestamp are reported separately. An import can span multiple transactions. The response counts changes, duplicates, unmatched items and conflicts without returning raw rows. Imported activity does not advance episodes or create plays.
+
+### Automatic account access remains open
 
 The viewer should configure the profile and review history inside SeerrNG in Safari. The server should obtain the data and run scheduled updates without an independently launched client, a manually copied playback key or a permanent extension. Keep the existing provider choices used for availability independent of this connection. Selecting a streaming service does not authorize access to any account.
 
@@ -47,7 +56,7 @@ Keep the following boundaries for implementation and verification.
 
 - Use the signed-in SeerrNG viewer, CSRF protection and fresh authorization for user actions. Reuse the server ingestion service internally. Keep the external event API restricted to playback-only clients. Do not issue a permanent integration token or reuse an administrator credential.
 - Prefer a documented Amazon authorization grant if one becomes available. A browser session retained on the server has wider authority than a history-only grant. It requires a separate privacy decision, profile isolation, protected storage, explicit disconnection and a tested way to sign in directly with the provider. Do not collect Amazon passwords, relay login fields or copy Safari cookies.
-- A file import can use the existing Prime export parser with explicit profile selection, a preview and confirmation. It can only read the supplied snapshot. Keep automatic retrieval unverified until real account tests demonstrate both an initial read and a later update from another device.
+- HBO Max [Continue Watching](https://help.hbomax.com/pt-pt/answer/detail/000002505) can include an unplayed next episode and loses older items. Do not treat it as an archive. Confirm a dated, viewer-specific data source before planning scheduled history reads. Keep automatic retrieval unverified until real account tests demonstrate both an initial read and a later update from another device.
 
 ## Streaming events and imported history
 

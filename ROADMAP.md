@@ -5,6 +5,16 @@ The local development branch is `feature/streaming-tracking`. Start at
 Use [the fork](https://github.com/diogomrpr/seerrng) for future publication only after review.
 The upstream remote is fetch-only. Keep small topic commits and review database and OpenAPI conflicts on every upstream update.
 
+## Native Prime Video and HBO Max imports · local only, 30 December 2026
+
+The branch now includes [manual file imports](docs/using-seerr/personal-tracking.md#prime-video-and-hbo-max-files) at `/tracking#streaming`. No new release or deployment. The Mini remains on test release 2. Existing subscription choices and service configurations are unchanged. Keep both services independent of Home Assistant and paid data providers.
+
+- `c528dad6d` adds session-only dated activity batches with viewer verification, rate limiting, conflict counts and an OpenAPI contract. Existing activity storage and access rules apply. No migration or external client token is needed.
+- `b3264fcce` validates UTF-8 files and selects one profile in the browser. `e45c051f0` adds provider data request links, file selection, preview, confirmation, cancellable batches and results in My Tracking. Only selected activity is sent to the server. A new file is needed to refresh. A row is evidence of activity only.
+- Local production build passed, including 73 style checks. All 173 focused tests passed across 13 files. Repeat the test command under Streaming milestone checks with `src/utils/streamingImport.test.ts` added. A WebKit run against a temporary production server at 390 × 900 stored one entry per provider. Repeating Prime returned one unchanged row. No plays or watched states were added. The test server stopped and its scratch copy was removed.
+- Matched before and after captures under ignored `artifacts/tracking-review/prime-hbo/` cover History, Settings and Calendar at `/tracking` with SeerrOrig and PersiusNG in English and SeerrNGJ in Portuguese. Chrome at 1440 × 900 and WebKit at 390 × 900 and 320 × 900 used production CSS and synthetic data. Shared navigation, typography and button measurements were retained. No horizontal overflow. Verified profile filtering, malformed input, preview before transmission and result states. Physical iPhones, Safari on a real device and provider accounts remain unverified.
+- **Pending** — Confirm Portuguese exports, particularly whether HBO Max supplies dated profile data. Its CSV example is a SeerrNG input convention. Direct account access and automatic refresh remain open. See [how other apps obtain history](docs/streaming-provider-research.md#how-other-apps-obtain-history). No provider session has been stored. Never reconstruct old plays from Continue Watching.
+
 ## Streaming history · test release 2, 30 December 2026
 
 Published [v3.72.81-tracking.2](https://github.com/diogomrpr/seerrng/releases/tag/v3.72.81-tracking.2) on the personal fork from `0bf667100` on `feature/streaming-tracking`. The branch and annotated tag were pushed together. No upstream or main branch changes. Home Assistant is explicitly excluded. Keep the system independent of home automation, Trakt and paid services.
@@ -36,9 +46,9 @@ Published [v3.72.81-tracking.2](https://github.com/diogomrpr/seerrng/releases/ta
 
 ### Next verification
 
-**Prime Video priority** — Move profile setup and history retrieval into SeerrNG itself. [Architecture and access constraints](docs/tracking-architecture.md#prime-video-in-seerrng--requested-pending) are recorded separately from shipped features. The standalone reader and playback tokens are optional clients, not the intended onboarding flow. No native connection or automatic account refresh has been verified. Keep personal availability settings unchanged. Confirm the provider authorization and privacy model before retaining any account session.
+Prioritize native Prime Video and HBO Max account retrieval inside SeerrNG. Follow the [architecture and access constraints](docs/tracking-architecture.md#native-streaming-history-imports). Investigate whether dated Prime history and HBO Max playback markers are currently available through authorized access in Portugal. Require evidence for each viewing and never substitute full progress for missing data. Keep external clients optional for compatibility. Confirm the authorization and privacy model before retaining any provider session. Do not copy Safari cookies or ask for login credentials in chat.
 
-Test one consenting viewer with a small sample per service. Choose the active profile during setup. Keep its browser session, checkpoint and playback token separate from other profiles. Compare the selected browser profile to actual Portuguese account labels and confirm separate TV or phone plays appear on the provider history page. Test expired sessions, missing profile labels, changed selectors and a restarted reader. Add a private review and correction workflow for rejected matches and imported activity. Confirm the provider's actual CSV headers and completion semantics before adding a new native parser. A valid session and a successful dry run alone do not establish history coverage.
+Test a small sample with a consenting viewer. Verify the profile identity, source fields and completion semantics. Compare known plays on a TV and phone with dated records. An initial read plus a later update from another device are both needed to verify automatic synchronization. Test expired sessions, missing labels and recovery after restart. Add a private review and correction workflow for rejected matches and imported activity.
 
 ## Baseline verified on 30 December 2026
 
