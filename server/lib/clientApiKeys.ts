@@ -11,6 +11,11 @@ export const clientApiKeyAllows = (
   method: string,
   path: string
 ): boolean => {
+  // Playback collectors are write-only. They never need the user's profile.
+  if (scopes.includes('playback'))
+    return (
+      scopes.length === 1 && method === 'POST' && path === '/tracking/events'
+    );
   if (method === 'GET' && path === '/auth/me') return true;
   if (scopes.includes('discover')) {
     if (method === 'GET' && path === '/request/intent/capabilities')

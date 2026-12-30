@@ -9,7 +9,7 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 
-export type ClientApiScope = 'discover' | 'request';
+export type ClientApiScope = 'discover' | 'request' | 'playback';
 @Entity()
 export class ClientApiKey {
   @PrimaryGeneratedColumn() id: number;

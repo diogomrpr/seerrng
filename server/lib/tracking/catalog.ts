@@ -30,7 +30,7 @@ export const localDay = (timeZone: string, now = new Date()) =>
     day: '2-digit',
   }).format(now);
 
-function validDay(raw?: string | null) {
+export function validDay(raw?: string | null) {
   if (!raw || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return;
   const parsed = new Date(raw);
   if (
@@ -185,6 +185,22 @@ async function episodeList(
   return { episodes, incomplete };
 }
 
+// Authorize the same metadata snapshot that was used to identify the title.
+export async function visibleTitle(
+  user: User,
+  id: TrackingId,
+  details: TmdbMovieDetails | TmdbTvDetails,
+  policy?: UserVideoMaturityPolicy
+) {
+  const type = id.mediaType === 'movie' ? MediaType.MOVIE : MediaType.TV;
+  return (
+    details.id === id.tmdbId &&
+    !('adult' in details && details.adult) &&
+    (!policy || isVideoAllowedByMaturityPolicy(details, type, policy)) &&
+    (await mayAccessVideo(user, type, id.tmdbId, details))
+  );
+}
+
 export async function fetchTitle(
   user: User,
   id: TrackingId,
@@ -206,13 +222,7 @@ export async function fetchTitle(
     type === MediaType.MOVIE
       ? await tmdb.getMovie({ movieId: id.tmdbId })
       : await tmdb.getTvShow({ tvId: id.tmdbId });
-  if (
-    details.id !== id.tmdbId ||
-    ('adult' in details && details.adult) ||
-    (policy && !isVideoAllowedByMaturityPolicy(details, type, policy)) ||
-    !(await mayAccessVideo(user, type, id.tmdbId, details))
-  )
-    return;
+  if (!(await visibleTitle(user, id, details, policy))) return;
   const base = {
     mediaType: id.mediaType,
     tmdbId: id.tmdbId,

@@ -105,6 +105,7 @@ components:
         name: { type: string }
         airDate: { type: string, format: date }
         watched: { type: boolean }
+        progressPercent: { type: integer, minimum: 1, maximum: 99 }
         positionSeconds: { type: integer }
         durationSeconds: { type: integer }
     TrackingTitle:
@@ -116,6 +117,7 @@ components:
         posterPath: { type: string }
         status:
           { type: string, enum: [planned, watching, paused, dropped, watched] }
+        progressPercent: { type: integer, minimum: 1, maximum: 99 }
         positionSeconds: { type: integer }
         durationSeconds: { type: integer }
         inWatchlist: { type: boolean }
@@ -140,6 +142,19 @@ components:
               subscribed: { type: boolean }
         availabilityKnown: { type: boolean }
         link: { type: string }
+    StreamingActivity:
+      type: object
+      properties:
+        id: { type: integer }
+        mediaType: { type: string, enum: [movie, tv] }
+        tmdbId: { type: integer }
+        title: { type: string }
+        season: { type: integer }
+        episode: { type: integer }
+        observedOn: { type: string, format: date }
+        observedAt: { type: string, format: date-time }
+        playedSeconds: { type: integer, minimum: 1, maximum: 604800 }
+        source: { type: string }
     TrackingHistoryEntry:
       type: object
       properties:
@@ -190,6 +205,11 @@ components:
               mediaType: { type: string }
               tmdbId: { type: integer }
               title: { type: string }
+        activity:
+          type: array
+          description: Recent profile activity with no evidence of completion.
+          items:
+            $ref: '#/components/schemas/StreamingActivity'
         history:
           type: array
           items:
@@ -11987,7 +12007,8 @@ paths:
                   type: array
                   minItems: 1
                   maxItems: 2
-                  items: { type: string, enum: [discover, request] }
+                  description: Playback must be the only scope on a dedicated write-only token.
+                  items: { type: string, enum: [discover, request, playback] }
                 days: { type: integer, minimum: 1, maximum: 90, default: 30 }
       responses:
         '201':
@@ -20706,6 +20727,100 @@ paths:
                 $ref: '#/components/schemas/TrackingDashboard'
         '401':
           $ref: '#/components/responses/ErrorResponse'
+  /tracking/events:
+    post:
+      summary: Record an observation for the playback token owner
+      description: |
+        Only accepts an X-API-Key client token with the standalone playback scope.
+        Use one stable sessionId per play. For activity send observedOn and optionally the exact start observedAt
+        on the same date and playedSeconds if the source reports them.
+        All other events require observedAt, with a zone. For progress, pause
+        and resume send a positive position and duration in seconds. A resume
+        is a shelf snapshot observed now. It may supply only progressPercent
+        in place of both second counts. Explicit completion may
+        omit both values or supply both at or above 95 percent.
+        Media requires a TMDB ID, TVDB ID or exact title. Use series identifiers
+        and a positive season plus an episode number or exact unique episode
+        title for TV. No viewer ID.
+      tags: [tracking]
+      security:
+        - apiKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [provider, sessionId, event, media]
+              properties:
+                provider:
+                  { type: string, enum: [netflix, disney, prime, apple] }
+                sessionId: { type: string, pattern: '^[A-Za-z0-9._:-]{1,100}$' }
+                event:
+                  {
+                    type: string,
+                    enum: [activity, progress, pause, complete, resume],
+                  }
+                observedOn: { type: string, format: date }
+                playedSeconds: { type: integer, minimum: 1, maximum: 604800 }
+                progressPercent: { type: integer, minimum: 1, maximum: 99 }
+                observedAt: { type: string, format: date-time }
+                positionSeconds: { type: integer, minimum: 0, maximum: 604800 }
+                durationSeconds: { type: integer, minimum: 1, maximum: 604800 }
+                media:
+                  type: object
+                  additionalProperties: false
+                  required: [mediaType]
+                  properties:
+                    mediaType: { type: string, enum: [movie, tv] }
+                    tmdbId: { type: integer, minimum: 1, maximum: 1000000000 }
+                    tvdbId: { type: integer, minimum: 1, maximum: 1000000000 }
+                    title: { type: string, minLength: 1, maxLength: 200 }
+                    year: { type: integer, minimum: 1800, maximum: 2200 }
+                    season: { type: integer, minimum: 1, maximum: 10000 }
+                    episode: { type: integer, minimum: 1, maximum: 10000 }
+                    episodeTitle: { type: string, minLength: 1, maxLength: 200 }
+      responses:
+        '201':
+          description: Observation recorded
+        '200':
+          description: Duplicate or stale observation ignored
+        '400':
+          description: Invalid observation
+        '401':
+          description: Invalid or expired client token
+        '403':
+          description: Dedicated playback token required
+        '409':
+          description: Conflicting observation
+        '422':
+          description: No unambiguous accessible match
+        '429':
+          description: Too many observations, retry later
+        '503':
+          description: Metadata or tracking temporarily unavailable
+  /tracking/activity:
+    get:
+      summary: Read dated streaming activity separately from completed plays
+      tags: [tracking]
+      parameters:
+        - name: before
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      responses:
+        '200':
+          description: Up to 100 visible records in reverse insertion order
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  next: { type: integer, nullable: true }
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/StreamingActivity'
   /tracking/history:
     get:
       summary: Read personal completed plays in reverse insertion order

@@ -25,6 +25,7 @@ export interface TrackingEpisode {
   name: string;
   airDate?: string;
   watched: boolean;
+  progressPercent?: number;
   positionSeconds: number;
   durationSeconds: number;
 }
@@ -38,6 +39,7 @@ export interface TrackingTitle extends TrackingId {
   episodes: TrackingEpisode[];
   nextEpisode?: TrackingEpisode;
   resumeEpisode?: TrackingEpisode;
+  progressPercent?: number;
   continueWatching: boolean;
   providers: {
     name: string;
@@ -72,6 +74,15 @@ export interface TrackingDashboard {
   plexError?: string;
   fixtures: (TrackingId & { title: string })[];
   stats: { movies: number; episodes: number; plays: number };
+  activity?: (TrackingId & {
+    title: string;
+    season?: number;
+    episode?: number;
+    observedOn: string;
+    observedAt?: string;
+    playedSeconds?: number;
+    source: string;
+  })[];
   history: (TrackingId & {
     title: string;
     season?: number;

@@ -8,6 +8,7 @@ import { runUserSecurityMutation } from '@server/lib/userSecurityMutation';
 import { randomUUID } from 'node:crypto';
 import type { EntityManager } from 'typeorm';
 import { z } from 'zod';
+import type { StreamingProvider } from './streaming';
 
 const coordinate = z.number().int().min(1).max(10000);
 const seconds = z.number().int().min(0).max(604800);
@@ -70,7 +71,9 @@ export const titleKey = (item: TrackingId) =>
   `${item.mediaType}:${item.tmdbId}`;
 
 export interface Observation extends TrackingUpdate {
-  source: 'manual' | 'plex' | 'fixture';
+  source: 'manual' | 'plex' | 'fixture' | StreamingProvider;
+  snapshot?: boolean;
+  progressPercent?: number;
   externalId?: string;
 }
 
@@ -101,7 +104,27 @@ async function apply(
     (event.requestId
       ? [event.requestId, key.season, key.episode].join(':')
       : randomUUID());
+  const streaming = external && source !== 'plex' && source !== 'fixture';
   if (external && state.observedAt) {
+    // An undated shelf cannot undo an edit, change providers or rewind playback.
+    if (event.snapshot) {
+      if (state.source !== source || state.status !== 'watching') return false;
+      if (event.progressPercent !== undefined && state.durationSeconds > 0)
+        return false;
+      const progress =
+        event.progressPercent ??
+        (100 * (event.positionSeconds ?? 0)) / (event.durationSeconds || 1);
+      const current =
+        state.progressPercent ??
+        (100 * state.positionSeconds) / (state.durationSeconds || 1);
+      if (progress <= current) return false;
+    }
+    if (
+      streaming &&
+      observedAt.getTime() === state.observedAt.getTime() &&
+      status !== 'watched'
+    )
+      return false;
     if (state.observationId === eventId) return false;
     // Undated snapshots can update a provider's own resume point but may
     // never undo a manual edit or a completed play.
@@ -112,7 +135,8 @@ async function apply(
       return false;
     if (
       event.occurredAt &&
-      (observedAt < state.observedAt ||
+      ((observedAt < state.observedAt &&
+        !(streaming && status === 'watched' && state.source !== 'manual')) ||
         (observedAt.getTime() === state.observedAt.getTime() &&
           (state.source !== source || state.status === 'watched')))
     )
@@ -126,6 +150,21 @@ async function apply(
       if (previous.tmdbId !== tmdbId || previous.mediaType !== mediaType)
         throw new TrackingConflict();
       return false;
+    }
+    if (streaming) {
+      if (await plays.existsBy({ ...key, source, occurredAt: observedAt }))
+        return false;
+      // Preserve older completed sessions without rewinding a newer position.
+      if (state.observedAt && observedAt < state.observedAt) {
+        await plays.insert({
+          ...key,
+          source,
+          eventId,
+          occurredAt: observedAt,
+          undone: false,
+        });
+        return true;
+      }
     }
   }
 
@@ -167,9 +206,15 @@ async function apply(
     state.observationId = eventId;
     state.observedAt = external ? observedAt : new Date();
     if (status === 'planned' || status === 'watched' || status === 'dropped') {
+      state.progressPercent = null;
+      state.positionSeconds = 0;
+      state.durationSeconds = 0;
+    } else if (event.progressPercent !== undefined) {
+      state.progressPercent = event.progressPercent;
       state.positionSeconds = 0;
       state.durationSeconds = 0;
     } else if (event.positionSeconds !== undefined) {
+      state.progressPercent = null;
       state.positionSeconds = event.positionSeconds;
       state.durationSeconds = event.durationSeconds ?? 0;
     }

@@ -3,6 +3,7 @@ import { getRepository } from '@server/datasource';
 import { Blocklist } from '@server/entity/Blocklist';
 import Media from '@server/entity/Media';
 import {
+  TrackingActivity,
   TrackingPlay,
   TrackingPreferences,
   TrackingState,
@@ -26,6 +27,7 @@ import {
   hasVideoMaturityLimit,
 } from '@server/lib/videoMaturityPolicy';
 import { mapWithConcurrency } from '@server/utils/concurrency';
+import { isHttpNotFoundError } from '@server/utils/httpError';
 import { In, LessThan } from 'typeorm';
 import { fetchTitle, localDay, offers, type CatalogTitle } from './catalog';
 import { previewTitles } from './preview';
@@ -51,7 +53,7 @@ function regionFor(user: User) {
 
 // Batch the local checks once per page. A blocklist entry can outlive
 // its media placeholder, and older libraries can have just a blocked status.
-async function trackingAccess(userId: number, titles: TrackingId[]) {
+export async function trackingAccess(userId: number, titles: TrackingId[]) {
   const where = {
     tmdbId: In(titles.map((title) => title.tmdbId)),
     mediaType: In([MediaType.MOVIE, MediaType.TV]),
@@ -139,13 +141,14 @@ export function projectTitle(
     if (!row) return entry;
     const episode = {
       ...entry,
+      progressPercent: row.progressPercent ?? undefined,
       watched: row.status === 'watched',
       positionSeconds: row.positionSeconds,
       durationSeconds: row.durationSeconds,
     };
     if (
       row.status === 'watching' &&
-      row.positionSeconds > 0 &&
+      (row.positionSeconds > 0 || !!row.progressPercent) &&
       activity(row) > resumeTime
     ) {
       resumeEpisode = episode;
@@ -158,7 +161,9 @@ export function projectTitle(
   );
   let status = root?.status ?? 'planned';
   if (mediaType === 'tv') {
-    const started = episodes.some((e) => e.watched || e.positionSeconds > 0);
+    const started = episodes.some(
+      (e) => e.watched || e.positionSeconds > 0 || !!e.progressPercent
+    );
     const completed =
       catalog.ended &&
       !catalog.incomplete &&
@@ -184,6 +189,7 @@ export function projectTitle(
     status,
     positionSeconds: root?.positionSeconds ?? 0,
     durationSeconds: root?.durationSeconds ?? 0,
+    progressPercent: root?.progressPercent ?? undefined,
     favourite: root?.favourite ?? false,
     rating: root?.rating ?? undefined,
     continueWatching:
@@ -265,6 +271,69 @@ export async function trackingDetails(
   };
 }
 
+// Resolve dated activity separately without starring the title or enrolling
+// it in Plex polling. The dashboard sorts by viewing day, exports by cursor.
+export async function streamingActivity(
+  user: User,
+  before?: number,
+  recent = false
+) {
+  const limit = recent ? 50 : 100;
+  const rows = await getRepository(TrackingActivity).find({
+    where: { userId: user.id, ...(before ? { id: LessThan(before) } : {}) },
+    order: recent
+      ? { observedOn: 'DESC', observedAt: 'DESC', id: 'DESC' }
+      : { id: 'DESC' },
+    take: limit + 1,
+  });
+  const page = rows.slice(0, limit);
+  if (!page.length) return { items: [], next: null, partial: false };
+  let partial = false;
+  const { policy, blocked } = await trackingAccess(user.id, page);
+  const titles = [...new Map(page.map((row) => [titleKey(row), row])).values()];
+  const visible = new Map<string, string>();
+  await mapWithConcurrency(titles, 4, async (id) => {
+    if (blocked.has(titleKey(id))) return;
+    try {
+      const meta = await fetchTitle(user, id, regionFor(user), {
+        policy,
+        includeEpisodes: false,
+      });
+      if (meta) visible.set(titleKey(id), meta.title);
+    } catch (error) {
+      // An export must not advance past an indeterminate page. On the
+      // dashboard hide the title and use the existing incomplete-data notice.
+      if (!isHttpNotFoundError(error)) {
+        if (!recent) throw error;
+        partial = true;
+      }
+    }
+  });
+  return {
+    partial,
+    items: page.flatMap((row) => {
+      const title = visible.get(titleKey(row));
+      return title
+        ? [
+            {
+              id: row.id,
+              mediaType: row.mediaType,
+              tmdbId: row.tmdbId,
+              title,
+              season: row.season || undefined,
+              episode: row.episode || undefined,
+              source: row.source,
+              observedOn: row.observedOn,
+              observedAt: row.observedAt || undefined,
+              playedSeconds: row.playedSeconds ?? undefined,
+            },
+          ]
+        : [];
+    }),
+    next: !recent && rows.length > limit ? page[page.length - 1].id : null,
+  };
+}
+
 export async function dashboard(user: User): Promise<TrackingDashboard> {
   const prefs = await trackingPreferences(user.id);
   const today = localDay(prefs.timeZone);
@@ -305,7 +374,11 @@ export async function dashboard(user: User): Promise<TrackingDashboard> {
       a.title.localeCompare(b.title) ||
       (a.episode ?? 0) - (b.episode ?? 0)
   );
-  const { history, plays } = await recentPlays(user.id, items);
+  const [{ history, plays }, { items: activity, partial: activityPartial }] =
+    await Promise.all([
+      recentPlays(user.id, items),
+      streamingActivity(user, undefined, true),
+    ]);
   const stats = {
     movies: items.filter(
       (i) => i.mediaType === 'movie' && i.status === 'watched'
@@ -320,9 +393,10 @@ export async function dashboard(user: User): Promise<TrackingDashboard> {
     ...prefs,
     items,
     history,
+    activity,
     calendar,
     stats,
-    partial,
+    partial: partial || activityPartial,
     region,
     today,
     fixtures: previewTitles(user),

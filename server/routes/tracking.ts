@@ -1,11 +1,14 @@
 import {
   dashboard,
   playHistory,
+  streamingActivity,
   trackingDetails,
   TrackingInputError,
   updateTracking,
 } from '@server/lib/tracking/dashboard';
 import { TrackingConflict, updateSchema } from '@server/lib/tracking/state';
+import { ingestPlayback, playbackSchema } from '@server/lib/tracking/streaming';
+import { StreamingMatchError } from '@server/lib/tracking/streamingMatch';
 import {
   setPreferences,
   settingsSchema,
@@ -40,6 +43,26 @@ router.put('/settings', async (req, res) => {
   res.sendStatus(204);
 });
 router.post(
+  '/events',
+  (req, res, next) => {
+    // checkUser binds method, path and viewer and rechecks the credential
+    // inside the user mutation lock before persistence.
+    if (!req.scopedClient) return res.sendStatus(403);
+    next();
+  },
+  rateLimit({
+    windowMs: 60000,
+    limit: 120,
+    keyGenerator: (req) => `user:${req.user!.id}`,
+  }),
+  async (req, res) => {
+    const parsed = playbackSchema.safeParse(req.body);
+    if (!parsed.success) throw new TrackingInputError();
+    const changed = await ingestPlayback(req.user!, parsed.data);
+    res.status(changed ? 201 : 200).json({ changed });
+  }
+);
+router.post(
   '/plex',
   rateLimit({
     windowMs: 60000,
@@ -53,6 +76,8 @@ router.post(
 
 // Never forward provider errors or credential-bearing request objects.
 const handleError: ErrorRequestHandler = (error, _req, _res, next) => {
+  if (error instanceof StreamingMatchError)
+    return next({ status: 422, message: 'Media not found.' });
   if (error instanceof TrackingInputError)
     return next({ status: 400, message: 'Invalid tracking update.' });
   if (error instanceof UserMutationActorUnauthorizedError)
@@ -72,12 +97,15 @@ const handleError: ErrorRequestHandler = (error, _req, _res, next) => {
     message: 'Tracking data is temporarily unavailable.',
   });
 };
-router.get('/history', async (req, res) => {
+router.get(['/history', '/activity'], async (req, res) => {
   const before =
     req.query.before === undefined ? undefined : Number(req.query.before);
   if (before !== undefined && (!Number.isSafeInteger(before) || before < 1))
     throw new TrackingInputError();
-  res.json(await playHistory(req.user!, before));
+  const read = req.path.startsWith('/activity')
+    ? streamingActivity
+    : playHistory;
+  res.json(await read(req.user!, before));
 });
 router.get('/:mediaType/:tmdbId', async (req, res) => {
   const { mediaType } = req.params;

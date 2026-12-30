@@ -151,6 +151,7 @@ const checkUserImplementation: Middleware = async (req, res, next) => {
 
   if (user) {
     req.user = user;
+    req.scopedClient = !!scopedActor;
     const actorId = user.id;
     const sessionId = req.sessionID;
     req.revalidateUser = async () => {

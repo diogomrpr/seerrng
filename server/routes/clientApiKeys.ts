@@ -48,7 +48,9 @@ routes.post('/', async (req, res) => {
     !Array.isArray(scopes) ||
     !scopes.length ||
     scopes.length > 2 ||
-    scopes.some((scope) => scope !== 'discover' && scope !== 'request') ||
+    (scopes.includes('playback')
+      ? scopes.length !== 1
+      : scopes.some((scope) => scope !== 'discover' && scope !== 'request')) ||
     !Number.isSafeInteger(days) ||
     days < 1 ||
     days > 90

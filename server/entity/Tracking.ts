@@ -37,6 +37,7 @@ export class TrackingState extends Viewing {
   @Column({ type: 'varchar', default: 'planned' }) status: TrackingStatus;
   @Column({ type: 'integer', default: 0 }) positionSeconds: number;
   @Column({ type: 'integer', default: 0 }) durationSeconds: number;
+  @Column({ type: 'integer', nullable: true }) progressPercent: number | null;
   @Column({ type: 'boolean', default: false }) favourite: boolean;
   @Column({ type: 'integer', nullable: true }) rating: number | null;
   @Column({ type: 'varchar', nullable: true }) source: string | null;
@@ -70,4 +71,28 @@ export class TrackingPreferences {
   @DbAwareColumn({ type: 'datetime', nullable: true })
   plexNextSync: Date | null;
   @Column({ type: 'integer', default: 0 }) plexFailures: number;
+}
+
+@Entity('tracking_activity')
+@Index(
+  'UQ_tracking_activity_day',
+  [
+    'userId',
+    'source',
+    'mediaType',
+    'tmdbId',
+    'season',
+    'episode',
+    'observedOn',
+    'observedAt',
+  ],
+  { unique: true }
+)
+@Index('IDX_tracking_activity_date', ['userId', 'observedOn'])
+export class TrackingActivity extends Viewing {
+  @Column({ type: 'varchar' }) source: string;
+  @Column({ type: 'varchar' }) observedOn: string;
+  // Empty denotes a date-only row and keeps the unique key portable across DBs.
+  @Column({ type: 'varchar', default: '' }) observedAt: string;
+  @Column({ type: 'integer', nullable: true }) playedSeconds: number | null;
 }
