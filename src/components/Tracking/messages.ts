@@ -4,6 +4,9 @@ export default defineMessages('components.Tracking', {
   title: 'My Tracking',
   overview: 'My Titles',
   history: 'Recent History',
+  streamingActivity: 'Streaming Activity',
+  completionUnknown:
+    'Completion unknown. These entries don’t count as watched.',
   calendar: 'Personal Calendar',
   watchlist: 'Watchlist',
   otherTitles: 'Other Tracked Titles',

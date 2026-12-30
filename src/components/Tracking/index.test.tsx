@@ -370,6 +370,26 @@ describe('Personal tracking', () => {
     expect(button('Mark S1E2 Watched · North Star')).toBeUndefined();
   });
 
+  it('uses the reported percentage in Continue Watching when time is unknown', async () => {
+    const current = { ...first, progressPercent: 42, durationSeconds: 0 };
+    data.items[0] = {
+      ...data.items[0],
+      status: 'watching',
+      continueWatching: true,
+      episodes: [current, second],
+      nextEpisode: current,
+      resumeEpisode: current,
+    };
+    await render();
+    const slider = document.querySelector('[data-testid="media-slider"]')!;
+    expect(slider.textContent).toContain('Resume at 42%');
+    expect(
+      slider.querySelector<HTMLElement>('.app-progress-fill')?.style.width
+    ).toBe('42%');
+    expectReadOnlyProgress();
+    expectNoWrites();
+  });
+
   it('displays imported progress in Continue Watching without manual time entry', async () => {
     const current = { ...first, positionSeconds: 723 };
     data.items[0] = {
@@ -501,6 +521,53 @@ describe('Personal tracking', () => {
     expect(destinations()).toEqual(['/movie/17', '/tv/17']);
     await click('Personal Calendar');
     expect(destinations()).toEqual(['/tv/17']);
+    expectNoWrites();
+  });
+
+  it('separates date-only provider activity from completed plays across time zones', async () => {
+    data.timeZone = 'America/Los_Angeles';
+    data.history = [
+      { ...movie, occurredAt: '2026-03-28T20:30:00Z', source: 'apple' },
+    ];
+    data.activity = [
+      {
+        ...series,
+        season: 2,
+        episode: 3,
+        observedOn: '2026-03-28',
+        source: 'disney',
+      },
+      { ...movie, observedOn: '2026-03-27', source: 'prime' },
+    ];
+    await render();
+    await click('Recent History');
+    const [history, activity] = document.querySelectorAll('ol');
+    expect(history.textContent).toContain('Apple TV+');
+    expect(history.textContent).not.toContain('Plex');
+    expect(activity.previousElementSibling?.textContent).toContain(
+      'Completion unknown'
+    );
+    expect(activity.textContent).toContain('S2E3 · Mar 28, 2026 · Disney+');
+    expect(activity.textContent).toContain('Mar 27, 2026 · Prime Video');
+    expect(activity.querySelector('a')?.getAttribute('href')).toBe('/tv/17');
+    expectNoWrites();
+  });
+
+  it('distinguishes provider sessions on the same day using their local start times', async () => {
+    data.timeZone = 'America/Los_Angeles';
+    const starts = ['2026-03-19T13:15:00Z', '2026-03-19T11:30:00Z'];
+    data.activity = starts.map((observedAt) => ({
+      ...movie,
+      observedOn: '2026-03-19',
+      observedAt,
+      source: 'netflix',
+    }));
+    await render();
+    await click('Recent History');
+    const times = Array.from(document.querySelectorAll('time'));
+    expect(times.map((time) => time.dateTime)).toEqual(starts);
+    expect(times[0].textContent).toContain('6:15');
+    expect(times[1].textContent).toContain('4:30');
     expectNoWrites();
   });
 

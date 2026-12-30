@@ -14,6 +14,7 @@ import { useIntl } from 'react-intl';
 import Episodes from './Episodes';
 import messages from './messages';
 import Playback, { WatchedAction } from './Playback';
+import TrackingEventDetails from './TrackingEventDetails';
 import type { TitleTracker } from './useTitleTracking';
 
 function TitleHistory({ data }: { data: TrackingDetailsResponse }) {
@@ -36,26 +37,7 @@ function TitleHistory({ data }: { data: TrackingDetailsResponse }) {
       <ThreeItemScroll label={label}>
         {history.map((entry, index) => (
           <p key={index} className="card-table-value" data-wrap="true">
-            {entry.episode &&
-              intl.formatMessage(messages.episode, {
-                season: entry.season,
-                episode: entry.episode,
-              }) + ' · '}
-            <time dateTime={entry.occurredAt}>
-              {intl.formatDate(entry.occurredAt, {
-                timeZone,
-                dateStyle: 'medium',
-                timeStyle: entry.source === 'manual' ? undefined : 'short',
-              })}
-            </time>
-            {' · '}
-            {intl.formatMessage(
-              entry.source === 'manual'
-                ? messages.manualEntry
-                : entry.source === 'fixture'
-                  ? messages.fixture
-                  : messages.plexEntry
-            )}
+            <TrackingEventDetails entry={entry} timeZone={timeZone} />
           </p>
         ))}
       </ThreeItemScroll>
@@ -182,7 +164,8 @@ export function ViewingActivity({
   const hasPosition = !!(
     item.nextEpisode ||
     item.resumeEpisode ||
-    item.positionSeconds > 0
+    item.positionSeconds > 0 ||
+    item.progressPercent
   );
   const showCount = showSummary && item.episodes.length > 0;
   const showStatus =

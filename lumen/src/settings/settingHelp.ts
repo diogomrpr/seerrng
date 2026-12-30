@@ -378,7 +378,7 @@ const ENTRIES: readonly (readonly [string, SettingHelpSpec])[] = [
   fieldHelp(
     'client-token-access',
     'Limit what endpoints this token can call.',
-    'Discover and Request allows browsing and submitting requests; Discover Only is read-only; Request Only restricts browsing.'
+    'Choose Discover for browsing, Request for submitting requests, or both. Playback Events Only lets a client send viewing activity without browsing or requesting titles.'
   ),
   fieldHelp(
     'client-token-expiry',

@@ -21,6 +21,7 @@ const messages = defineMessages(
     access: 'Access',
     discover: 'Discover Only',
     request: 'Request Only',
+    playback: 'Playback Events Only',
     both: 'Discover and Request',
     expiry: 'Expires After',
     days: '{days, plural, one {# day} other {# days}}',
@@ -49,7 +50,7 @@ const messages = defineMessages(
 interface ClientToken {
   id: number;
   name: string;
-  scopes: ('discover' | 'request')[];
+  scopes: ('discover' | 'request' | 'playback')[];
   expiresAt: string;
 }
 
@@ -185,6 +186,9 @@ const TokenSettings = ({ userId }: { userId: number }) => {
                 <option value="request">
                   {intl.formatMessage(messages.request)}
                 </option>
+                <option value="playback">
+                  {intl.formatMessage(messages.playback)}
+                </option>
               </select>
             </div>
           </div>
@@ -270,9 +274,7 @@ const TokenSettings = ({ userId }: { userId: number }) => {
                 {intl.formatMessage(
                   key.scopes.length === 2
                     ? messages.both
-                    : key.scopes[0] === 'request'
-                      ? messages.request
-                      : messages.discover
+                    : messages[key.scopes[0]]
                 )}
               </p>
               <p className="card-body-text">

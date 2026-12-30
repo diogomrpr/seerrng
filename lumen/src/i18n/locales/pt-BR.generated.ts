@@ -1628,6 +1628,8 @@ export const messages = {
   'components.RequestModal.requestseriestitle': 'Solicitar Série',
   'components.Common.MediaServerPlayButton.playOnServer':
     'Assitir no {mediaServerName}',
+  'components.UserProfile.UserSettings.UserClientTokens.playback':
+    'Apenas eventos de reprodução',
   'components.MovieDetails.Layout.theatrical': 'Lançamento nos cinemas',
   'components.MovieDetails.Layout.digital': 'Digital',
   'components.MovieDetails.Layout.physical': 'Físico',
@@ -3837,7 +3839,7 @@ export const messages = {
   'lumen.clientTokens.day': '{count} dia',
   'lumen.clientTokens.days': '{count} dias',
   'lumen.clientTokens.description':
-    'Conecte um cliente com as permissões da sua conta para explorar ou solicitar. Você pode ter até dez tokens não expirados. Alterar a senha invalida esses tokens.',
+    'Os clientes podem explorar e solicitar títulos ou enviar eventos de reprodução. Você pode ter até dez tokens não expirados. Alterar a senha invalida esses tokens.',
   'lumen.clientTokens.discover': 'Explorar',
   'lumen.clientTokens.discoverAndRequest': 'Explorar e solicitar',
   'lumen.clientTokens.discoverOnly': 'Apenas explorar',
@@ -10153,7 +10155,7 @@ export const messages = {
   'lumen.help.summary.client-token-access':
     'Limite os endpoints que este token pode acessar.',
   'lumen.help.detail.client-token-access':
-    'Explorar e solicitar permite navegar e enviar solicitações. Só explorar permite apenas leitura. Só solicitar restringe a navegação.',
+    'Escolha explorar, solicitar ou ambas as opções. «Apenas eventos de reprodução» permite enviar atividades de visualização sem explorar ou solicitar títulos.',
   'lumen.help.summary.client-token-expiry':
     'Número de dias até o token expirar.',
   'lumen.help.detail.client-token-expiry':

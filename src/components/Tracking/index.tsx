@@ -28,6 +28,10 @@ import messages from './messages';
 import PersonalCalendar from './PersonalCalendar';
 import TrackingCard from './TrackingCard';
 import TrackingEntry from './TrackingEntry';
+import TrackingEventDetails, {
+  trackingEventDate,
+  type TrackingEvent,
+} from './TrackingEventDetails';
 
 const titleKey = ({ mediaType, tmdbId }: TrackingTitle) =>
   mediaType + '-' + tmdbId;
@@ -192,6 +196,22 @@ function Dashboard({ userId, linked }: { userId?: number; linked: boolean }) {
       dateStyle: 'medium',
       timeStyle: 'short',
     });
+  const historyEntry = (entry: TrackingEvent) => (
+    <TrackingEntry
+      key={[
+        entry.mediaType,
+        entry.tmdbId,
+        entry.season,
+        entry.episode,
+        trackingEventDate(entry),
+        entry.source,
+      ].join('-')}
+      entry={entry}
+      items={data.items}
+    >
+      <TrackingEventDetails entry={entry} timeZone={data.timeZone} />
+    </TrackingEntry>
+  );
   const myTitles = view === 'overview' || view === 'watchlist';
   return (
     <>
@@ -270,44 +290,18 @@ function Dashboard({ userId, linked }: { userId?: number; linked: boolean }) {
                 {intl.formatMessage(messages.noHistory)}
               </p>
             )}
-            <ol className="card-list">
-              {data.history.map((entry) => (
-                <TrackingEntry
-                  key={[
-                    entry.mediaType,
-                    entry.tmdbId,
-                    entry.season,
-                    entry.episode,
-                    entry.occurredAt,
-                    entry.source,
-                  ].join('-')}
-                  entry={entry}
-                  items={data.items}
-                >
-                  {entry.episode &&
-                    intl.formatMessage(messages.episode, {
-                      season: entry.season,
-                      episode: entry.episode,
-                    }) + ' · '}
-                  <time dateTime={entry.occurredAt}>
-                    {entry.source === 'manual'
-                      ? intl.formatDate(entry.occurredAt, {
-                          timeZone: data.timeZone,
-                          dateStyle: 'medium',
-                        })
-                      : formatInstant(entry.occurredAt)}
-                  </time>
-                  {' · '}
-                  {intl.formatMessage(
-                    entry.source === 'manual'
-                      ? messages.manualEntry
-                      : entry.source === 'fixture'
-                        ? messages.fixture
-                        : messages.plexEntry
-                  )}
-                </TrackingEntry>
-              ))}
-            </ol>
+            <ol className="card-list">{data.history.map(historyEntry)}</ol>
+            {!!data.activity?.length && (
+              <>
+                <h2 className="page-heading">
+                  {intl.formatMessage(messages.streamingActivity)}
+                </h2>
+                <p className="card-subheading">
+                  {intl.formatMessage(messages.completionUnknown)}
+                </p>
+                <ol className="card-list">{data.activity.map(historyEntry)}</ol>
+              </>
+            )}
           </section>
         )}
         {view === 'settings' && (

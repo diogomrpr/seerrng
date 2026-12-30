@@ -17,7 +17,7 @@ import type {
 } from '@server/interfaces/api/tracking';
 import { useIntl } from 'react-intl';
 import messages from './messages';
-import { timestamp, type SaveState } from './Playback';
+import { resumePosition, type SaveState } from './Playback';
 
 export type EpisodeProps = {
   item: TrackingTitle;
@@ -41,7 +41,8 @@ export function seasonGroups(
     const watched = rows.filter((row) => row.watched).length;
     const name = intl.formatMessage(messages.season, { season });
     const episodes = rows.map((row) => {
-      const { episode, watched, airDate, positionSeconds } = row;
+      const { episode, watched, airDate } = row;
+      const position = !watched ? resumePosition(intl, row) : undefined;
       const coordinate = { season, episode };
       const label = `${item.title} · ${intl.formatMessage(messages.episode, coordinate)}`;
       const action = intl.formatMessage(
@@ -54,12 +55,10 @@ export function seasonGroups(
         action,
         toggleLabel: `${action} · ${label}`,
         rewatchLabel: `${intl.formatMessage(messages.rewatch)} · ${label}`,
-        resume:
-          !watched && positionSeconds > 0
-            ? intl.formatMessage(messages.resume, {
-                position: timestamp(positionSeconds),
-              })
-            : undefined,
+        position,
+        resume: position
+          ? intl.formatMessage(messages.resume, { position })
+          : undefined,
         toggle: () =>
           save({ ...coordinate, status: watched ? 'planned' : 'watched' }),
         rewatch: () =>
@@ -245,7 +244,7 @@ export default function Episodes(props: EpisodeProps) {
                 )}
                 {row.resume && (
                   <span title={row.resume} aria-label={row.resume}>
-                    {timestamp(row.positionSeconds)}
+                    {row.position}
                   </span>
                 )}
               </span>

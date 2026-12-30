@@ -1568,6 +1568,8 @@ export const messages = {
   'components.RequestModal.requestseriestitle': 'Request Series',
   'components.Common.MediaServerPlayButton.playOnServer':
     'Play on {mediaServerName}',
+  'components.UserProfile.UserSettings.UserClientTokens.playback':
+    'Playback Events Only',
   'components.MovieDetails.Layout.theatrical': 'Theatrical',
   'components.MovieDetails.Layout.digital': 'Digital',
   'components.MovieDetails.Layout.physical': 'Physical',
@@ -3641,7 +3643,7 @@ export const messages = {
   'lumen.clientTokens.day': '{count} day',
   'lumen.clientTokens.days': '{count} days',
   'lumen.clientTokens.description':
-    'Connect a client with your account’s Discover or Request access. Up to ten unexpired tokens are allowed. Changing your password invalidates them.',
+    'Clients can discover and request titles or send playback events. Up to ten unexpired tokens are allowed. Changing your password invalidates them.',
   'lumen.clientTokens.discover': 'Discover',
   'lumen.clientTokens.discoverAndRequest': 'Discover and Request',
   'lumen.clientTokens.discoverOnly': 'Discover Only',
@@ -9580,7 +9582,7 @@ export const messages = {
   'lumen.help.summary.client-token-access':
     'Limit what endpoints this token can call.',
   'lumen.help.detail.client-token-access':
-    'Discover and Request allows browsing and submitting requests; Discover Only is read-only; Request Only restricts browsing.',
+    'Choose Discover for browsing, Request for submitting requests, or both. Playback Events Only lets a client send viewing activity without browsing or requesting titles.',
   'lumen.help.summary.client-token-expiry':
     'Number of days until the token stops working.',
   'lumen.help.detail.client-token-expiry':

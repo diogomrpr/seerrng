@@ -10190,6 +10190,7 @@
   "components.UserProfile.UserSettings.UserClientTokens.loadFailed": "Não foi possível carregar seus tokens de cliente.",
   "components.UserProfile.UserSettings.UserClientTokens.name": "Nome do token",
   "components.UserProfile.UserSettings.UserClientTokens.newToken": "Novo token",
+  "components.UserProfile.UserSettings.UserClientTokens.playback": "Apenas eventos de reprodução",
   "components.UserProfile.UserSettings.UserClientTokens.request": "Apenas solicitações",
   "components.UserProfile.UserSettings.UserClientTokens.retry": "Tentar novamente",
   "components.UserProfile.UserSettings.UserClientTokens.revoke": "Revogar token",

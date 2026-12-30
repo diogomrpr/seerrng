@@ -11,7 +11,7 @@ import { useLumenLocale } from '../i18n';
 import { sessionGeneration } from '../sessionState';
 import { useExperience } from '../settings';
 
-type Scope = 'discover' | 'request';
+type Scope = 'discover' | 'request' | 'playback';
 interface ClientToken {
   id: number;
   name: string;
@@ -24,6 +24,7 @@ const ACCESS = {
   both: ['discover', 'request'],
   discover: ['discover'],
   request: ['request'],
+  playback: ['playback'],
 };
 
 function localizedLoadError(
@@ -53,6 +54,10 @@ function localizedLoadError(
 
 function TokenSettings() {
   const { locale, t } = useLumenLocale();
+  const playback = t(
+    'components.UserProfile.UserSettings.UserClientTokens.playback',
+    'Playback Events Only'
+  );
   const experience = useExperience();
   const showCreate = experience.isSettingVisible('you-client-tokens');
   const showSaved = experience.isSettingVisible('you-saved-client-tokens');
@@ -152,7 +157,7 @@ function TokenSettings() {
       <p className="note">
         {t(
           'lumen.clientTokens.description',
-          'Connect a client with your account’s Discover or Request access. Up to ten unexpired tokens are allowed. Changing your password invalidates them.'
+          'Clients can discover and request titles or send playback events. Up to ten unexpired tokens are allowed. Changing your password invalidates them.'
         )}
       </p>
       <ServiceNote
@@ -276,6 +281,7 @@ function TokenSettings() {
                     <option value="request">
                       {t('lumen.clientTokens.requestOnly', 'Request Only')}
                     </option>
+                    <option value="playback">{playback}</option>
                   </select>
                 )}
               </SettingRow>
@@ -339,9 +345,11 @@ function TokenSettings() {
                       <small>
                         {token.scopes
                           .map((scope) =>
-                            scope === 'discover'
-                              ? t('lumen.clientTokens.discover', 'Discover')
-                              : t('lumen.clientTokens.request', 'Request')
+                            scope === 'playback'
+                              ? playback
+                              : scope === 'discover'
+                                ? t('lumen.clientTokens.discover', 'Discover')
+                                : t('lumen.clientTokens.request', 'Request')
                           )
                           .join(', ')}
                       </small>

@@ -6,7 +6,7 @@ import type {
   TrackingTitle,
   TrackingUpdate,
 } from '@server/interfaces/api/tracking';
-import { useIntl } from 'react-intl';
+import { useIntl, type IntlShape } from 'react-intl';
 import messages from './messages';
 
 export type SaveState = (
@@ -22,8 +22,20 @@ type PlaybackProps = {
   save: SaveState;
 };
 
-export const timestamp = (seconds: number) =>
+const timestamp = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${(seconds % 60).toString().padStart(2, '0')}`;
+
+export function resumePosition(
+  intl: IntlShape,
+  {
+    positionSeconds,
+    progressPercent,
+  }: Pick<TrackingTitle, 'positionSeconds' | 'progressPercent'>
+) {
+  if (positionSeconds > 0) return timestamp(positionSeconds);
+  if (progressPercent)
+    return intl.formatNumber(progressPercent / 100, { style: 'percent' });
+}
 
 export function WatchedAction({
   item,
@@ -84,7 +96,12 @@ export default function Playback({
   const intl = useIntl();
   const { nextEpisode: next, resumeEpisode: resume } = item;
   const current = resume ?? next;
-  const { positionSeconds, durationSeconds } = current ?? item;
+  const { positionSeconds, durationSeconds, progressPercent } = current ?? item;
+  const position = resumePosition(intl, current ?? item);
+  const percent =
+    positionSeconds > 0 && durationSeconds > 0
+      ? Math.min(100, (positionSeconds / durationSeconds) * 100)
+      : progressPercent;
   const different =
     resume &&
     (resume.season !== next?.season || resume.episode !== next?.episode);
@@ -110,26 +127,26 @@ export default function Playback({
           })}
         </p>
       )}
-      {positionSeconds > 0 && (
+      {position && (
         <>
           <p className="card-table-value" data-wrap="true">
             {intl.formatMessage(messages.resume, {
-              position: timestamp(positionSeconds),
+              position,
             })}
           </p>
-          {durationSeconds > 0 && (
+          {!!percent && (
             <div className="app-progress-track" aria-hidden="true">
               <div
                 className="app-progress-fill"
                 style={{
-                  width: `${Math.min(100, (positionSeconds / durationSeconds) * 100)}%`,
+                  width: `${percent}%`,
                 }}
               />
             </div>
           )}
         </>
       )}
-      {!next && !resume && !positionSeconds && (
+      {!next && !resume && !position && (
         <Badge badgeType={item.status === 'watched' ? 'success' : 'primary'}>
           {intl.formatMessage(messages[item.status])}
         </Badge>

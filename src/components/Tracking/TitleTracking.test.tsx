@@ -485,6 +485,25 @@ describe('Title page tracking', () => {
     expectCompletion({ mediaType: 'tv', tmdbId: 17, season: 1, episode: 1 });
   });
 
+  it('shows a movie percentage without inventing a resume time', async () => {
+    data.items[0] = {
+      ...data.items[0],
+      ...movie,
+      episodes: [],
+      nextEpisode: undefined,
+      status: 'watching',
+      progressPercent: 38,
+    };
+    await render();
+    expect(document.body.textContent).toContain('Resume at 38%');
+    expect(document.body.textContent).not.toContain('0:00');
+    expect(
+      document.querySelector<HTMLElement>('.app-progress-fill')?.style.width
+    ).toBe('38%');
+    expectReadOnlyProgress();
+    expectNoWrites();
+  });
+
   it('marks a movie watched without copying the server resume point into the request', async () => {
     data.items[0] = {
       ...data.items[0],
@@ -565,6 +584,23 @@ describe('Title page tracking', () => {
     expect(select.value).toBe('9');
     expect(axios.post).not.toHaveBeenCalled();
     expect(axios.delete).not.toHaveBeenCalled();
+  });
+
+  it('shows the streaming provider on the title’s completed plays', async () => {
+    data.history = [
+      {
+        ...series,
+        season: 1,
+        episode: 1,
+        occurredAt: '2026-03-28T19:00:00Z',
+        source: 'netflix',
+      },
+    ];
+    await render();
+    expect(
+      document.querySelector('time')?.parentElement?.textContent
+    ).toContain('Netflix');
+    expectNoWrites();
   });
 
   it('shows local watch dates and rewatch history, allowing a single rewatch per click', async () => {

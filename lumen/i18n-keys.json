@@ -2577,6 +2577,7 @@
   "lumen.clientTokens.newTokenLabel",
   "lumen.clientTokens.request",
   "lumen.clientTokens.requestOnly",
+  "components.UserProfile.UserSettings.UserClientTokens.playback",
   "lumen.clientTokens.retry",
   "lumen.clientTokens.revoke",
   "lumen.clientTokens.revokeBody",
